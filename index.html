@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de Escala Royal Parma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Direção: verde-floresta Royal Parma, dourado como destaque, cartões de custo lado a lado (empilham no celular). */
+:root{
+  --verde:#102b22; --superficie:#1b3429; --linha:#5a8074; --dourado:#c37c2c;
+  --bege:#e8e3cf; --menta:#a3d5c5; --cinza:#95aba3; --alta:#ff6b6f; --baixa:#4ade80;
+  --titulo:'Source Serif 4',Georgia,serif; --corpo:'Source Sans 3',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--verde);color:var(--bege);font-family:var(--corpo);font-size:18px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 56px}
+.top{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--dourado);padding-bottom:12px;margin-bottom:24px;font-family:var(--titulo);letter-spacing:.08em;font-size:15px;text-transform:uppercase}
+.top span:last-child{color:var(--dourado)}
+h1{font-family:var(--titulo);font-weight:700;font-size:clamp(28px,6vw,46px);line-height:1.05;margin:0 0 10px;text-transform:uppercase;text-wrap:balance}
+h1 em{font-style:normal;color:var(--dourado)}
+h2{font-family:var(--titulo);font-size:clamp(20px,4vw,26px);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
+p{margin:0 0 10px}
+.lead{max-width:62ch;color:var(--bege)}
+.muted{color:var(--cinza);font-size:16px}
+section.bloco{margin-top:30px}
+.painel{background:var(--superficie);border:1px solid var(--linha);padding:18px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+button{font:inherit;font-weight:600;color:var(--bege);background:transparent;border:2px solid var(--linha);padding:10px 14px;cursor:pointer;min-height:44px}
+button[aria-pressed="true"]{background:var(--dourado);border-color:var(--dourado);color:var(--verde)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--menta);outline-offset:2px}
+.tabela{width:100%;border-collapse:collapse}
+.tabela th{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--dourado);text-align:left;padding:6px 6px}
+.tabela td{padding:5px 6px;border-top:1px solid var(--linha)}
+.tabela td:first-child{font-weight:600}
+input[type=text]{width:100%;min-width:0;font:inherit;font-variant-numeric:tabular-nums;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:9px 8px;text-align:right;min-height:44px}
+.resumo{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:12px;font-weight:600}
+.resumo b{color:var(--dourado);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:12px}
+.card{background:var(--superficie);border:1px solid var(--linha);padding:18px;display:flex;flex-direction:column;gap:6px}
+.card.melhor{border:3px solid var(--dourado)}
+.card h3{font-family:var(--titulo);font-size:42px;line-height:1;margin:0;color:var(--bege)}
+.etiqueta{align-self:flex-start;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border:1px solid var(--cinza);color:var(--cinza)}
+.etiqueta.ouro{background:var(--dourado);border-color:var(--dourado);color:var(--verde)}
+dl{margin:8px 0 0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-variant-numeric:tabular-nums}
+dt{color:var(--bege)} dd{margin:0;text-align:right}
+.total{border-top:2px solid var(--dourado);padding-top:8px;margin-top:6px}
+.total .valor{font-size:34px;font-weight:700;color:var(--dourado);font-variant-numeric:tabular-nums;line-height:1.1}
+.dif{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.dif.alta{color:var(--alta)} .dif.baixa{color:var(--baixa)}
+.aviso{margin-top:16px;border-left:6px solid var(--dourado);background:var(--superficie);padding:12px 16px}
+details{margin-top:30px}
+summary{cursor:pointer;font-family:var(--titulo);font-size:20px;text-transform:uppercase;padding:8px 0}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinza)}
+.rodape{margin-top:32px;border-top:1px solid var(--linha);padding-top:14px;color:var(--cinza);font-size:15px}
+.config{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.campo{display:flex;flex-direction:column;gap:8px}
+.rot{font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--dourado)}
+.campo .presets{margin:0}
+.campo input[type=text]{text-align:left;font-size:22px;font-weight:700}
+.sel button{flex:1;font-size:22px;font-family:var(--titulo)}
+.ano{font-size:16px;color:var(--cinza);font-variant-numeric:tabular-nums}
+.card.foco{box-shadow:0 0 0 2px var(--dourado) inset}
+@media (max-width:520px){html,body{font-size:17px}.tabela th,.tabela td{padding-left:3px;padding-right:3px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>Royal Parma</span><span>Simulador de escala</span></div>
+  <h1>Qual escala custa menos <em>na sua loja?</em></h1>
+  <p class="lead">Compare o custo mensal da escala 5x2 com a 12x36. Informe a média salarial da sua loja e ajuste a equipe.</p>
+
+  <section class="bloco" aria-labelledby="t0">
+    <h2 id="t0">1. Média salarial</h2>
+    <div class="painel config">
+      <div class="campo">
+        <label class="rot" for="media" style="flex-direction:row;font-size:15px">Média salarial da sua loja (R$)</label>
+        <div class="presets" id="chipsSal" role="group" aria-label="Médias usadas na simulação">
+          <button type="button" data-v="2127.675" aria-pressed="true">R$ 2.127,68</button>
+          <button type="button" data-v="1900" aria-pressed="false">R$ 1.900,00</button>
+        </div>
+        <input type="text" id="media" inputmode="decimal" autocomplete="off" aria-describedby="dicaMedia">
+        <span class="muted" id="dicaMedia">Escolha uma das médias da simulação ou escreva a sua. Todos os cálculos seguem esse valor.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t1">
+    <h2 id="t1">2. Sua equipe</h2>
+    <p class="muted">Escolha um padrão e altere o que for diferente na sua loja. Informe quantas pessoas pagas trabalham em cada turno. O sócio operador não entra na conta.</p>
+    <div class="presets" id="presets" role="group" aria-label="Padrão sugerido">
+      <button type="button" data-p="12" aria-pressed="true">Loja de 12 colaboradores (Pouso Alegre)</button>
+      <button type="button" data-p="6" aria-pressed="false">Loja de 6 colaboradores</button>
+      <button type="button" data-p="8" aria-pressed="false">Loja de 8 colaboradores</button>
+      <button type="button" data-p="0" aria-pressed="false">Usar os dados da minha loja</button>
+    </div>
+    <div class="painel">
+      <table class="tabela">
+        <thead><tr><th>Área</th><th style="text-align:right">Almoço</th><th style="text-align:right">Jantar</th></tr></thead>
+        <tbody id="equipe"></tbody>
+      </table>
+      <div class="resumo"><span>Colaboradores pagos: <b id="rPagos">0</b></span><span>Folha de salários: <b id="rFolha">R$ 0,00</b></span></div>
+    </div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t2">
+    <h2 id="t2">3. Custo mensal por escala</h2>
+    <p class="muted">Salários, vale-transporte, 1 feriado no mês, encargos e freelancers, tudo proporcional à equipe e à escala.</p>
+    <div class="cards" id="cards" aria-live="polite"></div>
+    <div class="aviso"><b>Folgas respeitadas.</b> Na 5x2 cada pessoa folga 2 dias por semana e na 12x36 descansa 36 horas entre os turnos. Os freelancers cobrem essas folgas e os dias de maior movimento (na 12x36 só sábado e domingo), e o custo deles já está incluído.</div>
+  </section>
+
+  <details>
+    <summary>Premissas da conta (pode ajustar)</summary>
+    <div class="painel">
+      <div class="grade" id="premissas"></div>
+      <p class="muted" style="margin-top:12px">Valores de referência da loja de Pouso Alegre. O vale-transporte fica fora da base de encargos.</p>
+      <div class="presets"><button type="button" id="restaurar" aria-pressed="false">Restaurar padrões</button></div>
+    </div>
+  </details>
+
+  <div class="rodape">Simulação de despesas baseada na loja de Pouso Alegre e na nossa convenção. Cada cidade pode ter a sua. O jurídico está à disposição para ajudar na formatação dos novos contratos de trabalho e esclarecer orientações.</div>
+</div>
+<script>
+// Motor de cálculo do simulador. Valores de referência: loja de Pouso Alegre (12 colaboradores).
+const REF_SAL = 25532.10 / 12;                 // salário médio da tabela, já com reajuste de 7%
+const DEFAULTS = {
+  vtDia: 8,                                    // R$ 2.112,00 = 12 pessoas x 22 dias x R$ 8,00
+  dias: { '5x2': 22, '12x36': 15 },            // dias de VT por mês, como nas simulações do deck
+  enc: 18197.56 / 29254.10,                    // encargos e provisões sobre salários + feriado (VT fora da base)
+  fer: { '5x2': 1610 / 25532.10, '12x36': 0 }, // 1 feriado no mês, em % da folha (12x36 não paga)
+  freeCoz: { '5x2': 4776, '12x36': 1880 },     // freelancers da cozinha na loja de 12 (4 pessoas por turno)
+  freeAtd: { '5x2': 764, '12x36': 392 }        // freelancers do atendimento / expedição, fixos em qualquer loja
+};
+const AREAS = ['coz', 'man', 'atd', 'adm'];
+function simular(team, P, media) {
+  // team: { coz:{n:[almoço,jantar]}, man:..., atd:..., adm:... }; media = salário médio da loja
+  let paid = 0;
+  for (const a of AREAS) paid += team[a].n[0] + team[a].n[1];
+  const folha = paid * media;
+  const cozRatio = (team.coz.n[0] + team.coz.n[1]) / 8;
+  const atdRatio = (team.atd.n[0] + team.atd.n[1]) / 2;
+  const out = { paid, folha };
+  for (const e of ['5x2', '12x36']) {
+    const vt = paid * P.vtDia * P.dias[e];
+    const fer = folha * P.fer[e];
+    const enc = (folha + fer) * P.enc;
+    const free = P.freeCoz[e] * cozRatio + (e === '12x36' ? P.freeAtd[e] : P.freeAtd[e] * atdRatio);
+    const R = (x) => Math.round(x * 100 + 1e-9) / 100;   // centavos, como nas tabelas do deck
+    const L = { sal: R(folha), vt: R(vt), fer: R(fer), enc: R(enc), free: R(free) };
+    out[e] = Object.assign(L, { total: R(L.sal + L.vt + L.fer + L.enc + L.free) });
+  }
+  return out;
+}
+const PRESETS = {
+  12: { coz: [4, 4], man: [1, 0], atd: [1, 1], adm: [1, 0] },
+  6:  { coz: [2, 2], man: [0, 0], atd: [1, 1], adm: [0, 0] },
+  8:  { coz: [3, 3], man: [0, 0], atd: [1, 1], adm: [0, 0] }
+};
+function presetTeam(k) { const t = {}; for (const a of AREAS) t[a] = { n: PRESETS[k][a].slice() }; return t; }
+
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const PCT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const NOMES = { coz: 'Cozinha', man: 'Manipulação', atd: 'Atendimento', adm: 'Administrativo' };
+function parse(v) {
+  v = String(v).trim().replace(/[^\d.,-]/g, '');
+  if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(v);
+  return isFinite(n) && n > 0 ? n : 0;
+}
+const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+let team = presetTeam(12);
+let P = JSON.parse(JSON.stringify(DEFAULTS));
+let media = REF_SAL;
+
+function montarEquipe() {
+  const tb = document.getElementById('equipe'); tb.innerHTML = '';
+  for (const a of AREAS) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + NOMES[a] + '</td>' +
+      '<td><input type="text" inputmode="numeric" id="n1-' + a + '" aria-label="' + NOMES[a] + ', almoço, pessoas"></td>' +
+      '<td><input type="text" inputmode="numeric" id="n2-' + a + '" aria-label="' + NOMES[a] + ', jantar, pessoas"></td>';
+    tb.appendChild(tr);
+    tr.querySelector('#n1-' + a).addEventListener('input', (e) => { team[a].n[0] = Math.floor(parse(e.target.value)); atualizar(); });
+    tr.querySelector('#n2-' + a).addEventListener('input', (e) => { team[a].n[1] = Math.floor(parse(e.target.value)); atualizar(); });
+  }
+}
+function preencherEquipe() {
+  for (const a of AREAS) {
+    document.getElementById('n1-' + a).value = team[a].n[0] || '';
+    document.getElementById('n2-' + a).value = team[a].n[1] || '';
+  }
+}
+const CAMPOS = [
+  ['vtDia', 'Vale-transporte por dia (R$)', () => P.vtDia, (v) => { P.vtDia = v; }],
+  ['d52', 'Dias de VT por mês, 5x2', () => P.dias['5x2'], (v) => { P.dias['5x2'] = v; }],
+  ['d12', 'Dias de VT por mês, 12x36', () => P.dias['12x36'], (v) => { P.dias['12x36'] = v; }],
+  ['enc', 'Encargos e provisões (%)', () => P.enc * 100, (v) => { P.enc = v / 100; }],
+  ['fer', 'Feriado no mês, 5x2 (% da folha)', () => P.fer['5x2'] * 100, (v) => { P.fer['5x2'] = v / 100; }],
+  ['fc52', 'Freelancers da cozinha, 5x2 (loja de 12)', () => P.freeCoz['5x2'], (v) => { P.freeCoz['5x2'] = v; }],
+  ['fa52', 'Freelancers do atendimento, 5x2 (loja de 12)', () => P.freeAtd['5x2'], (v) => { P.freeAtd['5x2'] = v; }],
+  ['fc12', 'Freelancers da cozinha, 12x36 (loja de 12)', () => P.freeCoz['12x36'], (v) => { P.freeCoz['12x36'] = v; }],
+  ['fa12', 'Freelancers da expedição, 12x36 (fixo)', () => P.freeAtd['12x36'], (v) => { P.freeAtd['12x36'] = v; }]
+];
+function montarPremissas() {
+  const g = document.getElementById('premissas'); g.innerHTML = '';
+  for (const [id, rot, get, set] of CAMPOS) {
+    const l = document.createElement('label'); l.setAttribute('for', 'p-' + id); l.textContent = rot;
+    const i = document.createElement('input'); i.type = 'text'; i.inputMode = 'decimal'; i.id = 'p-' + id; i.value = fmtNum(get());
+    i.addEventListener('input', () => { set(parse(i.value)); atualizar(); });
+    l.appendChild(i); g.appendChild(l);
+  }
+}
+function linha(rot, v) { return '<dt>' + rot + '</dt><dd>' + BRL.format(v) + '</dd>'; }
+function marcarChips() {
+  document.querySelectorAll('#chipsSal button').forEach((x) => x.setAttribute('aria-pressed', Math.abs(+x.dataset.v - media) < 0.005 ? 'true' : 'false'));
+}
+function atualizar() {
+  const r = simular(team, P, media);
+  document.getElementById('rPagos').textContent = r.paid;
+  document.getElementById('rFolha').textContent = BRL.format(r.folha);
+  const cards = document.getElementById('cards');
+  if (!r.paid || !media) { cards.innerHTML = '<div class="card"><p>Informe a média salarial e ao menos 1 colaborador para ver o custo.</p></div>'; return; }
+  const menor = r['12x36'].total < r['5x2'].total ? '12x36' : '5x2';
+  cards.innerHTML = ['5x2', '12x36'].map((e) => {
+    const c = r[e]; let dif = '';
+    if (e === '12x36') {
+      const d = c.total - r['5x2'].total; const p = d / r['5x2'].total * 100; const alta = d > 0;
+      dif = '<p class="dif ' + (alta ? 'alta' : 'baixa') + '">' + (alta ? '▲ ' : '▼ ') + BRL.format(Math.abs(d)) + ' (' + PCT.format(p).replace('-', '−') + '%) em relação à 5x2</p>' +
+        '<p class="ano">Em 12 meses: ' + (alta ? '+ ' : '− ') + BRL.format(Math.abs(d) * 12) + '</p>';
+    }
+    const melhor = e === menor ? '<span class="etiqueta ouro">Menor custo</span>' : '';
+    const fer = e === '12x36' ? '<dt>1 feriado no mês</dt><dd style="color:var(--dourado);font-weight:700">✕ não pagamos</dd>' : linha('1 feriado no mês', c.fer);
+    return '<div class="card' + (e === menor ? ' melhor' : '') + '"><div style="display:flex;gap:8px;flex-wrap:wrap;min-height:26px">' + melhor + '</div><h3>' + e.toUpperCase() + '</h3>' +
+      '<dl>' + linha('Salários', c.sal) + linha('Vale-transporte (' + fmtNum(P.dias[e]) + ' dias)', c.vt) + fer +
+      linha('Encargos e provisões', c.enc) + linha('Freelancers' + (e === '12x36' ? ' (sábado e domingo)' : ' (folgas e fins de semana)'), c.free) + '</dl>' +
+      '<div class="total"><div class="muted">Total mensal</div><div class="valor">' + BRL.format(c.total) + '</div>' + dif + '</div></div>';
+  }).join('');
+}
+document.getElementById('presets').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const k = +b.dataset.p;
+  if (k) { team = presetTeam(k); }
+  else { team = {}; for (const a of AREAS) team[a] = { n: [0, 0] }; }
+  document.querySelectorAll('#presets button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  preencherEquipe(); atualizar();
+});
+document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); montarPremissas(); atualizar(); });
+document.getElementById('media').value = fmtNum(media);
+document.getElementById('media').addEventListener('input', (e) => { media = parse(e.target.value); marcarChips(); atualizar(); });
+document.getElementById('chipsSal').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  media = +b.dataset.v; document.getElementById('media').value = fmtNum(media); marcarChips(); atualizar();
+});
+montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar();
+</script>
+</body>
+</html>
