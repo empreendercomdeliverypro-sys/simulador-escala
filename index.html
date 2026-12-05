@@ -91,7 +91,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .linhaCoz #addCoz{flex:1 1 300px;margin:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .linhaCoz #sugCoz{flex:2 1 440px;margin:0}
 #sugCoz .sugh{font-size:16px;margin:0 0 6px}
-.sugl{margin:6px 0 4px;padding:0;list-style:none}.sugl li{margin:0 0 5px;font-size:15px;line-height:1.4;padding-left:22px;position:relative}.sugl li:before{content:"✓";position:absolute;left:0;color:#ffd166;font-weight:800}
+.sugl{margin:8px 0 6px;padding:0;list-style:none;display:grid;gap:8px}.sugl li{font-size:15px;line-height:1.45;padding:10px 12px 10px 38px;position:relative;background:rgba(0,0,0,.18);border-left:4px solid #e8a317;border-radius:8px}.sugl li b{display:block;color:#ffd166;font-size:16px;font-weight:800}.sugl li:before{content:"✓";position:absolute;left:12px;top:10px;color:#ffd166;font-weight:900;font-size:17px}
 .linhaAtd #sugFr{flex:2 1 440px;margin:0}
 .linhaAtd #addAtd{flex:1 1 300px;margin:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 #addCoz,#addAtd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:stretch;margin:18px 0 0}
@@ -253,10 +253,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <p class="sugh">Cozinha na <b>12x36</b>: dois times, A e B, se alternam em turnos de 12h.</p>
           <ul class="sugl">
             <li><b>Posto sempre coberto:</b> o Time A trabalha num dia e o Time B no seguinte, sem buracos na semana.</li>
-            <li><b>Muito menos freelancer:</b> só os extras de sábado e domingo no almoço (cerca de 9 diárias por mês, contra 56 na 5x2).</li>
-            <li><b>Escala previsível:</b> dia sim, dia não, igual em todas as semanas.</li>
-            <li><b>Equipe fixa e padronizada:</b> o mesmo time conhece a operação.</li>
-            <li><b>Custo menor:</b> menos vale-transporte e menos diárias. Economia de cerca de R$ 6,8 mil por mês (−27,7%) na simulação padrão.</li>
+            <li><b>Muito menos freelancer:</b> só entram os extras de sábado e domingo no almoço. Na simulação padrão são cerca de 9 diárias por mês, contra 56 na 5x2.</li>
+            <li><b>Escala previsível:</b> dia sim, dia não, igual em todas as semanas. Não há calendário de folgas novo a cada semana.</li>
+            <li><b>Equipe fixa e padronizada:</b> o mesmo time conhece a operação e mantém o padrão da cozinha.</li>
+            <li><b>Custo menor:</b> vale-transporte mais baixo e muito menos diárias de freelancer. Na simulação padrão a economia é de cerca de R$ 6,8 mil por mês (−27,7%).</li>
           </ul>
           <p class="sugq">QUER SIMULAR A COZINHA CONFORME A SUGESTÃO DA FRANQUEADORA?</p>
           <div id="escDia" role="group" aria-label="Escala da cozinha para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36 (sugestão)</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div>
