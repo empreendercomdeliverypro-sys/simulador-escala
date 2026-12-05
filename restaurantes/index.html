@@ -196,7 +196,7 @@ td:first-child{font-weight:700}
   <div class="lab">Passo 4</div><h2>Resultado</h2><p class="sub" id="resumo"></p>
   <div class="tabs" id="tabs"></div>
   <div class="grid g4" style="margin-bottom:6px">
-    <div><div class="lab">Pessoas fixas</div><div class="big" id="kp">—</div></div>
+    <div><div class="lab">Pessoas fixas</div><div class="big" id="kp">—</div><div id="kps" style="font-size:12px;color:var(--muted);margin-top:4px"></div></div>
     <div><div class="lab">Diárias de freelancer/mês</div><div class="big" id="kf">—</div></div>
     <div><div class="lab">Custo mensal</div><div class="big" id="kc">—</div></div>
     <div><div class="lab">Custo por hora coberta</div><div class="big" id="kh">—</div></div>
@@ -338,7 +338,7 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
  $('tb').innerHTML=Object.keys(NOMES).map(k=>{const c=cs[k],p=todos[k];return`<tr class="${c.total==min&&ok(k)?'best':''}" style="cursor:pointer" onclick="scale='${k}';calc();window.scrollTo({top:$('res').offsetTop-20,behavior:'smooth'})"><td>${NOMES[k]}${c.total==min&&ok(k)?'<span class="tag">menor custo</span>':''}</td><td>${p.fixos||'—'}</td><td>${p.freeDiasSem?Math.round(p.freeDiasSem*sem):'—'}</td><td>${brl(c.folha+c.noturno)}</td><td>${c.free?brl(c.free):'—'}</td><td>${brl(c.total)}</td><td>${hm?'R$ '+(c.total/hm).toFixed(2).replace('.',','):'—'}</td></tr>`;}).join('');
  // escala escolhida
  tabs();$('wk').innerHTML=[1,2,3,4].map(w=>`<button class="chip" aria-pressed="${wk==w}" onclick="wk=${w};calc()">Semana ${w}</button>`).join('')+`<button class="chip" aria-pressed="${wk=='m'}" onclick="wk='m';calc()">Mês (4 semanas)</button><span class="note" style="align-self:center;margin:0 0 0 8px">A escala se repete de 2 em 2 semanas: a semana 3 é igual à 1 e a 4 é igual à 2.</span>`;const pl=todos[scale],c=cs[scale];$('sugT').innerHTML=pl.hires?`<div class="sugT">O simulador sugere contratar mais ${pl.hires} pessoa(s), além das que você cadastrou, para cobrir as folgas e manter todos os postos cobertos.</div>`:'';
- $('kp').textContent=pl.fixos||'—';$('kf').textContent=pl.freeDiasSem?Math.round(pl.freeDiasSem*sem):'—';$('kc').textContent=brl(c.total);$('kh').textContent=hm?'R$ '+(c.total/hm).toFixed(2).replace('.',','):'—';
+ $('kp').textContent=pl.fixos||'—';$('kps').innerHTML=(scale!='free'&&pl.fixos)?(colabs.length+' cadastrada'+(colabs.length>1?'s':'')+(pl.hires?' + <b style="color:var(--yellow)">'+pl.hires+' a contratar</b>':'')):'';$('kf').textContent=pl.freeDiasSem?Math.round(pl.freeDiasSem*sem):'—';$('kc').textContent=brl(c.total);$('kh').textContent=hm?'R$ '+(c.total/hm).toFixed(2).replace('.',','):'—';
  $('resumo').textContent=($('nome').value||'Seu restaurante')+' · '+($('cid').value||'')+' · '+NOMES[scale]+' · custo por pessoa fixa '+brl(c.cp)+'/mês';
  $('leg').innerHTML='<span><i style="background:var(--lime)"></i>Equipe fixa (A na 12x36)</span><span><i style="background:var(--yellow)"></i>Equipe B (12x36)</span><span><i style="background:var(--ink)"></i>Freelancer</span><span><i style="background:#8fd3c4"></i>Freelancer de pico</span><span><i style="border:1.5px dashed var(--muted)"></i>Folga</span><span><i style="background:rgba(255,255,255,.1)"></i>Fechado</span>';
  const cell=(c,txt)=>`<div class="c ${c=='T'?'t':c=='B'?'b':c=='L'?'l':c=='P'?'p':c=='F'?'f':'x'}">${c=='F'?'folga':c=='X'?'—':(txt||'')}</div>`;
