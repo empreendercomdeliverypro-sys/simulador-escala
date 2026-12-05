@@ -165,6 +165,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .tarja .tc{display:inline-block;width:17px;height:20px;margin:1px;vertical-align:middle;border-radius:2px;background:#2f6b57}.tarja .tc.r{background:#e5534b}
 .tarja .tdl{display:inline-block;width:17px;margin:1px;text-align:center;font-size:10px;color:#9a9378}.tarja .tsm{display:inline-block;width:133px;font-size:11px;color:#9a9378}
 .tarja .tlist{margin:8px 0 0;padding-left:20px}
+.tarja .tb{display:inline-block;margin:0 16px 10px 0;vertical-align:top}.tarja .tb table{border-collapse:separate;border-spacing:2px}
+.tarja .tb td,.tarja .tb th{width:26px;height:22px;text-align:center;font-size:12px;border-radius:2px;color:#fff;padding:0}.tarja .tb th{background:none;color:#9a9378;font-size:10px;font-weight:400}
+.tarja .tb .sw{width:40px;color:#9a9378;font-size:11px;background:none}.tarja .tb .cp{font-size:13px;color:#ffd166;margin:0 0 2px;font-weight:700}.tarja .tb .cp span{font-weight:400;color:#cfc7ae;font-size:12px}
+.tarja .tb .g1{background:#2f6b57}.tarja .tb .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tb .gr{background:#e5534b}.tarja .tb .go{background:#33382b;color:#7d7a66}
 </style>
 </head>
 <body>
@@ -229,6 +233,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       </div>
       <p class="muted" style="margin:6px 0 10px"><b>Obs.:</b> na 12x36 não é preciso escolher almoço ou jantar. Cada pessoa faz um turno único de 12h, e o sistema usa o total de pessoas da cozinha.</p>
       <div id="entCoz"></div>
+      <div id="tarjaCoz"></div>
       <div id="addCoz" class="addbar"></div>
       <h3 class="gtit" style="margin-top:26px">Atendimento</h3>
       <div class="config">
@@ -938,24 +943,50 @@ function atualizarEscala() {
     r5 += tp === 'M' ? ('<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', de segunda a sexta (não trabalha sábado nem domingo). Sem freelancer.</li>') : '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', entre ' + Math.min.apply(null, cnt) + ' e ' + Math.max.apply(null, cnt) + ' presentes por dia (presença mínima ' + mp + ')' + (falta ? '. ' + falta + ' diárias de freelancer em 4 semanas (folgas e fim de semana).' : '. Sempre coberto.') + '</li>';
   });
   r5 += '</ul>';
+  const DLt = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], DNt = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+  const clsT = (r, v) => (r.t ? (v ? 'g1' : 'go') : (v === 0 ? 'gr' : v < r.n ? 'ga' : 'g1'));
+  const tabelas = (blocos) => blocos.map((r) => '<div class="tb"><p class="cp">' + r.l + (r.n ? ' <span>(' + r.n + (r.n === 1 ? ' fixo' : ' fixos') + ')</span>' : '') + '</p><table><tr><th></th>' + DLt.map((x) => '<th>' + x + '</th>').join('') + '</tr>' +
+    [0, 1, 2, 3].map((w) => '<tr><td class="sw">sem ' + (w + 1) + '</td>' + [0, 1, 2, 3, 4, 5, 6].map((d) => { const v = r.v[w * 7 + d]; return '<td class="' + clsT(r, v) + '" title="' + DNt[d] + ', semana ' + (w + 1) + ': ' + v + (v === 1 ? ' fixo' : ' fixos') + '">' + (r.t && !v ? '·' : v) + '</td>'; }).join('') + '</tr>').join('') + '</table></div>').join('');
+  const kPar = (f) => { const v = []; for (let k = 0; k < 28; k++) v.push(f(k)); return v; };
+  (function tarjaCoz() {
+    const el = document.getElementById('tarjaCoz'); if (!el) return;
+    const c = cozPes(); if (c.a + c.j <= 0) { el.innerHTML = ''; return; }
+    let bl = [], nota = '';
+    if (escGlobal === '5x2') {
+      ['A', 'J'].forEach((tp) => { const gi = grupos.findIndex((g) => g[2] === tp); if (gi >= 0) bl.push({ l: tp === 'A' ? 'Cozinha almoço' : 'Cozinha jantar', n: grupos[gi][1], v: presDia(cal5, gi) }); });
+      nota = 'Âmbar: só parte dos fixos trabalha no dia, e o restante é coberto por freelancer ou pelo dono.';
+    } else if (escGlobal === '12x36') {
+      const m = c.t12 / 2;
+      bl = [{ l: 'Time A', n: m, t: 1, v: kPar((k) => (k % 2 === 0 ? m : 0)) }, { l: 'Time B', n: m, t: 1, v: kPar((k) => (k % 2 === 1 ? m : 0)) }, { l: 'Total do dia', n: m, v: kPar(() => m) }];
+      nota = 'Time A e Time B se revezam: um time trabalha um dia (12h) e o outro no dia seguinte, com 36h de descanso.';
+    } else {
+      const ck = posts.filter((q) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man'), c12 = ck.filter((q) => q.esc === '12x36').length, c5 = ck.filter((q) => q.esc !== '12x36').length;
+      let v5 = null;
+      if (c12) { bl.push({ l: '12x36 · Time A', n: c12, t: 1, v: kPar((k) => (k % 2 === 0 ? c12 : 0)) }, { l: '12x36 · Time B', n: c12, t: 1, v: kPar((k) => (k % 2 === 1 ? c12 : 0)) }); }
+      if (c5) { const n5 = c5 * P.fixos, cal = gerarCalendario(Array.from({ length: n5 }, () => ({ esc: '5x2', sexo: 'F', g: 0, min: c5 })), 4, nDom); v5 = kPar((k) => cal.reduce((x, r) => x + (r[k] ? 1 : 0), 0)); bl.push({ l: 'Cartões 5x2', n: n5, v: v5 }); }
+      const tot = kPar((k) => (c12 ? c12 : 0) + (v5 ? v5[k] : 0)), nt = c12 * 2 + (c5 * P.fixos); bl.push({ l: 'Total do dia', n: Math.max(c12 + c5 * P.fixos, 1), v: tot });
+      nota = 'Híbrida: os cartões em 12x36 formam os times A e B, e os cartões em 5x2 aparecem na linha própria.';
+    }
+    el.innerHTML = '<div class="tarja"><p class="th">Quem cobre cada dia na cozinha · pessoas fixas</p><div class="tg">' + tabelas(bl) + '</div><p style="margin:6px 0 0">O número é de pessoas fixas presentes no dia. Verde = todas, âmbar = parte, vermelho = nenhuma. ' + nota + '</p></div>';
+  })();
   (function tarjaAtd() {
     const el = document.getElementById('tarjaAtd'); if (!el) return;
     const T = pess.map((p, i) => ({ p, i })).filter((x) => x.p.tp === 'T');
-    if (escAtd !== '5x2' || !T.length) { el.innerHTML = ''; return; }
-    const DN = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'], DL = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+    if (!T.length) { el.innerHTML = ''; return; }
+    const doze = escAtd === '12x36';
     const turnos = [['Almoço', 'Atendimento almoço'], ['Jantar', 'Atendimento jantar']].map(([rot, gn]) => {
       const m = T.filter((x) => x.p.nome.indexOf(gn) === 0); if (!m.length) return null;
-      return { rot, sem: [0, 1, 2, 3].map((w) => [0, 1, 2, 3, 4, 5, 6].map((d) => m.some((x) => cal5[x.i][w * 7 + d]))) };   // true = tem atendente
+      const ord = (x) => T.indexOf(x);
+      const cnt = kPar((k) => m.filter((x) => (doze ? (k + ord(x)) % 2 === 0 : cal5[x.i][k])).length);
+      return { rot, n: m.length, cnt, sem: [0, 1, 2, 3].map((w) => [0, 1, 2, 3, 4, 5, 6].map((d) => cnt[w * 7 + d] > 0)) };
     }).filter(Boolean);
     const lista = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ d, partes: turnos.map((t) => ({ rot: t.rot.toLowerCase(), ws: [0, 1, 2, 3].filter((w) => !t.sem[w][d]).map((w) => w + 1) })).filter((x) => x.ws.length) })).filter((x) => x.partes.length);
     const sx = T.some((x) => x.p.sexo === 'F'), sm = T.some((x) => x.p.sexo === 'M');
-    const ob = (sx ? 'Atendente mulher: domingo de folga em semanas alternadas.' : '') + (sx && sm ? ' ' : '') + (sm ? 'Atendente homem: domingo de folga a cada ' + nDom + ' semanas, conforme a regra escolhida acima.' : '');
-    let h = '<div class="tarja"><p class="th">Atendimento descoberto em alguns dias</p>';
+    const ob = doze ? 'Na 12x36 não existe a regra de domingo, para mulher ou homem.' : (sx ? 'Atendente mulher: domingo de folga em semanas alternadas.' : '') + (sx && sm ? ' ' : '') + (sm ? 'Atendente homem: domingo de folga a cada ' + nDom + ' semanas, conforme a regra escolhida acima.' : '');
+    let h = '<div class="tarja"><p class="th">Atendimento descoberto em alguns dias · pessoas fixas</p>';
     if (!lista.length) { el.innerHTML = h + '<p style="margin:0">Todos os dias da semana têm atendente em cada turno. Sem necessidade de dono, freelancer ou novo atendente.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>'; return; }
-    h += '<div class="tg"><div class="tl"><span class="tn"></span>' + [0, 1, 2, 3].map(() => '<span class="twk">' + DL.map((x) => '<span class="tdl">' + x + '</span>').join('') + '</span>').join('') + '</div>';
-    turnos.forEach((t) => { h += '<div class="tl"><span class="tn">' + t.rot + '</span>' + [0, 1, 2, 3].map((w) => '<span class="twk">' + t.sem[w].map((ok, d) => '<span class="tc' + (ok ? '' : ' r') + '" title="' + DN[d] + ', semana ' + (w + 1) + (ok ? ': coberto' : ': sem atendente') + '"></span>').join('') + '</span>').join('') + '</div>'; });
-    h += '<div class="tl"><span class="tn"></span>' + [1, 2, 3, 4].map((w) => '<span class="twk tsm">semana ' + w + '</span>').join('') + '</div></div>';
-    h += '<ul class="tlist">' + lista.map((x) => '<li><b>' + DN[x.d].charAt(0).toUpperCase() + DN[x.d].slice(1) + ':</b> ' + x.partes.map((q) => q.rot + (q.ws.length === 4 ? ' (toda semana)' : ' (' + (q.ws.length === 1 ? 'semana ' : 'semanas ') + q.ws.join(' e ') + ')')).join('; ') + '</li>').join('') + '</ul>';
+    h += '<div class="tg">' + tabelas(turnos.map((t) => ({ l: 'Atendimento ' + t.rot.toLowerCase(), n: t.n, v: t.cnt }))) + '</div>';
+    h += '<ul class="tlist">' + lista.map((x) => '<li><b>' + DNt[x.d].charAt(0).toUpperCase() + DNt[x.d].slice(1) + ':</b> ' + x.partes.map((q) => q.rot + (q.ws.length === 4 ? ' (toda semana)' : ' (' + (q.ws.length === 1 ? 'semana ' : 'semanas ') + q.ws.join(' e ') + ')')).join('; ') + '</li>').join('') + '</ul>';
     h += '<p style="margin:8px 0 0">Vermelho = turno sem atendente. Nesses dias precisa do <b>dono no atendimento</b>, de <b>freelancer</b> ou de <b>novo atendente</b>.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>';
     el.innerHTML = h;
   })();
