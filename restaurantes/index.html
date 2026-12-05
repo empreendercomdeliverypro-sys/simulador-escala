@@ -179,14 +179,15 @@ td:first-child{font-weight:700}
 
 <section class="glass">
   <div class="lab">Passo 3</div><h2>Valores do seu restaurante</h2><p class="sub">Escolha o regime da sua empresa: os encargos já vêm preenchidos, e você pode ajustar.</p>
+  <div class="warn" style="margin:0 0 16px"><b>Valores estimados.</b> Salário, encargos, vale-refeição, passagem e diária vêm preenchidos como <b>estimativa de exemplo</b>. Troque pelos valores reais do seu restaurante e <b>consulte o seu contador</b> para confirmar encargos, adicional noturno e benefícios.</div>
   <div class="lab">Regime tributário da empresa</div>
   <div class="chips" id="reg" style="margin-bottom:18px"></div>
   <div class="grid g4">
-    <div><label>Salário base (R$)</label><input id="sal" type="number" value="1800"></div>
-    <div><label>Encargos e provisões (%)</label><input id="enc" type="number" step="0.1" value="29"></div>
-    <div><label>Vale-refeição ou alimentação por mês (R$)</label><input id="ben" type="number" value="300"></div>
-    <div><label>Passe de transporte: valor de 1 passagem (R$)</label><input id="pas" type="number" step="0.01" value="5"></div>
-    <div><label>Diária do freelancer (R$)</label><input id="dia" type="number" value="110"></div>
+    <div><label>Salário base (R$) · estimativa</label><input id="sal" type="number" value="1800"></div>
+    <div><label>Encargos e provisões (%) · estimativa</label><input id="enc" type="number" step="0.1" value="29"></div>
+    <div><label>Vale-refeição ou alimentação por mês (R$) · estimativa</label><input id="ben" type="number" value="300"></div>
+    <div><label>Passe de transporte: 1 passagem (R$) · estimativa</label><input id="pas" type="number" step="0.01" value="5"></div>
+    <div><label>Diária do freelancer (R$) · estimativa</label><input id="dia" type="number" value="110"></div>
   </div>
   <div class="warn" id="regtxt"></div>
 </section>
@@ -236,6 +237,7 @@ function resumoPdf(){
  const pk=D.map((d,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(a&&f>a&&n)?`<tr><td>${d}</td><td>${fh(a)} às ${fh(f)}</td><td>${n}</td></tr>`:'';}).join('');
  $('pdfResumo').innerHTML=`<h2>Dados informados</h2><div class="pgrid"><div><h3>Horário de funcionamento</h3><table class="pt">${dd}</table></div><div><h3>Colaboradores</h3><table class="pt"><tr><th>#</th><th>Nome</th><th>Função</th><th>Sexo</th></tr>${cc}</table>${pk?`<h3 style="margin-top:12px">Picos e freelancers</h3><table class="pt"><tr><th>Dia</th><th>Horário</th><th>Freelancers</th></tr>${pk}</table>`:''}</div></div>
  <p class="pn">Regime: ${regime=='simples'?'Simples Nacional':'Lucro Presumido ou Real'} · encargos ${$('enc').value}% · salário base R$ ${$('sal').value} · vale-refeição R$ ${$('ben').value}/mês · passe R$ ${$('pas').value} por passagem (ida e volta nos dias trabalhados) · diária do freelancer R$ ${$('dia').value} · intervalo ${$('int').value} min · café 12x36: ${$('cfc').value} min (semana curta) e ${$('cfl').value} min (semana longa) · café 5x2: ${$('cf5').value} min</p>
+ <p class="pn"><b>Valores estimados:</b> todos os custos são estimativas de simulação. Confirme com o seu contador, com a convenção coletiva da sua cidade e com o seu jurídico antes de decidir.</p>
  <p class="pn"><b>Escala exibida:</b> ${NOMES[scale]} · ${wk=='m'?'visão do mês (4 semanas)':'semana '+wk}. Gerado em ${new Date().toLocaleDateString('pt-BR')}.</p>`;}
 function fmin(m){const h=Math.floor(m/60),mm=Math.round(m%60);return h+'h'+(mm?String(mm).padStart(2,'0'):'');}
 function vg(){
@@ -355,7 +357,7 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
  if(scale=='free')av.push('<b>100% freelancer não é uma escala fixa.</b> Freelancer precisa ser eventual: sem dia fixo, sem exclusividade, sem receber ordens como funcionário e sem frequência de equipe. Usado assim todo dia, o risco é a Justiça reconhecer vínculo e cobrar tudo retroativo. Para ter as mesmas pessoas com frequência, use contrato intermitente ou registro em carteira.');
 const nm=vagas.reduce((s,v)=>s+(v.m||0),0);
  if(nm>0){av.push(scale=='12x36'?'Mulheres: na 12x36 as equipes se invertem a cada semana, então cada pessoa trabalha um domingo sim e um não. A regra já é cumprida.':scale=='free'?'Mulheres: no freelancer a regra do domingo alternado não se aplica da mesma forma. Confirme com o jurídico.':'Mulheres (♀): cada uma trabalha um domingo sim e um domingo não. As folgas foram organizadas para isso; quando o posto fica sem cobertura no domingo, entra freelancer. Veja as semanas 1 e 2. Confirme a regra com a convenção coletiva e o contador da sua cidade.');}
- if(c.noturno>0)av.push('Há horas entre 22h e 5h: o adicional noturno de 20% foi somado à folha da equipe fixa ('+brl(c.noturno)+'/mês).');
+ if(c.noturno>0)av.push('Há horas entre 22h e 5h: o adicional noturno de 20% foi somado à folha da equipe fixa ('+brl(c.noturno)+'/mês, estimativa). Confirme com o seu contador.');
  const sem_cob=pl.vs.some(o=>o.falta.some(x=>x>0));if(sem_cob)av.push('<b style="color:var(--red)">Há postos sem cobertura em alguns dias.</b> Veja os dias marcados em vermelho.');
  $('alerts').innerHTML=av.map(a=>`<div class="warn">${a}</div>`).join('');
 }
