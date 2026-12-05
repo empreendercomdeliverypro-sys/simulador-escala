@@ -147,10 +147,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <div class="config">
         <div class="campo"><span class="rot">Horário de abertura da loja</span>
           <select id="abre" aria-label="Horário de abertura da loja"></select>
-          <span class="muted">Quem abre a loja é o atendimento. A cozinha entra depois, e a escala começa a partir daqui.</span></div>
+          <span class="muted">A cozinha entra depois da abertura. Se o atendente entrar mais tarde, o dono ou outro responsável abre a loja.</span></div>
         <div class="campo"><span class="rot">Horário de fechamento</span>
           <select id="fecha" aria-label="Horário de fechamento da loja"></select>
-          <span class="muted">Na 12x36, quem abriu não fecha: o simulador avisa se a loja ficar sem atendimento até o fechamento.</span></div>
+          <span class="muted">O atendente do fechamento trabalha 12h e fica até 15 min depois do fechamento (últimos pedidos da noite e organização e fechamento do setor). Ele entra 12h antes disso: <b id="avFecha"></b></span></div>
       </div>
       <div class="config" style="margin-top:12px">
       <div class="campo">
@@ -483,6 +483,7 @@ const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 let team = {}; for (const a of AREAS) team[a] = { n: [0, 0] };
 let P = JSON.parse(JSON.stringify(DEFAULTS));
 let media = 0;
+var POS = 15;                                          // minutos após o fechamento: últimos pedidos e fechamento do setor
 
 function montarEquipe() {
   const tb = document.getElementById('equipe'); tb.innerHTML = '';
@@ -536,7 +537,7 @@ function horasNoturnas() { return 0; }
 function notEquipe() {                                  // horas noturnas por mês: pessoas que terminam depois das 22h x horas depois das 22h x dias
   const ov = (s, e2) => Math.max(0, Math.min(e2, 29 * 60) - Math.max(s, 22 * 60)) / 60;
   const f = P.fixos, p5 = f * escJ + escKJ, p12 = f * (escA + escJ) + escKA + escKJ;
-  return { '5x2': p5 * ov(fecha - 564, fecha) * P.dias['5x2'], '12x36': p12 * ov(fecha - 720, fecha) * P.dias['12x36'] };
+  return { '5x2': p5 * ov(fecha + POS - 564, fecha + POS) * P.dias['5x2'], '12x36': p12 * ov(fecha + POS - 720, fecha + POS) * P.dias['12x36'] };
 }
 function equipes() {                                    // mesmas pessoas fixas nas duas escalas, a partir da presença mínima da aba Simular
   const f = P.fixos, t5 = {}, t12 = {};
@@ -593,10 +594,11 @@ const fh = (m) => { m = Math.round(m); const h = Math.floor(m / 60), mi = m % 60
 const X0 = 6 * 60, XW = 18 * 60, pc = (m) => ((m - X0) / XW * 100).toFixed(3) + '%';
 const DSEM = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 const arr30 = (m) => Math.ceil(m / 30) * 30;
+function travaEnt(i) { const q = posts[i]; return q.tipo === 'TJ' && posts.findIndex((x) => x.tipo === 'TJ') === i; }
 function entradaAuto(q, k, n) {                       // entrada sugerida a partir da abertura e do fechamento
   const doze = q.esc === '12x36', fimDia = fecha - (doze ? 720 : 564);
   if (q.tipo === 'TA') return arr30(abre);
-  if (q.tipo === 'TJ') return Math.max(arr30(abre), arr30(fimDia));
+  if (q.tipo === 'TJ') return k === 0 ? Math.max(abre, fecha + POS - (doze ? 720 : 564)) : Math.max(arr30(abre), arr30(fimDia));
   if (q.tipo === 'J') return Math.max(arr30(abre) + 30, arr30(fimDia));
   const passo = n > 1 ? Math.min(120, Math.max(30, Math.floor(240 / (n - 1) / 30) * 30)) : 0;   // A: cozinha do almoço, escalonada
   return Math.max(arr30(abre) + 30, n === 1 ? 10 * 60 : 11 * 60 - passo * (n - 1 - k));
@@ -652,7 +654,8 @@ function montarEntradas(pl) {
       (q.tipo === 'A' || q.tipo === 'J' ? '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', q.fn || 'coz') + op('man', 'Manipulação (tempo integral)', q.fn) + '</select></label>' : '') +
       '<label>Escala<select data-k="esc">' + op('5x2', '5x2', q.esc) + op('12x36', '12x36', q.esc) + '</select></label>' +
       '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>' +
-      '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha - 720) : Math.max(18 * 60, fecha - 564), 30, q.ent, !doze) + '</select></label>' +
+      (travaEnt(i) ? '<label>Entrada (travada: turno de ' + (doze ? '12h' : '8h24 + almoço') + ' até ' + hm(fecha + POS) + ')<select data-k="ent" disabled><option>' + hm(q.ent) + '</option></select></label>' : '') +
+      (travaEnt(i) ? '' : '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha - 720) : Math.max(18 * 60, fecha - 564), 30, q.ent, !doze) + '</select></label>') +
       (!doze && q.cu && q.cu.ent ? '<label>Escreva a entrada (ex.: 10:20)<input type="text" data-k="ent-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
       (doze && p.caf ? '<label>Café 1<select data-k="caf">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf[0]) + '</select></label>' : '') +
       (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 120, p.sai - 75, 15, p.caf ? p.caf[0] : null) + '</select></label>' : '') +
@@ -714,10 +717,10 @@ function avisosLoja(pl) {
   if (!at.length) av.push('Nenhum posto de atendimento: ninguém para abrir a loja às ' + hm(abre) + '.');
   else {
     const prim = Math.min(...at.map((i) => pl[i].ent));
-    if (prim > abre) av.push('Ninguém do atendimento às ' + hm(abre) + ': o primeiro entra às ' + hm(prim) + '. A loja abriria sem atendente.');
+    if (prim > abre) av.push('O primeiro atendente entra às ' + hm(prim) + ', depois da abertura (' + hm(abre) + '). Até lá o dono ou outro responsável precisa abrir a loja e atender.');
     const livre = (p, m) => m >= p.ent && m < p.sai && !(p.int && m >= p.int[0] && m < p.int[1]) && !(p.caf && m >= p.caf[0] && m < p.caf[1]) && !(p.caf2 && m >= p.caf2[0] && m < p.caf2[1]);
     const lac = []; let ini = null;
-    for (let m = abre; m <= fecha; m += 15) {
+    for (let m = Math.max(abre, Math.min(...at.map((i) => pl[i].ent))); m <= fecha; m += 15) {
       const zero = m < fecha && !at.some((i) => livre(pl[i], m));
       if (zero && ini == null) ini = m; if (!zero && ini != null) { lac.push([ini, m]); ini = null; }
     }
@@ -726,6 +729,8 @@ function avisosLoja(pl) {
   return av.length ? '<div class="alerta"><b>Abertura e fechamento (' + hm(abre) + ' às ' + hm(fecha) + '):</b><ul style="margin:6px 0 0;padding-left:20px">' + av.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>' : '<div class="ok"><b>Loja coberta</b> da abertura (' + hm(abre) + ') ao fechamento (' + hm(fecha) + '): o atendimento abre a loja e segue presente até fechar.</div>';
 }
 function atualizarEscala() {
+  { const e = document.getElementById('avFecha'); if (e) e.textContent = 'fechando às ' + hm(fecha) + ', sai às ' + hm(fecha + POS) + ' e entra às ' + hm(fecha + POS - 720) + '.'; }
+  posts.forEach((q, i) => { if (travaEnt(i)) { q.auto = true; q.ent = entradaAuto(q, 0, 1); } });
   const nDom = +document.getElementById('nDom').value;
   const fxs = posts.map((q, i) => Object.assign({}, escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
   const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), fxs, posts.map((p) => p.esc));
