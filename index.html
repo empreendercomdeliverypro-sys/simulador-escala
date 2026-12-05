@@ -1182,9 +1182,15 @@ function calHtml(linhas, semanas, contar) {
   h += '</tr><tr><th></th>';
   for (let w = 0; w < semanas; w++) DIAS.forEach((d, k) => { h += '<th' + (k === 0 ? ' class="sd"' : '') + '>' + d + '</th>'; });
   h += '</tr></thead><tbody>';
+  let nHdr = 0;
+  let hdRep = '<tr class="hrep"><th></th>';
+  for (let w = 0; w < semanas; w++) hdRep += '<th class="sm" colspan="7">Semana ' + (w + 1) + '</th>';
+  hdRep += '</tr><tr class="hrep"><th></th>';
+  for (let w = 0; w < semanas; w++) DIAS.forEach((d, k) => { hdRep += '<th' + (k === 0 ? ' class="sd"' : '') + '>' + d + '</th>'; });
+  hdRep += '</tr>';
   linhas.forEach((l) => {
-    if (l.hdr) { h += '<tr class="gh"><td class="nm">' + l.hdr + '</td><td colspan="' + (7 * semanas) + '"></td></tr>'; return; }
-    if (l.gap) { h += '<tr class="cgap"><td colspan="' + (7 * semanas + 1) + '" style="height:9px;padding:0"></td></tr>'; return; }
+    if (l.hdr) { if (nHdr++ > 0) h += '<tr class="cgap"><td colspan="' + (7 * semanas + 1) + '" style="height:14px;padding:0"></td></tr>' + hdRep; h += '<tr class="gh"><td class="nm">' + l.hdr + '</td><td colspan="' + (7 * semanas) + '"></td></tr>'; return; }
+    if (l.gap) { h += '<tr class="cgap"><td colspan="' + (7 * semanas + 1) + '" style="height:14px;padding:0"></td></tr>' + hdRep; return; }
     if (l.fr) { h += '<tr><td class="nm" title="' + l.nome + '">' + l.nome + '</td>' + l.dias.map((t, k) => { const sub = t === 1; return '<td class="' + (t ? (sub ? 'frs' : 'fr') : 'f') + (k % 7 === 0 ? ' sd' : '') + '" title="' + (t ? (sub ? 'FREE Sub Fixo: cobre a folga de uma pessoa fixa' : 'FREE EXTRA: reforço') : 'Sem freelancer') + '">' + (t ? (sub ? 'FREE<br>SUB<br>FIXO' : 'FREE<br>EXTRA') : '·') + '</td>'; }).join('') + '</tr>'; return; }
     h += '<tr><td class="nm" title="' + l.nome + '">' + l.nome + '</td>';
     l.dias.forEach((t, k) => { const dom = k % 7 === 6; h += '<td class="' + (t ? 'w' : l.desc ? 'dv' : dom ? 'dm' : 'f') + (k % 7 === 0 ? ' sd' : '') + '" title="' + (t ? 'Trabalha' : l.desc ? 'Descoberto' : 'Folga') + '">' + (t ? (l.letras ? l.letras[k] : '') : l.desc ? '<span class="fq" title="Freelancer cobre este dia">F</span>' : dom ? 'D' : '·') + '</td>'; });
