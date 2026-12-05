@@ -1393,13 +1393,13 @@ rotulosAtd();
   };
   const estado = () => ({ sugestao: escAtd === '12x36', cozinha: escGlobal, almoco: pA, jantar: pJ, atdA: escKA, atdJ: escKJ, regime: (typeof regime !== 'undefined' ? regime : null) });
   const g = (id) => document.getElementById(id), gate = g('gate');
-  try { const v = JSON.parse(localStorage.getItem('rp_sim_quem') || 'null'); if (v) { g('gNome').value = v.nome || ''; g('gCid').value = v.cidade || ''; } } catch (e) {}
-  const wrap = document.querySelector('.wrap'); wrap.inert = true; wrap.setAttribute('aria-hidden', 'true'); setTimeout(() => { try { (g('gNome').value ? g('gCid') : g('gNome')).focus(); } catch (e) {} }, 50);
+  try { localStorage.removeItem('rp_sim_quem'); } catch (e) {}   // nada de nome ou cidade guardado: os campos sempre começam vazios
+  const wrap = document.querySelector('.wrap'); wrap.inert = true; wrap.setAttribute('aria-hidden', 'true'); setTimeout(() => { try { (g('gNome')).focus(); } catch (e) {} }, 50);
   window.reg('abriu', { tela: window.innerWidth }, true);
   const ok = () => {
     const n = g('gNome').value.trim(), c = g('gCid').value.trim();
     if (n.length < 2 || c.length < 2) { g('gEr').textContent = n.length < 2 ? 'Informe seu nome.' : 'Informe a cidade da franquia.'; return; }
-    quem.nome = n; quem.cidade = c; try { localStorage.setItem('rp_sim_quem', JSON.stringify(quem)); } catch (e) {}
+    quem.nome = n; quem.cidade = c;
     g('gEr').textContent = ''; gate.style.display = 'none'; wrap.inert = false; wrap.removeAttribute('aria-hidden'); window.reg('identificou', {}, true);
   };
   g('gOk').addEventListener('click', ok); gate.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.preventDefault(); });
