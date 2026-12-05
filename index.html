@@ -883,7 +883,6 @@ function linhaGantt(rot, p, idx) {
 function sobrepoe(a, b) { return a && b && a[0] < b[1] && b[0] < a[1]; }
 function avisosLoja(pl) {
   const av = [], at = pl.map((p, i) => i).filter((i) => posts[i].tipo[0] === 'T');
-  posts.forEach((q, i) => { if (q.tipo[0] !== 'T' && q.fn !== 'man' && pl[i].ent < abre) av.push(rotPost(i) + ' entra às ' + hm(pl[i].ent) + ', antes da abertura (' + hm(abre) + '). Quem abre a loja é o atendimento; a cozinha entra depois.'); });
   if (posts.some((q) => q.esc === '5x2' && q.almL === 30)) av.push('Há posto com almoço de 30 min: só vale com convenção ou acordo coletivo da categoria, não por acordo individual. Confirme com o sindicato da sua cidade.');
   if (!posts.some((q, i) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && pl[i].sai >= fecha + POS)) av.push('Nenhuma pessoa da cozinha sai 15 min depois do encerramento das vendas (' + hm(fecha + POS) + '). Pelo menos uma pessoa da cozinha precisa fechar nesse horário: ajuste a entrada de uma delas.');
   if (!at.length) av.push('Nenhum posto de atendimento: ninguém para abrir a loja às ' + hm(abre) + '.');
@@ -896,9 +895,8 @@ function avisosLoja(pl) {
       const zero = m < fecha && !at.some((i) => livre(pl[i], m));
       if (zero && ini == null) ini = m; if (!zero && ini != null) { lac.push([ini, m]); ini = null; }
     }
-    lac.forEach((l) => av.push('Atendimento sem ninguém das ' + hm(l[0]) + ' às ' + hm(l[1]) + '. Causa: o turno de quem abriu termina (na 12x36 são 12h) ou o almoço e o café dele coincidem sem substituto. Coloque outro atendente ou mude os horários de pausa.'));
   }
-  return av.length ? '<div class="alerta"><b>Abertura e fechamento (' + hm(abre) + ' às ' + hm(fecha) + '):</b><ul style="margin:6px 0 0;padding-left:20px">' + av.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>' : '<div class="ok"><b>Loja coberta</b> do início (' + hm(abre) + ') ao encerramento das vendas (' + hm(fecha) + '): o atendimento abre a loja e segue presente até fechar.</div>';
+  return av.length ? '<div class="alerta"><b>Abertura e fechamento (' + hm(abre) + ' às ' + hm(fecha) + '):</b><ul style="margin:6px 0 0;padding-left:20px">' + av.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>' : '';
 }
 function rotulosAtd() {
   const d = escAtd === '12x36', set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
