@@ -559,7 +559,7 @@ let media = 0;
 var diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '5x2';
 const escPad = () => (escGlobal === 'hib' ? '12x36' : escGlobal);
 const ev = (n) => n + (n % 2);
-function cozPes() { const mA = nMan('A'), mJ = nMan('J'), a = Math.max(0, pA - mA * P.fixos), j = Math.max(0, pJ - mJ * P.fixos); return { a, j, mA, mJ, t12: ev(a + j) }; }   // o cartão da manipulação ocupa um cartão (P.fixos lugares) mas é 1 pessoa
+function cozPes() { const mA = nMan('A'), mJ = nMan('J'); let a = Math.max(0, pA - mA * P.fixos), j = Math.max(0, pJ - mJ * P.fixos); const t12 = ev(a + j); if (escGlobal === '12x36') { const T = a + j; a = Math.min(T, Math.ceil(T / (2 * P.fixos)) * P.fixos); j = T - a; } return { a, j, mA, mJ, t12 }; }   // o cartão da manipulação ocupa um cartão (P.fixos lugares) mas é 1 pessoa
 var POS = 15;                                          // minutos após o fechamento: últimos pedidos e fechamento do setor
 
 function montarEquipe() {
