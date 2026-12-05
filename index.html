@@ -79,6 +79,8 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--cinza);margin-top:8px}
 .lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 .ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
+select.sug{background:#e8a317;color:#1b1b1b;border-color:#e8a317}
+.conv{display:block;margin-top:4px;padding:6px 10px;border-left:4px solid #e8a317;background:rgba(232,163,23,.18);font-size:15px;font-weight:600}
 select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:5px 8px;min-height:36px;width:100%}
 .alerta{margin-top:12px;border-left:6px solid var(--alta);background:var(--superficie);padding:10px 14px}
 .ok{margin-top:12px;border-left:6px solid var(--baixa);background:var(--superficie);padding:10px 14px}
@@ -658,7 +660,7 @@ function entradaAuto(q, k, n) {                       // entrada sugerida a part
   }
   if (!doze && q.tipo === 'A' && k === 0) return 8 * 60;                                  // cozinha 5x2, turno do almoço: entra 8h
   if (!doze && q.tipo === 'J') return fecha + POS - 504 - (q.almL != null ? q.almL : 60);    // jantar: sai 15 min após o encerramento (horário exato)
-  if (q.tipo === 'TA') return doze ? arr30(abre) : 8 * 60 + 30;                    // atendimento 5x2 do almoço: entra 8h30
+  if (q.tipo === 'TA') return doze ? arr30(abre) : (q.almL === 30 ? 9 * 60 : 8 * 60 + 30);                    // atendimento 5x2 do almoço: entra 8h30
   if (q.tipo === 'TJ' && !doze) return Math.max(abre, fecha + POS - 504 - (q.almL != null ? q.almL : 60));   // atendimento 5x2 do jantar: sai 15 min após o fechamento, 8h24 + intervalo
   if (q.tipo === 'TJ') return k === 0 ? Math.max(abre, fecha + POS - (doze ? 720 : 564)) : Math.max(arr30(abre), arr30(fimDia));
   if (q.tipo === 'J') return Math.max(arr30(abre) + 30, arr30(fimDia));
@@ -687,6 +689,11 @@ function rotPost(i) {
   const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
   return n > 1 ? base + ' ' + k : base;
 }
+function sugAtd(q) {                                   // atendimento 5x2: café e intervalo sugeridos
+  if (!(q.tipo === 'TA' || q.tipo === 'TJ') || q.esc !== '5x2') return {};
+  const L = q.almL === 30 ? 30 : 60;
+  return q.tipo === 'TA' ? { caf: q.ent + 75, int: q.ent + 360 } : { caf: q.ent + 24, int: q.ent + 123 + L };
+}
 const nomeInt = (m) => (m < 16 * 60 ? 'Intervalo almoço' : 'Intervalo jantar');
 function tituloPost(i, hora) {                          // título curto da vaga; horário na linha de baixo
   const p = posts[i];
@@ -700,9 +707,10 @@ function tituloPost(i, hora) {                          // título curto da vaga
   return 'Pessoa ' + (idx + 1) + (papel ? ' · ' + papel : '') + h;
 }
 function opcoes(de, ate, passo, sel, outro, sug) {
-  let o = '', achou = false;
-  for (let m = de; m <= ate; m += passo) { if (m === sel) achou = true; o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + hm(m) + (m === sel && sug ? ' (horário sugerido)' : '') + '</option>'; }
-  if (!achou && sel != null) o += '<option value="' + sel + '" selected>' + hm(sel) + (sug ? ' (horário sugerido)' : ' (digitado)') + '</option>';
+  const vals = []; for (let m = Math.ceil(de / passo) * passo; m <= ate; m += passo) vals.push(m);
+  const fora = sel != null && !vals.includes(sel); if (fora) { vals.push(sel); vals.sort((a, b) => a - b); }
+  let o = '';
+  vals.forEach((m) => { o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + hm(m) + (m === sel ? (sug ? ' (horário sugerido)' : fora ? ' (digitado)' : '') : '') + '</option>'; });
   if (outro) o += '<option value="custom">Outro horário…</option>';
   return o;
 }
@@ -727,17 +735,22 @@ function montarEntradas(pl) {
     d.innerHTML = '<p class="rot" style="margin:0 0 8px">' + tituloPost(i, true) + '</p><div style="display:grid;gap:8px">' +
       (q.tipo === 'A' || q.tipo === 'J' ? '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', q.fn || 'coz') + op('man', 'Manipulação (tempo integral)', q.fn) + '</select></label>' : '') +
       (doze ? '' : '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>') +
-      (travaEnt(i) ? '<label>Entrada (travada: turno de ' + (doze ? '12h' : '8h24 + almoço') + ' até ' + hm(fecha + POS) + ')<select data-k="ent" disabled><option>' + hm(q.ent) + '</option></select></label>' : '') +
+      (travaEnt(i) ? '<label>Entrada (travada: turno de ' + (doze ? '12h' : '8h24 + almoço') + ' até ' + hm(fecha + POS) + ')<select data-k="ent" disabled><option>' + hm(q.ent) + (doze ? '' : ' (horário sugerido)') + '</option></select></label>' : '') +
       (!travaEnt(i) && doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q) === 3 ? '<label>Entrada do reforço da manhã (turno de 12h)<select data-k="ent"><option value="420"' + (q.ent === 420 ? ' selected' : '') + '>07h00</option><option value="510"' + (q.ent === 510 ? ' selected' : '') + '>08h30' + (q.auto && q.ent === 510 ? ' (horário sugerido)' : '') + '</option></select></label>' : '') +
       (travaEnt(i) || (doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q) === 3) ? '' : '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha + POS - 720) : Math.max(18 * 60, fecha - 564), 15, q.ent, !doze, !!q.auto) + '</select></label>') +
       (!doze && q.cu && q.cu.ent ? '<label>Escreva a entrada (ex.: 10:20)<input type="text" data-k="ent-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
       (doze && p.caf ? '<label>Café 1<select data-k="caf">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf[0], false, !(escFix[i] && escFix[i].caf != null)) + '</select></label>' : '') +
-      (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 120, p.sai - 75, 15, p.caf ? p.caf[0] : null, false, !(escFix[i] && escFix[i].caf != null)) + '</select></label>' : '') +
+      (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 15, p.sai - 75, 15, p.caf ? p.caf[0] : null, false, !(escFix[i] && escFix[i].caf != null)) + '</select></label>' : '') +
       (!doze ? '<label>Duração do intervalo<select data-k="almL"><option value="60"' + (q.almL === 30 ? '' : ' selected') + '>1 hora</option><option value="30"' + (q.almL === 30 ? ' selected' : '') + '>30 minutos (só com convenção coletiva)</option></select></label>' : '') +
       '<label>' + nomeInt(p.int[0]) + ' (início)<select data-k="int">' + opcoes(p.ent + 180, p.ent + 360, 15, p.int[0], !doze, !(escFix[i] && escFix[i].int != null)) + '</select></label>' +
       (!doze && q.cu && q.cu.int ? '<label>Escreva o início do intervalo (ex.: 14:20)<input type="text" data-k="int-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
       (doze && p.caf2 ? '<label>Café 2 (só semana longa)<select data-k="caf2">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf2[0], false, !(escFix[i] && escFix[i].caf2 != null)) + '</select></label>' : '') + '</div>' +
       '<p class="av" style="margin:8px 0 0;font-size:15px" id="av-' + i + '"></p>';
+    if (!doze && q.tipo[0] === 'T') {
+      const sg = { ent: !!q.auto, caf: !(escFix[i] && escFix[i].caf != null), int: !(escFix[i] && escFix[i].int != null) };
+      d.querySelectorAll('select').forEach((sl) => { if (sg[sl.dataset.k]) sl.classList.add('sug'); });
+    }
+    if (!doze && q.almL === 30) { const sl = d.querySelector('select[data-k="almL"]'); if (sl) sl.parentNode.insertAdjacentHTML('beforeend', '<span class="conv">Intervalo de 30 min só vale com acordo conforme convenção coletiva da categoria.</span>'); }
     d.querySelectorAll('input[data-k$="-txt"]').forEach((inp) => {
       const k = inp.dataset.k.replace('-txt', ''); inp.focus();
       inp.addEventListener('change', () => {
@@ -751,7 +764,7 @@ function montarEntradas(pl) {
       if (s.value === 'custom') { q.cu = Object.assign(q.cu || {}, { [k]: true }); atualizarEscala(); return; }
       const v = k === 'esc' || k === 'sexo' ? s.value : +s.value; if (q.cu) q.cu[k] = false;
       if (k === 'fn') { q.fn = s.value; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; refreshAuto(); atualizarEscala(); return; }
-      if (k === 'almL') { q.almL = v; delete escFix[i]; atualizarEscala(); return; }
+      if (k === 'almL') { q.almL = v; delete escFix[i]; refreshAuto(); atualizarEscala(); return; }
       if (k === 'esc') { q.esc = v; if (v === '12x36' && q.ent > Math.max(12 * 60, fecha - 720)) q.ent = Math.max(12 * 60, fecha - 720); delete escFix[i]; if (q.auto) refreshAuto(); }
       else if (k === 'sexo') q.sexo = v;
       else if (k === 'ent') { q.ent = v; q.auto = false; delete escFix[i]; }
@@ -816,7 +829,7 @@ function atualizarEscala() {
   { const e = document.getElementById('avFecha'); if (e) e.textContent = 'fechando às ' + hm(fecha) + ', sai às ' + hm(fecha + POS) + ' e entra às ' + hm(fecha + POS - 720) + '.'; }
   posts.forEach((q, i) => { if (travaEnt(i)) { q.auto = true; q.ent = entradaAuto(q, 0, 1); } });
   const nDom = +document.getElementById('nDom').value;
-  const fxs = posts.map((q, i) => Object.assign({}, escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
+  const fxs = posts.map((q, i) => Object.assign({}, sugAtd(q), escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
   const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), fxs, posts.map((p) => p.esc));
   const coz = pl.slice(0, nCozP()).filter((p, i) => posts[i].fn !== 'man');
   montarEntradas(pl);
