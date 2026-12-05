@@ -87,6 +87,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 #sugBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 #sugBtns button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;cursor:pointer;border:3px solid var(--linha);background:var(--verde);color:var(--bege)}
 #sugBtns button[aria-pressed="true"]{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
+.linhaCoz{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:18px 0 16px}
+.linhaCoz .bhor{flex:1 1 280px;max-width:380px;background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:14px 16px;align-content:start;gap:10px}
+.linhaCoz .bhor .rot{font-weight:800;font-size:18px;color:#f1ead7;text-transform:none;letter-spacing:0}
+.linhaCoz #addCoz{flex:2 1 460px;margin:0}
 #addCoz,#addAtd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:stretch;margin:18px 0 0}
 #addCoz .bcol,#addAtd .bcol{background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
 #addCoz .bt,#addAtd .bt{margin:0;font-weight:800;font-size:18px;color:#f1ead7}#addCoz .bs,#addAtd .bs{margin:0 0 4px;font-size:14px;color:var(--cinza)}
@@ -185,6 +189,8 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 #fimSim{margin-top:12px;border-left:5px solid #e8a317;text-align:center}
 #fimSim .btnFim{font:inherit;font-weight:800;font-size:19px;padding:16px 28px;border-radius:12px;border:3px solid #ffd166;background:#e8a317;color:#1b1b1b;cursor:pointer;max-width:100%}
 #fimSim .btnFim:hover{background:#ffb81f}
+#fimSim .btnMonte{font:inherit;font-weight:800;font-size:18px;padding:14px 26px;border-radius:12px;border:3px solid #a3d5c5;background:#1f4d3f;color:#e9f6f0;cursor:pointer;max-width:100%}
+#fimSim .btnMonte:hover{background:#27614f}
 #fimSim .btnFim.off{background:#5b5b4a;border-color:#7d7a66;color:#cfc7ae;cursor:not-allowed}
 @media print{#gate,#fimSim{display:none!important}}
 </style>
@@ -245,7 +251,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <span class="muted">Mulheres: domingo sim, domingo não. Na semana do domingo de folga, mais 1 folga; na outra semana, 2 folgas durante a semana.</span></div>
       </div>
       <h3 class="gtit">Cozinha</h3>
-      <div id="addCoz" class="addbar"></div>
+      <div class="linhaCoz">
+        <div class="campo bhor"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div><span class="muted">Na híbrida você escolhe 12x36 ou 5x2 em cada cartão. Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
+        <div id="addCoz" class="addbar"></div>
+      </div>
       <div class="config">
         <div class="campo" style="display:none"><span class="rot">Almoço: quantas pessoas?</span>
           <div class="presets sel" id="chipsA" role="group" aria-label="Pessoas na cozinha no almoço"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
@@ -254,7 +263,6 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <div class="presets sel" id="chipsJ" role="group" aria-label="Pessoas na cozinha no jantar"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
           <input type="text" id="nJ" inputmode="numeric" autocomplete="off" aria-label="Pessoas no jantar, digite outro número"></div>
         <div class="campo"><span class="rot">O que isso significa em cada escala</span><span id="resumoCoz" class="muted"></span></div>
-        <div class="campo"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div><span class="muted">Na híbrida você escolhe 12x36 ou 5x2 em cada cartão. Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
       </div>
       <p class="muted" style="margin:6px 0 10px"><b>Obs.:</b> na 12x36 não é preciso escolher almoço ou jantar. Cada pessoa faz um turno único de 12h, e o sistema usa o total de pessoas da cozinha.</p>
       <div id="entCoz"></div>
@@ -271,8 +279,8 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <div id="entAtd"></div>
       <div id="tarjaAtd"></div>
     </div>
-    <div class="painel" id="fimSim"><p id="fimRes" style="margin:0 0 12px;font-size:16px"></p><button type="button" class="btnFim" id="btnFim">Concluí minha simulação · ver a comparação</button><p class="muted" id="fimNota" style="margin:10px 0 0">Mexa em tudo acima à vontade. Quando terminar, clique para ver o custo da 5x2 ao lado da 12x36.</p></div>
-    <div class="painel cmp-wrap" id="cmpWrap" style="margin-top:12px;display:none">
+    <div id="resultados" style="display:none">
+    <div class="painel cmp-wrap" id="cmpWrap" style="margin-top:12px">
       <h2 id="t2" style="margin-bottom:4px">2. Comparação: 5x2 ao lado da 12x36</h2>
       <p class="muted" style="margin:0 0 8px">Mesmas pessoas fixas e mesma presença nas duas escalas. O quadro muda sozinho quando você altera qualquer dado acima.</p>
       <div id="cards" aria-live="polite"></div>
@@ -296,9 +304,11 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <p class="muted" style="margin-top:10px">Na 12x36 o colaborador alterna uma semana com 4 turnos e outra com 3. Atenção: o café costuma contar como tempo trabalhado; tirá-lo da conta só vale com convenção ou acordo coletivo. Contando o café, a semana longa fica em 44h. Na 5x2: 5 dias de 8h24 = 42h por semana, com 1h de almoço e café opcional de 15 min dentro da jornada. Como 8h24 passa de 8h por dia, a ampliação da jornada diária exige convenção ou acordo coletivo durante a transição da EC 141.</p>
     </div>
     <div class="aviso"><b>Antes de aplicar.</b> Turno acima de 8h por dia só vale com acordo ou convenção coletiva, e as folgas precisam ser garantidas. Peça ao jurídico para formalizar. O custo da seção 3 usa a 12x36 padrão (sem adicional noturno para quem sai depois das 22h); postos descobertos e horários com pouca gente na cozinha pedem freelancers a mais.</div>
+    </div>
+    <div class="painel" id="fimSim"><p id="fimRes" style="margin:0 0 12px;font-size:16px"></p><button type="button" class="btnFim" id="btnFim">Concluí minha simulação · ver a comparação</button><p class="muted" id="fimNota" style="margin:10px 0 0">Mexa em tudo acima à vontade. Quando terminar, clique para ver o custo da 5x2 ao lado da 12x36, os horários e o calendário.</p><div style="margin-top:16px;border-top:1px solid #3d5a4c;padding-top:16px"><button type="button" class="btnMonte" id="btnMonte">Monte do seu jeito (opcional)</button><p class="muted" id="monteNota" style="margin:10px 0 0">Quer testar uma equipe mista, pessoa a pessoa? Clique para abrir. O PDF final leva a simulação sugerida e, se você montar a sua, ela vai junto.</p></div></div>
   </section>
 
-  <section class="bloco" aria-labelledby="t4">
+  <section class="bloco" id="secMonte" aria-labelledby="t4" style="display:none">
     <h2 id="t4">3. Monte do seu jeito (opcional)</h2>
     <p class="muted">A equipe abaixo já vem preenchida com a sugestão da sua loja. Quer testar uma equipe mista? Mude pessoa a pessoa, escolhendo a escala de cada uma (5x2 ou 12x36) e quanto ela trabalha por dia. O simulador refaz a jornada, monta 4 semanas de folgas e mostra o custo dessa equipe mais abaixo, em "Custo da equipe por pessoa". Se preferir, pule esta parte: a comparação lá em cima já está completa.</p>
     <div class="painel">
@@ -1420,17 +1430,24 @@ rotulosAtd();
   const pes = (n) => n + (n === 1 ? ' pessoa' : ' pessoas');
   const resumo = () => { const e = g('fimRes'); if (e) e.textContent = 'Você simulou ' + pes(pA) + ' na cozinha do almoço, ' + pes(pJ) + ' na do jantar e atendimento com ' + (escKA + escKJ) + (escKA + escKJ === 1 ? ' atendente' : ' atendentes') + ', ' + (escAtd === '12x36' ? 'seguindo a sugestão da franqueadora (12x36).' : 'na 5x2.'); };
   const _a = atualizar; atualizar = function () { _a.apply(this, arguments); resumo(); }; resumo();
-  const mostra = () => { const w = g('cmpWrap'); if (w.style.display === 'none') { w.style.display = ''; } };
-  const NOTA = 'Mexa em tudo acima à vontade. Quando terminar, clique para ver o custo da 5x2 ao lado da 12x36.';
-  const aviso = () => { const b = g('btnFim'), ok2 = !!media; b.classList.toggle('off', !ok2); b.setAttribute('aria-disabled', String(!ok2)); if (!ok2 && g('cmpWrap').style.display === 'none') { g('fimNota').textContent = 'Para gerar a comparação, preencha o salário médio da sua cozinha e atendimento (seção 1).'; g('fimNota').style.color = '#ffb4a6'; } else if (g('cmpWrap').style.display === 'none') { g('fimNota').textContent = NOTA; g('fimNota').style.color = ''; } };
+  const mostra = () => { const w = g('resultados'); if (w.style.display === 'none') { w.style.display = ''; } };
+  const NOTA = 'Mexa em tudo acima à vontade. Quando terminar, clique para ver o custo da 5x2 ao lado da 12x36, os horários e o calendário.';
+  const aviso = () => { const b = g('btnFim'), ok2 = !!media; b.classList.toggle('off', !ok2); b.setAttribute('aria-disabled', String(!ok2)); if (!ok2 && g('resultados').style.display === 'none') { g('fimNota').textContent = 'Para gerar a comparação, preencha o salário médio da sua cozinha e atendimento (seção 1).'; g('fimNota').style.color = '#ffb4a6'; } else if (g('resultados').style.display === 'none') { g('fimNota').textContent = NOTA; g('fimNota').style.color = ''; } };
   const _a2 = atualizar; atualizar = function () { _a2.apply(this, arguments); aviso(); }; aviso();
   g('btnFim').addEventListener('click', () => {
     if (!media) { aviso(); const m = g('media'); m.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { try { m.focus(); } catch (e) {} }, 400); m.style.outline = '3px solid #e8a317'; setTimeout(() => { m.style.outline = ''; }, 2500); return; }
     mostra(); window.reg('concluiu', estado(), true);
-    const b = g('btnFim'); b.textContent = 'Simulação concluída'; g('fimNota').textContent = 'A comparação está logo abaixo.';
+    const b = g('btnFim'); b.textContent = 'Simulação concluída'; g('fimNota').textContent = 'A comparação, os horários e o calendário estão logo acima.';
     g('cmpWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  g('btnPdf').addEventListener('click', () => { if (!media) return; mostra(); window.reg('concluiu', estado(), true); window.reg('baixou_pdf', estado(), false); }, true);
+  const semSalario = () => { aviso(); const m = g('media'); m.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { try { m.focus(); } catch (e) {} }, 400); m.style.outline = '3px solid #e8a317'; setTimeout(() => { m.style.outline = ''; }, 2500); };
+  g('btnMonte').addEventListener('click', () => {
+    if (!media) { semSalario(); return; }
+    mostra(); const sec = g('secMonte'); sec.style.display = ''; window.reg('abriu_monte', estado(), true);
+    g('btnMonte').textContent = 'Monte do seu jeito aberto'; g('monteNota').textContent = 'Monte a sua equipe logo abaixo. Ao exportar, o PDF leva a simulação sugerida e a sua.';
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  g('btnPdf').addEventListener('click', (ev) => { if (!media) { ev.stopImmediatePropagation(); semSalario(); return; } mostra(); window.reg('concluiu', estado(), true); window.reg('baixou_pdf', estado(), false); }, true);
   g('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) window.reg(b.dataset.s === '1' ? 'escolheu_sugestao' : 'escolheu_propria', estado(), false); });
 })();
 </script>
