@@ -199,7 +199,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <div class="presets sel" id="chipsJ" role="group" aria-label="Pessoas na cozinha no jantar"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
           <input type="text" id="nJ" inputmode="numeric" autocomplete="off" aria-label="Pessoas no jantar, digite outro número"></div>
         <div class="campo"><span class="rot">O que isso significa em cada escala</span><span id="resumoCoz" class="muted"></span></div>
-        <div class="campo"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button></div><span class="muted">Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
+        <div class="campo"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div><span class="muted">Na híbrida você escolhe 12x36 ou 5x2 em cada cartão. Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
       </div>
       <p class="muted" style="margin:6px 0 10px"><b>Obs.:</b> na 12x36 não é preciso escolher almoço ou jantar. Cada pessoa faz um turno único de 12h, e o sistema usa o total de pessoas da cozinha.</p>
       <div id="entCoz"></div>
@@ -538,6 +538,7 @@ let team = {}; for (const a of AREAS) team[a] = { n: [0, 0] };
 let P = JSON.parse(JSON.stringify(DEFAULTS));
 let media = 0;
 var diasFree5 = null, pA = 4, pJ = 4, escGlobal = '12x36', escAtd = '12x36';
+const escPad = () => (escGlobal === 'hib' ? '12x36' : escGlobal);
 const ev = (n) => n + (n % 2);
 function cozPes() { const mA = nMan('A'), mJ = nMan('J'); return { a: Math.max(0, pA - mA), j: Math.max(0, pJ - mJ), mA, mJ, t12: ev(Math.max(0, pA - mA) + Math.max(0, pJ - mJ)) }; }
 var POS = 15;                                          // minutos após o fechamento: últimos pedidos e fechamento do setor
@@ -683,7 +684,7 @@ function construirPosts() {
   const velho = posts, novo = [];
   [['A', escA], ['J', escJ], ['TA', escKA], ['TJ', escKJ]].forEach(([tipo, n]) => {
     const ant = velho.filter((p) => p.tipo === tipo);
-    for (let i = 0; i < n; i++) novo.push(ant[i] || { tipo, ent: 600, esc: tipo[0] === 'T' ? escAtd : escGlobal, sexo: 'F', auto: true });
+    for (let i = 0; i < n; i++) novo.push(ant[i] || { tipo, ent: 600, esc: tipo[0] === 'T' ? escAtd : escPad(), sexo: 'F', auto: true });
   });
   posts = novo; refreshAuto();
 }
@@ -706,6 +707,7 @@ function tituloPost(i, hora) {                          // título curto da vaga
   const h = hora ? '<br><span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--bege)">' + hm(p.ent) + ' às ' + hm(p.ent + (doze ? 720 : 504 + (p.almL != null ? p.almL : 60))) + (p.auto ? ' (horário sugerido)' : '') + '</span>' : '';
   if (p.tipo[0] === 'T') return rotPost(i) + h;
   if (p.fn === 'man') return 'Manipulação, tempo integral' + h;
+  if (!doze && escGlobal === 'hib') { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length + 1; return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · posto ' + k + ' · 5x2 (' + P.fixos + ' pessoas se revezam)' + h; }
   if (!doze) { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length, tot = p.tipo === 'A' ? pA : pJ, a = k * P.fixos + 1, b = Math.min(tot, a + P.fixos - 1); return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · ' + (b > a ? 'pessoas ' + a + ' e ' + b : 'pessoa ' + a) + h; }
   const idx = posts.filter((x) => x.tipo !== 'TA' && x.tipo !== 'TJ' && x.esc === '12x36').indexOf(p);
   const papel = ['abre a cozinha', 'fecha a cozinha', 'fecha a cozinha', 'reforço da manhã'][idx];
@@ -730,7 +732,7 @@ function montarEntradas(pl) {
   [['A', 'entCoz', 'Almoço'], ['J', 'entCoz', 'Jantar'], ['TA', 'entAtd', 'Almoço'], ['TJ', 'entAtd', 'Jantar']].forEach(([tp, cont, nome]) => {
     const c = document.getElementById(cont); if (tp === 'A' || tp === 'TA') c.innerHTML = '';
     if (!posts.some((q) => q.tipo === tp)) return;
-    const w = document.createElement('div'); const kitchen12 = (tp === 'A' || tp === 'J') && escGlobal === '12x36', subT = kitchen12 ? (tp === 'A' ? 'Turno único de 12h' : '') : 'Turno ' + nome.toLowerCase(); w.innerHTML = (subT ? '<p class="sub">' + subT + '</p>' : '') + '<div class="ent"></div>'; c.appendChild(w); grupos[tp] = w.querySelector('.ent');
+    const w = document.createElement('div'); const kitchen12 = (tp === 'A' || tp === 'J') && escGlobal !== '5x2', subT = kitchen12 ? (tp === 'A' ? (escGlobal === 'hib' ? 'Escolha 12x36 ou 5x2 em cada cartão' : 'Turno único de 12h') : '') : 'Turno ' + nome.toLowerCase(); w.innerHTML = (subT ? '<p class="sub">' + subT + '</p>' : '') + '<div class="ent"></div>'; c.appendChild(w); grupos[tp] = w.querySelector('.ent');
   });
   ['entCoz', 'entAtd'].forEach((id) => { const c = document.getElementById(id); if (!c.children.length) c.innerHTML = '<p class="muted">Nenhum posto neste grupo.</p>'; });
   pl.forEach((p, i) => {
@@ -739,6 +741,7 @@ function montarEntradas(pl) {
     const op = (v, tx, cur) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + tx + '</option>';
     d.innerHTML = '<p class="rot" style="margin:0 0 8px">' + tituloPost(i, true) + '</p><div style="display:grid;gap:8px">' +
       (q.tipo === 'A' || q.tipo === 'J' ? '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', q.fn || 'coz') + op('man', 'Manipulação (tempo integral)', q.fn) + '</select></label>' : '') +
+      (escGlobal === 'hib' && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' ? '<label>Escala deste cartão<select data-k="esc">' + op('12x36', '12x36 (turno de 12h)', q.esc) + op('5x2', '5x2 (8h24 por dia)', q.esc) + '</select></label>' : '') +
       (doze ? '' : '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>') +
       (travaEnt(i) ? '<label>Entrada (travada: turno de ' + (doze ? '12h' : '8h24 + almoço') + ' até ' + hm(fecha + POS) + ')<select data-k="ent" disabled><option>' + hm(q.ent) + (doze ? '' : ' (horário sugerido)') + '</option></select></label>' : '') +
       (!travaEnt(i) && doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q) === 3 ? '<label>Entrada do reforço da manhã (turno de 12h)<select data-k="ent"><option value="420"' + (q.ent === 420 ? ' selected' : '') + '>07h00</option><option value="510"' + (q.ent === 510 ? ' selected' : '') + '>08h30' + (q.auto && q.ent === 510 ? ' (horário sugerido)' : '') + '</option></select></label>' : '') +
@@ -768,16 +771,16 @@ function montarEntradas(pl) {
       const k = s.dataset.k;
       if (s.value === 'custom') { q.cu = Object.assign(q.cu || {}, { [k]: true }); atualizarEscala(); return; }
       const v = k === 'esc' || k === 'sexo' ? s.value : +s.value; if (q.cu) q.cu[k] = false;
-      if (k === 'fn') { q.fn = s.value; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; refreshAuto(); atualizarEscala(); return; }
+      if (k === 'fn') { q.fn = s.value; q.esc = q.fn === 'man' ? '5x2' : escPad(); q.auto = true; delete escFix[i]; refreshAuto(); atualizarEscala(); return; }
       if (k === 'almL') { q.almL = v; delete escFix[i]; refreshAuto(); atualizarEscala(); return; }
-      if (k === 'esc') { q.esc = v; if (v === '12x36' && q.ent > Math.max(12 * 60, fecha - 720)) q.ent = Math.max(12 * 60, fecha - 720); delete escFix[i]; if (q.auto) refreshAuto(); }
+      if (k === 'esc') { q.esc = v; q.auto = true; delete escFix[i]; refreshAuto(); }
       else if (k === 'sexo') q.sexo = v;
       else if (k === 'ent') { q.ent = v; q.auto = false; delete escFix[i]; }
       else fixar(i, k, v);
       atualizarEscala();
     }));
     grupos[q.tipo].appendChild(d);
-    if (!doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man') {
+    if (!doze && escGlobal !== 'hib' && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man') {
       const k = posts.slice(0, i).filter((x) => x.tipo === q.tipo).length, tot = q.tipo === 'A' ? pA : pJ, a = k * P.fixos + 1;
       for (let n = a + 1; n <= Math.min(tot, a + P.fixos - 1); n++) {
         const m = document.createElement('div'); m.className = 'pess'; m.style.marginTop = '0'; m.style.opacity = '.85';
@@ -790,7 +793,7 @@ function montarEntradas(pl) {
 function botoesCoz() {
   const ac = document.getElementById('addCoz'); if (!ac) return;
   const b = (act, tx, cls, dis) => '<button type="button" data-act="' + act + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '>' + tx + '</button>';
-  if (escGlobal === '12x36') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
+  if (escGlobal !== '5x2') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + '<span class="muted">' + (escGlobal === 'hib' ? 'Mínimo de 2 cartões. Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.' : 'Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.') + '</span>';
   else ac.innerHTML = b('addA', '+ Adicionar pessoa no almoço', 'mais') + b('remA', 'Remover do almoço', '', pA <= 1) + b('addJ', '+ Adicionar pessoa no jantar', 'mais') + b('remJ', 'Remover do jantar', '', pJ <= 1);
 }
 document.getElementById('addCoz').addEventListener('click', (e) => {
@@ -1132,7 +1135,7 @@ document.getElementById('escDia').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   escGlobal = b.dataset.e;
   document.querySelectorAll('#escDia button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escGlobal ? 'true' : 'false'));
-  posts.forEach((q, i) => { if (q.tipo[0] === 'T') return; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; });
+  if (escGlobal !== 'hib') posts.forEach((q, i) => { if (q.tipo[0] === 'T') return; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; });
   refreshAuto(); atualizarEscala();
 });
 document.getElementById('escAtdSel').addEventListener('click', (ev) => {
