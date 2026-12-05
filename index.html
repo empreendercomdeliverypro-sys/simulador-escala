@@ -696,6 +696,8 @@ function refreshAuto() {
   posts.forEach((q) => { cont[q.tipo] = (cont[q.tipo] || 0) + 1; });
   const vis = {};
   posts.forEach((q) => { const k = vis[q.tipo] = (vis[q.tipo] || 0); vis[q.tipo]++; if (q.auto) q.ent = entradaAuto(q, k, cont[q.tipo]); });
+  const coz = posts.filter((q) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man'), dur = (q) => (q.esc === '12x36' ? 720 : 504 + (q.almL != null ? q.almL : 60));
+  if (coz.length && !coz.some((q) => q.ent + dur(q) >= fecha + POS)) { const c = coz.slice().reverse().find((q) => q.auto); if (c) c.ent = fecha + POS - dur(c); }   // regra: pelo menos 1 pessoa da cozinha sai 15 min após o encerramento das vendas
   escFix = [];
 }
 function construirPosts() {
@@ -849,6 +851,7 @@ function avisosLoja(pl) {
   const av = [], at = pl.map((p, i) => i).filter((i) => posts[i].tipo[0] === 'T');
   posts.forEach((q, i) => { if (q.tipo[0] !== 'T' && pl[i].ent < abre) av.push(rotPost(i) + ' entra às ' + hm(pl[i].ent) + ', antes da abertura (' + hm(abre) + '). Quem abre a loja é o atendimento; a cozinha entra depois.'); });
   if (posts.some((q) => q.esc === '5x2' && q.almL === 30)) av.push('Há posto com almoço de 30 min: só vale com convenção ou acordo coletivo da categoria, não por acordo individual. Confirme com o sindicato da sua cidade.');
+  if (!posts.some((q, i) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && pl[i].sai >= fecha + POS)) av.push('Nenhuma pessoa da cozinha sai 15 min depois do encerramento das vendas (' + hm(fecha + POS) + '). Pelo menos uma pessoa da cozinha precisa fechar nesse horário: ajuste a entrada de uma delas.');
   if (!at.length) av.push('Nenhum posto de atendimento: ninguém para abrir a loja às ' + hm(abre) + '.');
   else {
     const prim = Math.min(...at.map((i) => pl[i].ent));
