@@ -541,7 +541,9 @@ function notEquipe() {                                  // horas noturnas por m�
 function equipes() {                                    // mesmas pessoas fixas nas duas escalas, a partir da presença mínima da aba Simular
   const f = P.fixos, t5 = {}, t12 = {};
   for (const a of AREAS) { t5[a] = { n: team[a].n.slice() }; t12[a] = { n: team[a].n.slice() }; }
-  t5.coz.n = [f * escA, f * escJ]; t12.coz.n = [f * escA, f * escJ];       // cozinha: f pessoas fixas por vaga e por turno
+  const mA = nMan('A'), mJ = nMan('J');
+  t5.coz.n = [f * (escA - mA), f * (escJ - mJ)]; t12.coz.n = [f * (escA - mA), f * (escJ - mJ)];
+  t5.man.n = [f * mA, f * mJ]; t12.man.n = [f * mA, f * mJ];       // cozinha: f pessoas fixas por vaga e por turno
   t5.atd.n = [escKA, escKJ]; t12.atd.n = [escKA, escKJ];                    // atendimento: 1 por vaga, freelancer cobre as folgas
   return { '5x2': t5, '12x36': t12 };
 }
@@ -615,6 +617,7 @@ function construirPosts() {
   posts = novo; refreshAuto();
 }
 const nCozP = () => escA + escJ;
+function nMan(tp) { return (typeof posts === 'undefined' ? [] : posts).filter((q) => q.tipo === tp && q.fn === 'man').length; }
 function rotPost(i) {
   const p = posts[i], k = posts.slice(0, i).filter((q) => q.tipo === p.tipo).length + 1;
   const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
@@ -646,6 +649,7 @@ function montarEntradas(pl) {
     const d = document.createElement('div'); d.className = 'pess'; d.style.marginTop = '0';
     const op = (v, tx, cur) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + tx + '</option>';
     d.innerHTML = '<p class="rot" style="margin:0 0 8px">' + rotPost(i) + '</p><div style="display:grid;gap:8px">' +
+      (q.tipo === 'A' || q.tipo === 'J' ? '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', q.fn || 'coz') + op('man', 'Manipulação (tempo integral)', q.fn) + '</select></label>' : '') +
       '<label>Escala<select data-k="esc">' + op('5x2', '5x2', q.esc) + op('12x36', '12x36', q.esc) + '</select></label>' +
       '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>' +
       '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha - 720) : Math.max(18 * 60, fecha - 564), 30, q.ent, !doze) + '</select></label>' +
@@ -669,6 +673,7 @@ function montarEntradas(pl) {
       const k = s.dataset.k;
       if (s.value === 'custom') { q.cu = Object.assign(q.cu || {}, { [k]: true }); atualizarEscala(); return; }
       const v = k === 'esc' || k === 'sexo' ? s.value : +s.value; if (q.cu) q.cu[k] = false;
+      if (k === 'fn') { q.fn = s.value; atualizarEscala(); return; }
       if (k === 'almL') { q.almL = v; delete escFix[i]; atualizarEscala(); return; }
       if (k === 'esc') { q.esc = v; if (v === '12x36' && q.ent > Math.max(12 * 60, fecha - 720)) q.ent = Math.max(12 * 60, fecha - 720); delete escFix[i]; if (q.auto) refreshAuto(); }
       else if (k === 'sexo') q.sexo = v;
@@ -724,7 +729,7 @@ function atualizarEscala() {
   const nDom = +document.getElementById('nDom').value;
   const fxs = posts.map((q, i) => Object.assign({}, escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
   const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), fxs, posts.map((p) => p.esc));
-  const coz = pl.slice(0, nCozP());
+  const coz = pl.slice(0, nCozP()).filter((p, i) => posts[i].fn !== 'man');
   montarEntradas(pl);
   pl.forEach((p, i) => {
     const av = document.getElementById('av-' + i); if (!av) return;
@@ -741,16 +746,16 @@ function atualizarEscala() {
   msg += avisosLoja(pl);
   document.getElementById('cobertura').innerHTML = msg;
   // calendário: as duas escalas lado a lado, com as mesmas pessoas fixas da comparação
-  const fx = P.fixos, grupos = [['Cozinha almoço', fx * escA, 'A'], ['Cozinha jantar', fx * escJ, 'J'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
+  const fx = P.fixos, grupos = [['Cozinha almoço', fx * (escA - nMan('A')), 'A'], ['Cozinha jantar', fx * (escJ - nMan('J')), 'J'], ['Manipulação almoço', fx * nMan('A'), 'M'], ['Manipulação jantar', fx * nMan('J'), 'M'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
   const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F' }); });
   const cal5 = gerarCalendario(pess.map((p) => ({ esc: '5x2', sexo: p.sexo })), 4, nDom);
   const AB = []; for (let k = 0; k < 28; k++) AB.push(k % 2 === 0 ? 'A' : 'B');
   const l5 = pess.map((p, i) => ({ nome: p.nome + ' · 5x2', dias: cal5[i], desc: false }));
-  const g12 = [['Cozinha', fx * (escA + escJ)], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
+  const g12 = [['Cozinha', fx * (escA + escJ - nMan('A') - nMan('J'))], ['Manipulação', fx * (nMan('A') + nMan('J'))], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
   g12.forEach(([nome, n]) => { for (let k = 0; k < n; k++) l12.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 12x36', dias: AB.map((x, d) => (d + k) % 2 === 0), letras: AB.map((x, d) => ((d + k) % 2 === 0 ? 'A' : 'B')) }); r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' fixas em A e B, ' + (n === 1 ? 'a loja fica sem ela em dias alternados' : Math.floor(n / 2) + ' a ' + Math.ceil(n / 2) + ' presentes por dia, cobrindo almoço e jantar no turno de 12h') + '.</li>'; });
   r12 += '</ul>';
   const presDia = (cal, g) => { const r = []; for (let k = 0; k < 28; k++) r.push(pess.reduce((s, p, i) => s + (p.g === g && cal[i][k] ? 1 : 0), 0)); return r; };
-  const minPres = (g) => (grupos[g][2] === 'T' ? 1 : (grupos[g][2] === 'A' ? escA : escJ));
+  const minPres = (g) => (grupos[g][2] === 'T' || grupos[g][2] === 'M' ? 1 : (grupos[g][2] === 'A' ? escA : escJ));
   let ds = '', total = { A: 0, J: 0, T: 0 }, h12 = '';
   const calMapa = {};
   pess.forEach((p, i) => { (calMapa[p.g] = calMapa[p.g] || []).push(cal5[i]); });
@@ -758,7 +763,7 @@ function atualizarEscala() {
   grupos.forEach(([nome, n, tp], g) => {
     const cnt = presDia(cal5, g), mp = minPres(g); let falta = 0, diasF = 0;
     cnt.forEach((c) => { if (c < mp) { falta += mp - c; diasF++; } });
-    total[tp] += falta;
+    total[tp === 'M' ? 'A' : tp] += falta;
     r5 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', entre ' + Math.min.apply(null, cnt) + ' e ' + Math.max.apply(null, cnt) + ' presentes por dia (presença mínima ' + mp + ')' + (falta ? '. Faltam ' + falta + ' diárias de freelancer em 4 semanas.' : '. Sempre coberto.') + '</li>';
   });
   r5 += '</ul>';
@@ -918,7 +923,7 @@ montarPessoas(); atualizarHibrida();
 
 // ---------- Abas e ligação simulação -> orçamento ----------
 function equipeDaSimulacao() {
-  team.coz.n = [P.fixos * escA, P.fixos * escJ]; team.atd.n = [escKA, escKJ];
+  team.coz.n = [P.fixos * (escA - nMan('A')), P.fixos * (escJ - nMan('J'))]; team.man.n = [P.fixos * nMan('A'), P.fixos * nMan('J')]; team.atd.n = [escKA, escKJ];
   preencherEquipe(); atualizar();
 }
 const _ae = atualizarEscala; atualizarEscala = function () { _ae(); equipeDaSimulacao(); };
