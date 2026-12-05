@@ -197,7 +197,29 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 #fimSim .btnFim.off{background:#5b5b4a;border-color:#7d7a66;color:#cfc7ae;cursor:not-allowed}
 @media print{#gate,#fimSim{display:none!important}}
 </style>
-</head>
+<style>
+#porte{margin:18px 0 8px}
+#porte .passo{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:#ffd166;margin:0 0 4px}
+#porte h3{margin:0 0 4px;font-size:22px}
+#porteCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:12px}
+.pcard{font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;background:var(--superficie,#17382b);border:3px solid #2f5646;border-radius:16px;padding:18px;position:relative}
+.pcard:hover{border-color:#4f8068}
+.pcard[aria-pressed="true"]{border-color:#e8a317;background:#1d4435;box-shadow:0 0 0 4px rgba(232,163,23,.18)}
+.pcard .tk{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:2px solid #2f5646;display:grid;place-items:center;font-weight:900;color:transparent}
+.pcard[aria-pressed="true"] .tk{background:#e8a317;border-color:#e8a317;color:#1b1b1b}
+.pcard .fx{font-size:20px;font-weight:800}
+.pcard .fl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#a9b8ae;font-weight:700}
+.pcard .bg{display:flex;align-items:baseline;gap:8px}.pcard .bg b{font-size:52px;line-height:1;color:#ffd166}.pcard .bg span{font-weight:700;font-size:16px}
+.pcard .tg{display:flex;flex-wrap:wrap;gap:6px}.pcard .tg i{font-style:normal;font-size:14px;font-weight:700;border-radius:999px;padding:4px 11px;background:rgba(255,255,255,.08);border:1px solid #2f5646}
+.pcard .tg i.m{border-color:#e8a317;color:#ffd166}
+.pcard .tt{border-top:1px solid #2f5646;padding-top:8px;font-size:15px;color:#a9b8ae}.pcard .tt b{color:#f1ead7;font-size:17px}
+.pcard[aria-pressed="true"] .fx,.pcard[aria-pressed="true"] .bg b,.pcard[aria-pressed="true"] .tg i.m{color:#ffd166 !important}.pcard[aria-pressed="true"] .bg span,.pcard[aria-pressed="true"] .tt b,.pcard[aria-pressed="true"] .tg i{color:#f1ead7 !important}.pcard[aria-pressed="true"] .fl,.pcard[aria-pressed="true"] .tt{color:#a9b8ae !important}
+.pcard.livre{border-style:dashed;background:transparent}.pcard.livre .fx{font-size:19px}.pcard.livre .bg b{font-size:40px}.pcard.livre[aria-pressed="true"]{background:#1d4435}.pcard.livre[aria-pressed="true"] .fx,.pcard.livre[aria-pressed="true"] .bg b{color:#ffd166 !important}.pcard.livre[aria-pressed="true"] .tt{color:#a9b8ae !important}
+.pmeta{margin:12px 0 0;padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.07);border-left:5px solid #a9b8ae;font-size:15px}.pmeta.ok{border-color:#5fb27a;background:rgba(95,178,122,.14)}.pmeta.av{border-color:#e8a317;background:rgba(232,163,23,.16)}
+#btnMonte,#monteNota,#secMonte,#btnMonte+#monteNota{display:none !important}
+#fimSim>div[style*="border-top"]{display:none !important}
+
+</style></head>
 <body>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="gc"><h2 id="gt">Antes de começar</h2><p>Informe seu nome e a cidade da sua franquia. Usamos essas informações só para a franqueadora saber quantas lojas usaram o simulador.</p><label for="gNome">Seu nome</label><input id="gNome" autocomplete="off" maxlength="120" required><label for="gCid">Cidade da franquia</label><input id="gCid" maxlength="120"><p class="er" id="gEr" role="alert"></p><button type="button" id="gOk">Começar a simulação</button></div></div>
 <div class="wrap">
@@ -246,6 +268,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <span class="muted" id="avDom"></span>
           <span class="muted">Mulheres: domingo sim, domingo não. Na semana do domingo de folga, mais 1 folga; na outra semana, 2 folgas durante a semana.</span></div>
       </div>
+      <div id="porte"><p class="passo">Antes de começar · Porte da cozinha</p><h3>Qual o faturamento mensal da sua loja?</h3><p class="muted" style="margin:0">Escolha o bloco e a equipe já vem montada. Depois você ajusta pessoa por pessoa, se quiser.</p><div id="porteCards"></div></div>
       <h3 class="gtit">Cozinha</h3>
       <div class="linhaCoz">
         <div id="sugCoz">
@@ -931,7 +954,7 @@ function botoesCoz() {
   const b5 = () => b('addA5', '+ Adicionar colaborador cozinha 5x2 turno almoço', 'mais') + b('remA5', 'Remover cozinha 5x2 turno almoço', '', !t5('A') || nT('A') <= 1) + b('addJ5', '+ Adicionar colaborador cozinha 5x2 turno noite', 'mais') + b('remJ5', 'Remover cozinha 5x2 turno noite', '', !t5('J') || nT('J') <= 1);
   const col = (tit, sub, addA, remA, dis) => '<div class="bcol"><p class="bt">' + tit + '</p><p class="bs">' + sub + '</p><button type="button" data-act="' + addA + '" class="mais">+ Adicionar</button><button type="button" data-act="' + remA + '"' + (dis ? ' disabled' : '') + '>Remover</button></div>';
   const pl = (n) => n + (n === 1 ? ' pessoa' : ' pessoas'), kz = posts.filter((q) => (q.tipo === 'A' || q.tipo === 'J') && q.esc === '12x36' && q.fn !== 'man').length;
-  if (escGlobal === '12x36') ac.innerHTML = col('Posto 12x36', 'Times A e B · ' + pl(ev(pA) + ev(pJ)), 'add12', 'rem12', ev(pA) + ev(pJ) <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
+  if (escGlobal === '12x36') ac.innerHTML = col('Posto 12x36', 'Times A e B · ' + pl(cozPes().t12), 'add12', 'rem12', cozPes().t12 <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
   else if (escGlobal === 'hib') ac.innerHTML = col('Posto 12x36', 'Times A e B · ' + kz + (kz === 1 ? ' posto' : ' postos'), 'add12', 'rem12', !pode12()) + col('5x2 almoço', '1 pessoa por cartão · ' + t5('A'), 'addA5', 'remA5', !t5('A') || nT('A') <= 1) + col('5x2 noite', '1 pessoa por cartão · ' + t5('J'), 'addJ5', 'remJ5', !t5('J') || nT('J') <= 1) + '<span class="muted">Mínimo de 2 cartões. Cada colaborador 5x2 é 1 pessoa, com 5 dias de trabalho: as 2 folgas dela são cobertas por freelancer. Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.</span>';
   else ac.innerHTML = col('5x2 almoço', pl(pA), 'addA', 'remA', pA <= 1) + col('5x2 noite', pl(pJ), 'addJ', 'remJ', pJ <= 1) + '<span class="muted">Cada pessoa é um cartão 5x2, com 5 dias de trabalho: as 2 folgas dela são cobertas por freelancer.</span>';
 }
@@ -1452,7 +1475,7 @@ rotulosAtd();
   g('gOk').addEventListener('click', ok); gate.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.preventDefault(); });
   [g('gNome'), g('gCid')].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); })); g('gNome').addEventListener('input', () => { g('gEr').textContent = ''; });
   const pes = (n) => n + (n === 1 ? ' pessoa' : ' pessoas');
-  const resumo = () => { const e = g('fimRes'); if (e) e.textContent = 'Você simulou ' + pes(pA) + ' na cozinha do almoço, ' + pes(pJ) + ' na do jantar e atendimento com ' + (escKA + escKJ) + (escKA + escKJ === 1 ? ' atendente' : ' atendentes') + ', ' + (escAtd === '12x36' ? 'seguindo a sugestão da franqueadora (12x36).' : 'na 5x2.'); };
+  const resumo = () => { const e = g('fimRes'); if (e) e.textContent = 'Você simulou ' + pes(cozPes().a + cozPes().j) + ' na cozinha, ' + (nMan('A') + nMan('J') ? (nMan('A') + nMan('J')) + ' na manipulação e ' : '') + 'atendimento com ' + (escKA + escKJ) + (escKA + escKJ === 1 ? ' atendente' : ' atendentes') + ', ' + (escAtd === '12x36' ? 'seguindo a sugestão da franqueadora (12x36).' : 'na 5x2.'); };
   const _a = atualizar; atualizar = function () { _a.apply(this, arguments); resumo(); }; resumo();
   const mostra = () => { const w = g('resultados'); if (w.style.display === 'none') { w.style.display = ''; } };
   const NOTA = 'Mexa em tudo acima à vontade. Quando terminar, clique para ver o custo da 5x2 ao lado da 12x36, os horários e o calendário.';
@@ -1476,5 +1499,45 @@ rotulosAtd();
   g('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) window.reg(b.dataset.s === '1' ? 'escolheu_sugestao' : 'escolheu_propria', estado(), false); });
 })();
 </script>
-</body>
+<script>
+(function(){
+  const B=[{id:1,fx:'Até R$ 120 mil',coz:2,man:0},{id:2,fx:'R$ 120 mil a R$ 250 mil',coz:3,man:1},{id:3,fx:'R$ 250 mil a R$ 400 mil',coz:4,man:1}];
+  let sel=0; const el=document.getElementById('porteCards');
+  const tot=(b)=>b.coz*2+2+b.man;
+  const nome=()=>escGlobal==='5x2'?'5x2':escGlobal==='hib'?'híbrida':'12x36';
+  function desenha(){
+    el.innerHTML=B.map(b=>'<button type="button" class="pcard" data-id="'+b.id+'" aria-pressed="'+(b.id===sel)+'"><span class="tk">✓</span><span class="fl">Faturamento</span><span class="fx">'+b.fx+'</span><span class="bg"><b>'+b.coz+'</b><span>por turno na cozinha</span></span><span class="tg"><i>2 atendentes</i>'+(b.man?'<i class="m">+1 manipulação</i>':'')+'</span><span class="tt">'+(escGlobal==='hib'?'Meta do bloco: <b>'+tot(b)+' pessoas</b>, você monta uma a uma':'Equipe na '+nome()+': <b>'+tot(b)+' pessoas</b> (cozinha '+(b.coz*2)+', atendimento 2'+(b.man?', manipulação 1':'')+')')+'</span></button>').join('')
+      +'<button type="button" class="pcard livre" data-id="4" aria-pressed="'+(sel===4)+'"><span class="tk">✓</span><span class="fl">Outro cenário</span><span class="fx">Quero montar do meu jeito</span><span class="bg"><b>+</b></span><span class="tt">Começa com o mínimo e você adiciona as pessoas que quiser. Sem meta de equipe.</span></button>';
+    meta();
+  }
+  function conta(){ const c=(tp)=>posts.filter(q=>q.tipo===tp&&q.fn!=='man').length; return {a:c('A'),j:c('J')}; }
+  function meta(){
+    let m=document.getElementById('porteMeta'); if(!m){ m=document.createElement('p'); m.id='porteMeta'; m.className='pmeta'; el.after(m); }
+    const b=B.find(x=>x.id===sel);
+    if(!b||escGlobal!=='hib'){ m.style.display='none'; return; }
+    const c=conta(), ok=c.a>=b.coz&&c.j>=b.coz, acima=c.a>b.coz||c.j>b.coz;
+    m.style.display='block'; m.className='pmeta'+(acima?' av':ok?' ok':'');
+    m.innerHTML='<b>Bloco '+b.id+' · montagem da híbrida:</b> almoço '+c.a+' de '+b.coz+' · jantar '+c.j+' de '+b.coz+' cartões'+(b.man?' · manipulação '+(nMan('A')+nMan('J'))+' de 1':'')+' · atendimento '+(escKA+escKJ)+' de 2. '+(acima?'<b>Acima do porte sugerido para esse faturamento.</b> Você pode seguir assim.':ok?'<b>Equipe do bloco completa ✓</b>':'Use os botões Adicionar da cozinha para completar.');
+  }
+  function aplica(){
+    if(!sel) return;
+    const b=B.find(x=>x.id===sel);
+    if(escGlobal==='hib'||!b){
+      escA=(b&&b.man)?2:1; escJ=1; construirPosts();
+      posts.forEach(q=>{ if(q.fn==='man'){ q.fn=undefined; q.esc=escPad(); } });
+      if(b&&b.man){ const q=posts.find(x=>x.tipo==='A'); if(q){ q.fn='man'; q.esc='5x2'; q.auto=true; } }
+      escFix=[]; setTurnos(0,0,1,1); return;
+    }
+    const wm=escGlobal==='5x2'?1:P.fixos;
+    setTurnos(b.coz+b.man*wm,b.coz,1,1);
+    posts.forEach(q=>{ if(q.fn==='man'){ q.fn=undefined; q.esc=escPad(); q.auto=true; } });
+    if(b.man){ const q=posts.find(x=>x.tipo==='A'); if(q){ q.fn='man'; q.esc='5x2'; q.auto=true; } }
+    escFix=[]; refreshAuto(); atualizarEscala();
+  }
+  const orig=atualizarEscala; atualizarEscala=function(){ const r=orig.apply(this,arguments); try{ meta(); }catch(e){} return r; };
+  el.addEventListener('click',ev=>{ const c=ev.target.closest('.pcard'); if(!c) return; sel=+c.dataset.id; aplica(); desenha(); });
+  document.getElementById('escDia').addEventListener('click',()=>{ setTimeout(()=>{ if(sel){ aplica(); } desenha(); },0); });
+  desenha();
+})();
+</script></body>
 </html>
