@@ -171,7 +171,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .tarja .tb{display:inline-block;margin:0 16px 10px 0;vertical-align:top}.tarja .tb table{border-collapse:separate;border-spacing:2px}
 .tarja .tb td,.tarja .tb th{width:26px;height:22px;text-align:center;font-size:12px;border-radius:2px;color:#fff;padding:0}.tarja .tb th{background:none;color:#9a9378;font-size:10px;font-weight:400}
 .tarja .tb .sw{width:40px;color:#9a9378;font-size:11px;background:none}.tarja .tb .cp{font-size:13px;color:#ffd166;margin:0 0 2px;font-weight:700}.tarja .tb .cp span{font-weight:400;color:#cfc7ae;font-size:12px}
-.tarja .tb .g1{background:#2f6b57}.tarja .tb .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tb .gr{background:#e5534b}.tarja .tb .go{background:#33382b;color:#7d7a66}
+.tarja .tb .gf{background:#5aa9e6;color:#0e1d17;font-weight:700}.tarja .tb .g1{background:#2f6b57}.tarja .tb .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tb .gr{background:#e5534b}.tarja .tb .go{background:#33382b;color:#7d7a66}
 </style>
 </head>
 <body>
@@ -202,6 +202,11 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
         <div class="campo"><span class="rot">O que a sua loja precisa por dia</span><span id="precisa" class="muted"></span></div>
       </div>
       <div class="config" style="margin-top:12px">
+      <div class="campo">
+        <span class="rot" style="font-size:15px">Regime tributário da sua empresa</span>
+        <div class="presets sel" id="chipsReg" role="group" aria-label="Escolha o regime tributário da empresa"><button type="button" data-r="simples" aria-pressed="false">Simples Nacional</button><button type="button" data-r="lucro" aria-pressed="true">Lucro Presumido ou Real</button></div>
+        <span class="muted" id="dicaReg"></span>
+      </div>
       <div class="campo">
         <label class="rot" for="media" style="flex-direction:row;font-size:15px">Média salarial da sua loja (R$)</label>
         <div class="presets sel" id="chipsMedia" role="group" aria-label="Escolha a média salarial ou digite outro valor"><button type="button" data-v="1850" aria-pressed="false">R$ 1.850</button><button type="button" data-v="1900" aria-pressed="false">R$ 1.900</button><button type="button" data-v="2000" aria-pressed="false">R$ 2.000</button><button type="button" data-v="2100" aria-pressed="false">R$ 2.100</button><button type="button" data-v="outro" aria-pressed="false">Outro valor (digitar)</button></div>
@@ -343,7 +348,9 @@ const DEFAULTS = {
   vtDesc: 0.06,                                // a empresa só paga o que passa de 6% do salário
   diariaRef: 92,                               // média das diárias das tabelas do deck (R$ 88 e R$ 98), sem passe
   dias: { '5x2': 22, '12x36': 15 },            // dias de VT por mês, como nas simulações do deck
-  enc: 18197.56 / 29254.10,                    // encargos e provisões sobre salários + feriado (VT fora da base)
+  enc: 18197.56 / 29254.10,                    // ativo (começa no Lucro Presumido/Real)
+  encLucro: 18197.56 / 29254.10,               // Lucro Presumido/Real: FGTS + 13º + férias + INSS patronal 20% + RAT 2% + terceiros 5,8%, com os reflexos
+  encSimples: 0.29,                            // Simples Nacional (Anexos I a III): INSS patronal dentro do DAS; sobra FGTS 8% + 13º + férias com 1/3 + FGTS sobre as provisões                    // encargos e provisões sobre salários + feriado (VT fora da base)
   fer: { '5x2': 1610 / 25532.10, '12x36': 0 }, // 1 feriado no mês, em % da folha (12x36 não paga)
   freeCoz: { '5x2': 4776, '12x36': 1880 },     // freelancers da cozinha na loja de 12 (4 pessoas por turno)
   fixos: 2,                                    // pessoas fixas por vaga: na 5x2 por turno (cobre as 2 folgas); na 12x36 A e B (cobrem os dois turnos)
@@ -605,7 +612,8 @@ var MONEY = ['fc52', 'fa52', 'fc12', 'fa12', 'fdia'];
 const CAMPOS = [
   ['d52', 'Dias de VT por mês, 5x2', () => P.dias['5x2'], (v) => { P.dias['5x2'] = v; }],
   ['d12', 'Dias de VT por mês, 12x36', () => P.dias['12x36'], (v) => { P.dias['12x36'] = v; }],
-  ['enc', 'Encargos e provisões (%)', () => P.enc * 100, (v) => { P.enc = v / 100; }],
+  ['enc', 'Encargos e provisões, Lucro Presumido ou Real (%)', () => P.encLucro * 100, (v) => { P.encLucro = v / 100; aplicarRegime(); }],
+  ['encS', 'Encargos e provisões, Simples Nacional (%)', () => P.encSimples * 100, (v) => { P.encSimples = v / 100; aplicarRegime(); }],
   ['fer', 'Feriado no mês, 5x2 (% da folha)', () => P.fer['5x2'] * 100, (v) => { P.fer['5x2'] = v / 100; }],
   ['fc52', 'Freelancers da cozinha, 5x2 (para 4 pessoas por turno)', () => P.freeCoz['5x2'], (v) => { P.freeCoz['5x2'] = v; }],
   ['fa52', 'Freelancers do atendimento, 5x2 (valor fixo)', () => P.freeAtd['5x2'], (v) => { P.freeAtd['5x2'] = v; }],
@@ -682,7 +690,7 @@ function atualizar() {
     M('Vale-transporte', c5.vt, c12.vt) +
     L('1 feriado no mês', BRL.format(c5.fer), '<span style="color:var(--dourado);font-weight:700">não pagamos</span>') +
     M('Adicional noturno (depois das 22h)', c5.not, c12.not) +
-    M('Encargos e provisões', c5.enc, c12.enc) +
+    M('Encargos e provisões (' + (regime === 'simples' ? 'Simples ' : 'Lucro ') + fmtNum(Math.round(P.enc * 1000) / 10) + '%)', c5.enc, c12.enc) +
     M('Freelancers (total)', c5.free, c12.free) +
     (() => { const n1 = (x) => (x == null ? '' : ' <span style="color:var(--cinza);font-size:14px">(' + fmtNum(Math.round(x * 10) / 10) + (Math.round(x * 10) / 10 === 1 ? ' diária' : ' diárias') + '/mês)</span>'), D = (nome, a, b, na, nb) => '<tr class="det"><td style="padding-left:26px;color:var(--cinza)">' + nome + '</td><td class="c5">' + BRL.format(a) + n1(na) + '</td><td class="c12">' + BRL.format(b) + n1(nb) + '</td></tr>';
       return D('· Cozinha', c5.freeCoz, c12.freeCoz, xf.freeCoz5Dias, xf.freeCoz12Dias) + D('· Atendimento', c5.freeAtd, c12.freeAtd, xf.freeAtd5Dias, xf.freeAtd12Dias); })() +
@@ -691,8 +699,19 @@ function atualizar() {
     '</tbody></table>' +
     '<p class="muted" style="margin:10px 0 0"><b>Como os freelancers foram sugeridos.</b> Cada diária custa R$ ' + fmtNum(P.diaria) + ' mais 2 bilhetes. Na 5x2 eles cobrem as folgas das pessoas fixas (segunda a domingo, conforme o desenho da escala), com piso no fim de semana. Na 12x36, pela quantidade de pessoas em cada time: 2 em cada time = 1 no sábado e 1 no domingo; 3 = 1 e 2; 4 = 2 e 3. Todos aparecem no desenho da escala, linhas azuis com F.</p>';
 }
-document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
+document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); aplicarRegime(); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
 document.getElementById('passe').value = fmtNum(P.passe);
+var regime = 'lucro';
+function aplicarRegime() {
+  P.enc = regime === 'simples' ? P.encSimples : P.encLucro;
+  document.querySelectorAll('#chipsReg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === regime)));
+  const pc = (x) => fmtNum(Math.round(x * 1000) / 10) + '%', d = document.getElementById('dicaReg');
+  if (d) d.innerHTML = regime === 'simples'
+    ? '<b>Simples Nacional (Anexos I a III):</b> o INSS patronal já está dentro da guia do Simples. Os encargos e provisões ficam em <b>' + pc(P.encSimples) + '</b> (FGTS 8%, 13º, férias com 1/3 e o FGTS sobre essas provisões). Se a sua empresa está no Anexo IV, escolha Lucro Presumido ou Real.'
+    : '<b>Lucro Presumido ou Real:</b> além do FGTS e das provisões, a empresa paga INSS patronal (20%), RAT e terceiros (cerca de 2% e 5,8%). Os encargos e provisões ficam em <b>' + pc(P.encLucro) + '</b>.';
+}
+document.getElementById('chipsReg').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; regime = b.dataset.r; aplicarRegime(); if (typeof atualizarEscala === 'function') atualizarEscala(); if (typeof atualizarHibrida === 'function') atualizarHibrida(); });
+aplicarRegime();
 document.getElementById('passe').addEventListener('input', (e) => { P.passe = parse(e.target.value); atualizar(); });
 document.getElementById('media').addEventListener('input', (e) => { if (e.isTrusted) mediaOutro = true; media = parse(e.target.value); marcarChips(); atualizar(); if (typeof preencherSugerida === 'function' && !eqManual) preencherSugerida(); });
 montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar();
@@ -956,7 +975,7 @@ function atualizarEscala() {
       if (/^Cozinha/.test(l.nome) && !/^Cozinha/.test(prox)) nl.push(...linhasF('cozinha', fC));
       if (/^Atendimento/.test(l.nome) && !/^Atendimento/.test(prox)) nl.push(...linhasF('atendimento', fA)); });
     l12.length = 0; l12.push(...nl);
-    free12 = { C: (fC.sab + fC.dom) * 4 * 13 / 12, A: (fA.sab + fA.dom) * 4 * 13 / 12 };
+    free12 = { C: (fC.sab + fC.dom) * 4 * 13 / 12, A: (fA.sab + fA.dom) * 4 * 13 / 12, fC, fA };
     if (fC.sab + fC.dom) r12 += '<li>Freelancers sugeridos na cozinha (' + Math.round(cozPes().t12 / 2) + ' em cada time): <b>' + fC.sab + ' no sábado e ' + fC.dom + ' no domingo</b>.</li>';
     if (fA.sab + fA.dom) r12 += '<li>Freelancers sugeridos no atendimento: <b>' + fA.sab + ' no sábado e ' + fA.dom + ' no domingo</b>.</li>';
     r12 += '</ul>'; }
@@ -989,20 +1008,20 @@ function atualizarEscala() {
       for (let r = 1; r <= mx; r++) l5.push({ fr: true, nome: 'Freelancer ' + r + ' · ' + nome.toLowerCase(), dias: fr.map((v) => v >= r) });
     }); }
   const DLt = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], DNt = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
-  const clsT = (r, v) => (r.t ? (v ? 'g1' : 'go') : (v === 0 ? 'gr' : v < r.n ? 'ga' : 'g1'));
+  const clsT = (r, v) => (r.f ? (v ? 'gf' : 'go') : r.t ? (v ? 'g1' : 'go') : (v === 0 ? 'gr' : v < r.n ? 'ga' : 'g1'));
   const tabelas = (blocos) => blocos.map((r) => '<div class="tb"><p class="cp">' + r.l + (r.n ? ' <span>(' + r.n + (r.n === 1 ? ' fixo' : ' fixos') + ')</span>' : '') + '</p><table><tr><th></th>' + DLt.map((x) => '<th>' + x + '</th>').join('') + '</tr>' +
-    [0, 1, 2, 3].map((w) => '<tr><td class="sw">sem ' + (w + 1) + '</td>' + [0, 1, 2, 3, 4, 5, 6].map((d) => { const v = r.v[w * 7 + d]; return '<td class="' + clsT(r, v) + '" title="' + DNt[d] + ', semana ' + (w + 1) + ': ' + v + (v === 1 ? ' fixo' : ' fixos') + '">' + (r.t && !v ? '·' : v) + '</td>'; }).join('') + '</tr>').join('') + '</table></div>').join('');
+    [0, 1, 2, 3].map((w) => '<tr><td class="sw">sem ' + (w + 1) + '</td>' + [0, 1, 2, 3, 4, 5, 6].map((d) => { const v = r.v[w * 7 + d]; return '<td class="' + clsT(r, v) + '" title="' + DNt[d] + ', semana ' + (w + 1) + ': ' + v + (v === 1 ? ' fixo' : ' fixos') + '">' + ((r.t || r.f) && !v ? '·' : v) + '</td>'; }).join('') + '</tr>').join('') + '</table></div>').join('');
   const kPar = (f) => { const v = []; for (let k = 0; k < 28; k++) v.push(f(k)); return v; };
   (function tarjaCoz() {
     const el = document.getElementById('tarjaCoz'); if (!el) return;
     const c = cozPes(); if (c.a + c.j <= 0) { el.innerHTML = ''; return; }
     let bl = [], nota = '';
     if (escGlobal === '5x2') {
-      ['A', 'J'].forEach((tp) => { const gi = grupos.findIndex((g) => g[2] === tp); if (gi >= 0) bl.push({ l: tp === 'A' ? 'Cozinha almoço' : 'Cozinha jantar', n: grupos[gi][1], v: presDia(cal5, gi) }); });
+      ['A', 'J'].forEach((tp) => { const gi = grupos.findIndex((g) => g[2] === tp); if (gi >= 0) { bl.push({ l: tp === 'A' ? 'Cozinha almoço' : 'Cozinha jantar', n: grupos[gi][1], v: presDia(cal5, gi) }); if ((frNeed[gi] || []).some((x) => x)) bl.push({ l: 'Freelancers · ' + (tp === 'A' ? 'almoço' : 'jantar'), f: 1, v: frNeed[gi] }); } });
       nota = 'Âmbar: só parte dos fixos trabalha no dia, e o restante é coberto por freelancer ou pelo dono.';
     } else if (escGlobal === '12x36') {
       const m = c.t12 / 2;
-      bl = [{ l: 'Time A', n: m, t: 1, v: kPar((k) => (k % 2 === 0 ? m : 0)) }, { l: 'Time B', n: m, t: 1, v: kPar((k) => (k % 2 === 1 ? m : 0)) }, { l: 'Total do dia', n: m, v: kPar(() => m) }];
+      bl = [{ l: 'Time A', n: m, t: 1, v: kPar((k) => (k % 2 === 0 ? m : 0)) }, { l: 'Time B', n: m, t: 1, v: kPar((k) => (k % 2 === 1 ? m : 0)) }]; if (free12.fC && (free12.fC.sab || free12.fC.dom)) bl.push({ l: 'Freelancers sugeridos', f: 1, v: kPar((k) => (k % 7 === 5 ? free12.fC.sab : k % 7 === 6 ? free12.fC.dom : 0)) }); bl.push({ l: 'Total do dia', n: m, v: kPar(() => m) });
       nota = 'Time A e Time B se revezam: um time trabalha um dia (12h) e o outro no dia seguinte, com 36h de descanso.';
     } else {
       const ck = posts.filter((q) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man'), c12 = ck.filter((q) => q.esc === '12x36').length, c5 = ck.filter((q) => q.esc !== '12x36').length;
@@ -1039,7 +1058,7 @@ function atualizarEscala() {
     const ob = doze ? 'Na 12x36 não existe a regra de domingo, para mulher ou homem.' : (sx ? 'Atendente mulher: domingo de folga em semanas alternadas.' : '') + (sx && sm ? ' ' : '') + (sm ? 'Atendente homem: domingo de folga a cada ' + nDom + ' semanas, conforme a regra escolhida acima.' : '');
     let h = '<div class="tarja"><p class="th">Atendimento descoberto em alguns dias · pessoas fixas</p>';
     if (!lista.length) { el.innerHTML = h + '<p style="margin:0">Todos os dias da semana têm atendente em cada turno. Sem necessidade de dono, freelancer ou novo atendente.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>'; return; }
-    h += '<div class="tg">' + tabelas(turnos.map((t) => ({ l: 'Atendimento ' + t.rot.toLowerCase(), n: t.n, v: t.cnt }))) + '</div>';
+    h += '<div class="tg">' + tabelas(turnos.reduce((a, t) => { a.push({ l: 'Atendimento ' + t.rot.toLowerCase(), n: t.n, v: t.cnt }); const gi = grupos.findIndex((g) => g[0] === 'Atendimento ' + t.rot.toLowerCase()), fr = frNeed[gi] || []; if (fr.some((x) => x)) a.push({ l: 'Freelancer · ' + t.rot.toLowerCase(), f: 1, v: fr }); return a; }, [])) + '</div>';
     h += '<ul class="tlist">' + lista.map((x) => '<li><b>' + DNt[x.d].charAt(0).toUpperCase() + DNt[x.d].slice(1) + ':</b> ' + x.partes.map((q) => q.rot + (q.ws.length === 4 ? ' (toda semana)' : ' (' + (q.ws.length === 1 ? 'semana ' : 'semanas ') + q.ws.join(' e ') + ')')).join('; ') + '</li>').join('') + '</ul>';
     h += '<p style="margin:8px 0 0">Vermelho = turno sem atendente. Nesses dias precisa do <b>dono no atendimento</b>, de <b>freelancer</b> ou de <b>novo atendente</b>.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>';
     el.innerHTML = h;
