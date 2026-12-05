@@ -79,6 +79,13 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--cinza);margin-top:8px}
 .lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 .ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
+#sugFr{margin:14px 0;padding:18px 20px;border:3px solid #e8a317;border-radius:12px;background:rgba(232,163,23,.12)}
+#sugFr p{margin:0 0 8px}
+#sugFr .sugt{font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd166;font-size:15px}
+#sugFr .sugq{font-weight:800;font-size:18px;margin-top:12px}
+#sugBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+#sugBtns button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;cursor:pointer;border:3px solid var(--linha);background:var(--verde);color:var(--bege)}
+#sugBtns button[aria-pressed="true"]{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
 #addCoz{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 0}
 #addCoz button{font:inherit;font-weight:800;font-size:21px;min-height:64px;padding:14px 30px;border-radius:12px;cursor:pointer;border:3px solid #b3402e;background:transparent;color:#ffb4a6;letter-spacing:.2px}
 #addCoz button.mais{flex:1 1 280px;background:#e8a317;color:#1b1b1b;border-color:#ffd166;box-shadow:0 0 0 4px rgba(232,163,23,.28),0 6px 16px rgba(0,0,0,.35)}
@@ -162,6 +169,13 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
   <section class="bloco" aria-labelledby="t3">
     <h2 id="t3">1. Dados da sua loja</h2>
     <p class="muted">Cada posto (uma pessoa em cada turno) pode ser 5x2 ou 12x36. Na 12x36 duas pessoas se alternam e o posto fica sempre coberto, com 12h de turno, 1h de almoço e 2 cafés de 15 min na semana longa (1 na curta), para fechar 42h. Na 5x2 são 8h24 por dia mais 1h de almoço, e o posto fica descoberto nas 2 folgas da pessoa. Os horários vêm sugeridos: escolha os seus, se quiser.</p>
+    <div id="sugFr">
+      <p class="sugt">Sugestão da franqueadora</p>
+      <p>Cozinha e produção na <b>12x36</b> e atendimento na <b>5x2</b>. Com o atendimento na 5x2, a loja pode começar a vender às <b>09h</b> e ir até as <b>23h00</b>, sem fechar no meio do dia.</p>
+      <p class="sugq">QUER SIMULAR CONFORME A SUGESTÃO DA FRANQUEADORA?</p>
+      <div id="sugBtns" role="group" aria-label="Simular conforme a sugestão da franqueadora"><button type="button" data-s="1" aria-pressed="true">Sim, seguir a sugestão</button><button type="button" data-s="0" aria-pressed="false">Não, quero o atendimento na 12x36</button></div>
+      <p id="sugNota" class="muted" style="margin-top:10px"></p>
+    </div>
     <div class="painel">
       <div class="config">
         <div class="campo"><span class="rot">Horário que a loja começa a vender nos aplicativos</span>
@@ -169,7 +183,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <span class="muted">A cozinha entra depois da abertura. Se o atendente entrar mais tarde, o dono ou outro responsável abre a loja.</span></div>
         <div class="campo"><span class="rot">Horário que a loja encerra as vendas nos aplicativos</span>
           <select id="fecha" aria-label="Horário que a loja encerra as vendas nos aplicativos"></select>
-          <span class="muted">O atendente e a cozinha do fechamento ficam até 15 min depois que a loja encerra as vendas (últimos pedidos da noite e organização e fechamento do setor). Ao escolher este horário, o início das vendas muda sozinho para 12h antes (você pode ajustar depois). Ele entra 12h antes disso: <b id="avFecha"></b></span></div>
+          <span class="muted" id="notaFecha"></span></div>
         <div class="campo"><span class="rot">O que a sua loja precisa por dia</span><span id="precisa" class="muted"></span></div>
       </div>
       <div class="config" style="margin-top:12px">
@@ -213,7 +227,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <div class="presets sel" id="chipsKA" role="group" aria-label="Postos no atendimento no almoço"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
         <div class="campo"><span class="rot">Turno jantar: quantos atendentes</span>
           <div class="presets sel" id="chipsKJ" role="group" aria-label="Postos no atendimento no jantar"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
-        <div class="campo"><span class="rot">Atendimento: qual escala?</span><div class="presets sel" id="escAtdSel" role="group" aria-label="Escala do atendimento"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button></div><span class="muted">Só muda a tela de horários do atendimento abaixo.</span></div>
+        <div class="campo"><span class="rot">Atendimento: qual escala?</span><div class="presets sel" id="escAtdSel" role="group" aria-label="Escala do atendimento"><button type="button" data-e="12x36" aria-pressed="false">12x36</button><button type="button" data-e="5x2" aria-pressed="true">5x2</button></div><span class="muted">Escolher aqui é o mesmo que responder à sugestão da franqueadora lá em cima.</span></div>
       </div>
       <div id="entAtd"></div>
     </div>
@@ -540,7 +554,7 @@ const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 let team = {}; for (const a of AREAS) team[a] = { n: [0, 0] };
 let P = JSON.parse(JSON.stringify(DEFAULTS));
 let media = 0;
-var diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '12x36';
+var diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '5x2';
 const escPad = () => (escGlobal === 'hib' ? '12x36' : escGlobal);
 const ev = (n) => n + (n % 2);
 function cozPes() { const mA = nMan('A'), mJ = nMan('J'); return { a: Math.max(0, pA - mA), j: Math.max(0, pJ - mJ), mA, mJ, t12: ev(Math.max(0, pA - mA) + Math.max(0, pJ - mJ)) }; }
@@ -669,9 +683,9 @@ function entradaAuto(q, k, n) {                       // entrada sugerida a part
   }
   if (!doze && q.tipo === 'A' && k === 0) return 8 * 60;                                  // cozinha 5x2, turno do almoço: entra 8h
   if (!doze && q.tipo === 'J') return fecha + POS - 504 - (q.almL != null ? q.almL : 60);    // jantar: sai 15 min após o encerramento (horário exato)
-  if (q.tipo === 'TA') return doze ? arr30(abre) : (q.almL === 30 ? 9 * 60 : 8 * 60 + 30);                    // atendimento 5x2 do almoço: entra 8h30
+  if (q.tipo === 'TA') return doze ? abre - 15 : (q.almL === 30 ? 9 * 60 : 8 * 60 + 30);                    // atendimento 5x2 do almoço: entra 8h30
   if (q.tipo === 'TJ' && !doze) return Math.max(abre, fecha + POS - 504 - (q.almL != null ? q.almL : 60));   // atendimento 5x2 do jantar: sai 15 min após o fechamento, 8h24 + intervalo
-  if (q.tipo === 'TJ') return k === 0 ? Math.max(abre, fecha + POS - (doze ? 720 : 564)) : Math.max(arr30(abre), arr30(fimDia));
+  if (q.tipo === 'TJ') return k === 0 ? (doze ? fecha + POS - 720 : Math.max(abre, fecha + POS - 564)) : Math.max(arr30(abre), arr30(fimDia));
   if (q.tipo === 'J') return Math.max(arr30(abre) + 30, arr30(fimDia));
   const passo = n > 1 ? Math.min(120, Math.max(30, Math.floor(240 / (n - 1) / 30) * 30)) : 0;   // A: cozinha do almoço, escalonada
   return Math.max(arr30(abre) + 30, n === 1 ? 10 * 60 : 11 * 60 - passo * (n - 1 - k));
@@ -850,7 +864,9 @@ function avisosLoja(pl) {
 function atualizarEscala() {
   { const e = document.getElementById('precisa'); if (e) { const jan = fecha + POS - abre, h = Math.floor(jan / 60) + 'h' + (jan % 60 ? String(jan % 60).padStart(2, '0') : ''), n12 = Math.max(2, Math.ceil(jan / 720)), n5 = Math.max(2, Math.ceil(jan / 564));
     e.innerHTML = 'Das ' + hm(abre) + ' às ' + hm(fecha + POS) + ' (' + h + ' com a loja aberta e o fechamento) o mínimo por dia é <b>' + n12 + ' pessoas na cozinha e ' + n12 + ' no atendimento</b> na 12x36 (turno de 12h) e <b>' + n5 + ' e ' + n5 + '</b> na 5x2 (turno de 8h24 + almoço). Sempre com 1 pessoa na cozinha, no mínimo.'; } }
-  { const e = document.getElementById('avFecha'); if (e) e.textContent = 'fechando às ' + hm(fecha) + ', sai às ' + hm(fecha + POS) + ' e entra às ' + hm(fecha + POS - 720) + '.'; }
+  { const e = document.getElementById('notaFecha'), n = document.getElementById('sugNota'), base = 'O atendente e a cozinha do fechamento ficam até 15 min depois que a loja encerra as vendas (últimos pedidos da noite e organização e fechamento do setor). ';
+    if (escAtd === '12x36') { if (e) e.innerHTML = base + 'Com o atendimento na 12x36, a janela de vendas fica <b>congelada em 11h30</b>: o atendente chega 15 min antes de abrir e sai 15 min depois de encerrar. Fechando às ' + hm(fecha) + ', ele sai às ' + hm(fecha + POS) + ' e entra às ' + hm(fecha + POS - 720) + '. Ao mudar a abertura, o encerramento acompanha (e o contrário).'; if (n) n.innerHTML = '<b>Atendimento na 12x36:</b> a janela de vendas é de apenas 11h30 e fica congelada.'; }
+    else { if (e) e.innerHTML = base + 'Com o atendimento na 5x2 você escolhe a abertura e o encerramento das vendas no horário que quiser.'; if (n) n.innerHTML = '<b>Simulando pela sugestão:</b> escolha abaixo a abertura e o encerramento das vendas nos aplicativos no horário que quiser.'; } }
   posts.forEach((q, i) => { if (travaEnt(i)) { q.auto = true; q.ent = entradaAuto(q, 0, 1); } });
   const nDom = +document.getElementById('nDom').value;
   const fxs = posts.map((q, i) => Object.assign({}, sugAtd(q), escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
@@ -939,8 +955,8 @@ document.getElementById('nDom').addEventListener('change', () => atualizarEscala
   const ab = document.getElementById('abre'), fe = document.getElementById('fecha');
   for (let m = 6 * 60; m <= 14 * 60; m += 15) ab.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === abre ? ' selected' : '') + '>' + hm(m) + '</option>');
   for (let m = 17 * 60; m <= 26 * 60; m += 15) fe.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === fecha ? ' selected' : '') + '>' + hm(m) + '</option>');
-  ab.addEventListener('change', () => { abre = +ab.value; refreshAuto(); atualizarEscala(); });
-  fe.addEventListener('change', () => { fecha = +fe.value; abre = Math.min(14 * 60, Math.max(6 * 60, fecha - 720)); ab.value = String(abre); refreshAuto(); atualizarEscala(); });   // vendas nos apps: 12h de operação; o início acompanha o encerramento (pode ser mudado depois)
+  ab.addEventListener('change', () => { abre = +ab.value; if (escAtd === '12x36') { fecha = abre + 690; fe.value = String(fecha); } refreshAuto(); atualizarEscala(); });
+  fe.addEventListener('change', () => { fecha = +fe.value; if (escAtd === '12x36') { abre = Math.min(14 * 60, Math.max(6 * 60, fecha - 690)); fecha = abre + 690; ab.value = String(abre); fe.value = String(fecha); } refreshAuto(); atualizarEscala(); });   // com o atendimento 12x36 a janela de vendas fica congelada em 11h30
 })();
 
 // ---------- Tooltip do gráfico: hora de cada etapa ----------
@@ -1141,13 +1157,16 @@ document.getElementById('escDia').addEventListener('click', (ev) => {
   if (escGlobal !== 'hib') posts.forEach((q, i) => { if (q.tipo[0] === 'T') return; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; });
   refreshAuto(); atualizarEscala();
 });
-document.getElementById('escAtdSel').addEventListener('click', (ev) => {
-  const b = ev.target.closest('button'); if (!b) return;
-  escAtd = b.dataset.e;
+function setSug(sim) {
+  escAtd = sim ? '5x2' : '12x36';
   document.querySelectorAll('#escAtdSel button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escAtd ? 'true' : 'false'));
+  document.querySelectorAll('#sugBtns button').forEach((x) => x.setAttribute('aria-pressed', (x.dataset.s === '1') === sim ? 'true' : 'false'));
   posts.forEach((q, i) => { if (q.tipo[0] !== 'T') return; q.esc = escAtd; q.auto = true; delete escFix[i]; });
+  if (!sim) { abre = Math.min(14 * 60, Math.max(6 * 60, abre)); fecha = abre + 690; document.getElementById('abre').value = String(abre); document.getElementById('fecha').value = String(fecha); }
   refreshAuto(); atualizarEscala();
-});
+}
+document.getElementById('escAtdSel').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setSug(b.dataset.e === '5x2'); });
+document.getElementById('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setSug(b.dataset.s === '1'); });
 </script>
 </body>
 </html>
