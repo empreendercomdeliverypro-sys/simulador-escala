@@ -435,20 +435,37 @@ function custoEquipe(pessoas, P, lim, modo) {         // modo: '5x2', '12x36' ou
   return t;
 }
 // Calendário: dias 0..7*semanas-1, dia 0 = segunda da semana 1. true = trabalha.
+// Folgas da 5x2: o que mais pesa na operação é domingo, depois sábado, sexta e quinta. As folgas vão para segunda, terça e quarta
+// sempre que a presença mínima permitir, e só depois para a quinta e, em último caso, a sexta. O sábado e o domingo ficam para a regra legal.
+const CUSTO_DIA = [0, 0, 0, 10, 30, 60, 100];            // seg, ter, qua, qui, sex, sáb, dom
 function gerarCalendario(pessoas, semanas, nDom) {
   let i12 = 0, i5 = 0, fi = 0, mi = 0;
+  const tam = {}, cargaSem = [];                           // pessoas 5x2 por grupo; folgas por grupo, semana e dia
+  pessoas.forEach((p) => { if (p.esc !== '12x36') { const g = p.g == null ? 'todos' : p.g; tam[g] = (tam[g] || 0) + 1; } });
+  const carga = (w, g) => { const k = w + '|' + g; return cargaSem[k] || (cargaSem[k] = [0, 0, 0, 0, 0, 0, 0]); };
+  const melhor = (w, g, min, ja, proibidos) => {           // escolhe o dia de folga mais barato
+    const c = carga(w, g), cap = Math.max(0, (tam[g] || 1) - (min || 1));
+    let best = null;
+    for (let d = 0; d < 7; d++) {
+      if (proibidos.indexOf(d) >= 0 || ja.indexOf(d) >= 0) continue;
+      const custo = CUSTO_DIA[d] + c[d] * 3 + 1000 * Math.max(0, c[d] + 1 - cap);
+      if (!best || custo < best.custo - 1e-9) best = { d, custo };
+    }
+    c[best.d]++; return best.d;
+  };
   return pessoas.map((p) => {
     const d = [];
     if (p.esc === '12x36') {
       const off = i12++ % 2;
       for (let k = 0; k < 7 * semanas; k++) d.push((k + off) % 2 === 0);
     } else {
-      const idx = i5++, f = p.sexo === 'F' ? fi++ : mi++;
+      const f = p.sexo === 'F' ? fi++ : mi++, g = p.g == null ? 'todos' : p.g;
+      i5++;
       for (let w = 0; w < semanas; w++) {
         const domFolga = p.sexo === 'F' ? (w + f) % 2 === 0 : (w + f) % nDom === 0;
-        let folgas;
-        if (domFolga) folgas = [6, [0, 5, 1, 4][(idx + w) % 4]];
-        else { const a = 1 + (idx + w) % 4; folgas = [a, a + 1]; }
+        const folgas = [];
+        if (domFolga) { carga(w, g)[6]++; folgas.push(6); folgas.push(melhor(w, g, p.min, folgas, [5, 6])); }
+        else { folgas.push(melhor(w, g, p.min, folgas, [6])); folgas.push(melhor(w, g, p.min, folgas, [6])); }
         for (let k = 0; k < 7; k++) d.push(folgas.indexOf(k) < 0);
       }
     }
@@ -754,8 +771,8 @@ function atualizarEscala() {
   document.getElementById('cobertura').innerHTML = msg;
   // calendário: as duas escalas lado a lado, com as mesmas pessoas fixas da comparação
   const fx = P.fixos, grupos = [['Cozinha almoço', fx * (escA - nMan('A')), 'A'], ['Cozinha jantar', fx * (escJ - nMan('J')), 'J'], ['Manipulação almoço', fx * nMan('A'), 'M'], ['Manipulação jantar', fx * nMan('J'), 'M'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
-  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F' }); });
-  const cal5 = gerarCalendario(pess.map((p) => ({ esc: '5x2', sexo: p.sexo })), 4, nDom);
+  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F', min: tp === 'A' ? escA : tp === 'J' ? escJ : 1 }); });
+  const cal5 = gerarCalendario(pess.map((p) => ({ esc: '5x2', sexo: p.sexo, g: p.g, min: p.min })), 4, nDom);
   const AB = []; for (let k = 0; k < 28; k++) AB.push(k % 2 === 0 ? 'A' : 'B');
   const l5 = pess.map((p, i) => ({ nome: p.nome + ' · 5x2', dias: cal5[i], desc: false }));
   const g12 = [['Cozinha', fx * (escA + escJ - nMan('A') - nMan('J'))], ['Manipulação', fx * (nMan('A') + nMan('J'))], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
