@@ -195,13 +195,15 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
         <div class="campo"><span class="rot">O que isso significa em cada escala</span><span id="resumoCoz" class="muted"></span></div>
         <div class="campo"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button></div><span class="muted">Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
       </div>
+      <p class="muted" style="margin:6px 0 10px"><b>Obs.:</b> na 12x36 não é preciso escolher almoço ou jantar. Cada pessoa faz um turno único de 12h, e o sistema usa o total de pessoas da cozinha.</p>
       <div id="entCoz"></div>
       <h3 class="gtit" style="margin-top:26px">Atendimento</h3>
       <div class="config">
-        <div class="campo"><span class="rot">Turno almoço: quantos postos</span>
+        <div class="campo"><span class="rot">Turno almoço: quantos atendentes</span>
           <div class="presets sel" id="chipsKA" role="group" aria-label="Postos no atendimento no almoço"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
-        <div class="campo"><span class="rot">Turno jantar: quantos postos</span>
+        <div class="campo"><span class="rot">Turno jantar: quantos atendentes</span>
           <div class="presets sel" id="chipsKJ" role="group" aria-label="Postos no atendimento no jantar"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
+        <div class="campo"><span class="rot">Atendimento: qual escala?</span><div class="presets sel" id="escAtdSel" role="group" aria-label="Escala do atendimento"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button></div><span class="muted">Só muda a tela de horários do atendimento abaixo.</span></div>
       </div>
       <div id="entAtd"></div>
     </div>
@@ -528,7 +530,7 @@ const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 let team = {}; for (const a of AREAS) team[a] = { n: [0, 0] };
 let P = JSON.parse(JSON.stringify(DEFAULTS));
 let media = 0;
-var diasFree5 = null, pA = 4, pJ = 4, escGlobal = '12x36';
+var diasFree5 = null, pA = 4, pJ = 4, escGlobal = '12x36', escAtd = '12x36';
 const ev = (n) => n + (n % 2);
 function cozPes() { const f = P.fixos, mA = f * nMan('A'), mJ = f * nMan('J'); return { a: Math.max(0, pA - mA), j: Math.max(0, pJ - mJ), mA, mJ, t12: ev(Math.max(0, pA - mA) + Math.max(0, pJ - mJ)) }; }
 var POS = 15;                                          // minutos após o fechamento: últimos pedidos e fechamento do setor
@@ -673,7 +675,7 @@ function construirPosts() {
   const velho = posts, novo = [];
   [['A', escA], ['J', escJ], ['TA', escKA], ['TJ', escKJ]].forEach(([tipo, n]) => {
     const ant = velho.filter((p) => p.tipo === tipo);
-    for (let i = 0; i < n; i++) novo.push(ant[i] || { tipo, ent: 600, esc: escGlobal, sexo: 'F', auto: true });
+    for (let i = 0; i < n; i++) novo.push(ant[i] || { tipo, ent: 600, esc: tipo[0] === 'T' ? escAtd : escGlobal, sexo: 'F', auto: true });
   });
   posts = novo; refreshAuto();
 }
@@ -724,7 +726,8 @@ function montarEntradas(pl) {
       (q.tipo === 'A' || q.tipo === 'J' ? '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', q.fn || 'coz') + op('man', 'Manipulação (tempo integral)', q.fn) + '</select></label>' : '') +
       (doze ? '' : '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>') +
       (travaEnt(i) ? '<label>Entrada (travada: turno de ' + (doze ? '12h' : '8h24 + almoço') + ' até ' + hm(fecha + POS) + ')<select data-k="ent" disabled><option>' + hm(q.ent) + '</option></select></label>' : '') +
-      (travaEnt(i) ? '' : '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha + POS - 720) : Math.max(18 * 60, fecha - 564), 15, q.ent, !doze, !!q.auto) + '</select></label>') +
+      (!travaEnt(i) && doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q) === 3 ? '<label>Entrada do reforço da manhã (turno de 12h)<select data-k="ent"><option value="420"' + (q.ent === 420 ? ' selected' : '') + '>07h00</option><option value="510"' + (q.ent === 510 ? ' selected' : '') + '>08h30' + (q.auto && q.ent === 510 ? ' (horário sugerido)' : '') + '</option></select></label>' : '') +
+      (travaEnt(i) || (doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q) === 3) ? '' : '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha + POS - 720) : Math.max(18 * 60, fecha - 564), 15, q.ent, !doze, !!q.auto) + '</select></label>') +
       (!doze && q.cu && q.cu.ent ? '<label>Escreva a entrada (ex.: 10:20)<input type="text" data-k="ent-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
       (doze && p.caf ? '<label>Café 1<select data-k="caf">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf[0], false, !(escFix[i] && escFix[i].caf != null)) + '</select></label>' : '') +
       (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 120, p.sai - 75, 15, p.caf ? p.caf[0] : null, false, !(escFix[i] && escFix[i].caf != null)) + '</select></label>' : '') +
@@ -1096,7 +1099,14 @@ document.getElementById('escDia').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   escGlobal = b.dataset.e;
   document.querySelectorAll('#escDia button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escGlobal ? 'true' : 'false'));
-  posts.forEach((q, i) => { q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; });
+  posts.forEach((q, i) => { if (q.tipo[0] === 'T') return; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; });
+  refreshAuto(); atualizarEscala();
+});
+document.getElementById('escAtdSel').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  escAtd = b.dataset.e;
+  document.querySelectorAll('#escAtdSel button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escAtd ? 'true' : 'false'));
+  posts.forEach((q, i) => { if (q.tipo[0] !== 'T') return; q.esc = escAtd; q.auto = true; delete escFix[i]; });
   refreshAuto(); atualizarEscala();
 });
 </script>
