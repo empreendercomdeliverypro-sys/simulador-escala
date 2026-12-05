@@ -927,6 +927,26 @@ const _at = atualizar; atualizar = function () { _at(); if (typeof atualizarHibr
 montarPessoas(); atualizarHibrida();
 
 // ---------- Abas e ligação simulação -> orçamento ----------
+
+// ---------- Máscara de moeda: R$ e ,00 aparecem assim que a pessoa começa a digitar ----------
+function mascaraMoeda(el) {
+  const fmt = () => {
+    const bruto = el.value.replace(/[^\d,]/g, '');
+    if (!bruto || bruto === ',') { el.value = ''; return; }
+    const i = bruto.indexOf(','), temVirg = i >= 0;
+    const inteiro = (temVirg ? bruto.slice(0, i) : bruto).replace(/^0+(?=\d)/, '') || '0';
+    const cents = temVirg ? bruto.slice(i + 1).replace(/,/g, '').slice(0, 2) : '';
+    const milhar = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    el.value = 'R$ ' + milhar + ',' + (cents + '00').slice(0, 2);
+    const pos = 3 + milhar.length + (cents.length ? 1 + cents.length : 0);
+    try { el.setSelectionRange(pos, pos); } catch (e) {}
+  };
+  el.addEventListener('input', fmt);
+  el.addEventListener('focus', () => { if (!el.value) return; fmt(); });
+  el.placeholder = 'R$ 0,00';
+  if (el.value) fmt();
+}
+['media', 'passe'].forEach((id) => mascaraMoeda(document.getElementById(id)));
 function equipeDaSimulacao() {
   team.coz.n = [P.fixos * (escA - nMan('A')), P.fixos * (escJ - nMan('J'))]; team.man.n = [P.fixos * nMan('A'), P.fixos * nMan('J')]; team.atd.n = [escKA, escKJ];
   preencherEquipe(); atualizar();
