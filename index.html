@@ -158,6 +158,13 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
   .painel,.card,table,.pess{break-inside:avoid}
   .wrap{max-width:none;padding:0}
 }
+.tarja{margin-top:14px;background:#242a1e;border:1px solid #4a4a24;border-left:5px solid #e8a317;padding:12px 14px;color:#f1ead7;font-size:14px;line-height:1.5}
+.tarja b{color:#ffd166;font-weight:700}.tarja .th{margin:0 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#ffd166;font-weight:800}
+.tarja .tob{margin:10px 0 0;padding-top:8px;border-top:1px solid #4a4a24;color:#cfc7ae;font-size:13px}.tarja .tg{overflow-x:auto;padding-bottom:4px}
+.tarja .tl{display:flex;align-items:center;gap:6px;margin:3px 0;white-space:nowrap}.tarja .tn{width:58px;flex:none;font-size:13px;color:#cfc7ae}.tarja .twk{margin-right:10px;white-space:nowrap}
+.tarja .tc{display:inline-block;width:17px;height:20px;margin:1px;vertical-align:middle;border-radius:2px;background:#2f6b57}.tarja .tc.r{background:#e5534b}
+.tarja .tdl{display:inline-block;width:17px;margin:1px;text-align:center;font-size:10px;color:#9a9378}.tarja .tsm{display:inline-block;width:133px;font-size:11px;color:#9a9378}
+.tarja .tlist{margin:8px 0 0;padding-left:20px}
 </style>
 </head>
 <body>
@@ -232,6 +239,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
         <div class="campo"><span class="rot">Atendimento: qual escala?</span><div class="presets sel" id="escAtdSel" role="group" aria-label="Escala do atendimento"><button type="button" data-e="12x36" aria-pressed="false">12x36</button><button type="button" data-e="5x2" aria-pressed="true">5x2</button></div><span class="muted">Escolher aqui é o mesmo que responder à sugestão da franqueadora lá em cima.</span></div>
       </div>
       <div id="entAtd"></div>
+      <div id="tarjaAtd"></div>
     </div>
     <div class="painel cmp-wrap" style="margin-top:12px">
       <h2 id="t2" style="margin-bottom:4px">2. Comparação: 5x2 ao lado da 12x36</h2>
@@ -904,7 +912,7 @@ function atualizarEscala() {
   document.getElementById('cobertura').innerHTML = msg;
   // calendário: as duas escalas lado a lado, com as mesmas pessoas fixas da comparação
   const fx = P.fixos, grupos = [['Cozinha almoço', cozPes().a, 'A'], ['Cozinha jantar', cozPes().j, 'J'], ['Manipulação', nMan('A') + nMan('J'), 'M'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
-  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F', min: tp === 'A' ? Math.max(1, Math.floor(cozPes().a / P.fixos)) : tp === 'J' ? Math.max(1, Math.floor(cozPes().j / P.fixos)) : 1 }); });
+  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: tp === 'T' ? ((posts.filter((q) => q.tipo === (nome.endsWith('almoço') ? 'TA' : 'TJ'))[k] || {}).sexo || 'F') : 'F', min: tp === 'A' ? Math.max(1, Math.floor(cozPes().a / P.fixos)) : tp === 'J' ? Math.max(1, Math.floor(cozPes().j / P.fixos)) : 1 }); });
   const cal5 = gerarCalendario(pess.map((p) => ({ esc: '5x2', sexo: p.sexo, g: p.g, min: p.min })), 4, nDom);
   pess.forEach((p, i) => { if (p.tp === 'M') cal5[i] = cal5[i].map((x, k) => k % 7 < 5); });   // manipulação: só segunda a sexta, sem sábado nem domingo
   const AB = []; for (let k = 0; k < 28; k++) AB.push(k % 2 === 0 ? 'A' : 'B');
@@ -930,6 +938,27 @@ function atualizarEscala() {
     r5 += tp === 'M' ? ('<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', de segunda a sexta (não trabalha sábado nem domingo). Sem freelancer.</li>') : '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', entre ' + Math.min.apply(null, cnt) + ' e ' + Math.max.apply(null, cnt) + ' presentes por dia (presença mínima ' + mp + ')' + (falta ? '. ' + falta + ' diárias de freelancer em 4 semanas (folgas e fim de semana).' : '. Sempre coberto.') + '</li>';
   });
   r5 += '</ul>';
+  (function tarjaAtd() {
+    const el = document.getElementById('tarjaAtd'); if (!el) return;
+    const T = pess.map((p, i) => ({ p, i })).filter((x) => x.p.tp === 'T');
+    if (escAtd !== '5x2' || !T.length) { el.innerHTML = ''; return; }
+    const DN = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'], DL = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+    const turnos = [['Almoço', 'Atendimento almoço'], ['Jantar', 'Atendimento jantar']].map(([rot, gn]) => {
+      const m = T.filter((x) => x.p.nome.indexOf(gn) === 0); if (!m.length) return null;
+      return { rot, sem: [0, 1, 2, 3].map((w) => [0, 1, 2, 3, 4, 5, 6].map((d) => m.some((x) => cal5[x.i][w * 7 + d]))) };   // true = tem atendente
+    }).filter(Boolean);
+    const lista = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ d, partes: turnos.map((t) => ({ rot: t.rot.toLowerCase(), ws: [0, 1, 2, 3].filter((w) => !t.sem[w][d]).map((w) => w + 1) })).filter((x) => x.ws.length) })).filter((x) => x.partes.length);
+    const sx = T.some((x) => x.p.sexo === 'F'), sm = T.some((x) => x.p.sexo === 'M');
+    const ob = (sx ? 'Atendente mulher: domingo de folga em semanas alternadas.' : '') + (sx && sm ? ' ' : '') + (sm ? 'Atendente homem: domingo de folga a cada ' + nDom + ' semanas, conforme a regra escolhida acima.' : '');
+    let h = '<div class="tarja"><p class="th">Atendimento descoberto em alguns dias</p>';
+    if (!lista.length) { el.innerHTML = h + '<p style="margin:0">Todos os dias da semana têm atendente em cada turno. Sem necessidade de dono, freelancer ou novo atendente.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>'; return; }
+    h += '<div class="tg"><div class="tl"><span class="tn"></span>' + [0, 1, 2, 3].map(() => '<span class="twk">' + DL.map((x) => '<span class="tdl">' + x + '</span>').join('') + '</span>').join('') + '</div>';
+    turnos.forEach((t) => { h += '<div class="tl"><span class="tn">' + t.rot + '</span>' + [0, 1, 2, 3].map((w) => '<span class="twk">' + t.sem[w].map((ok, d) => '<span class="tc' + (ok ? '' : ' r') + '" title="' + DN[d] + ', semana ' + (w + 1) + (ok ? ': coberto' : ': sem atendente') + '"></span>').join('') + '</span>').join('') + '</div>'; });
+    h += '<div class="tl"><span class="tn"></span>' + [1, 2, 3, 4].map((w) => '<span class="twk tsm">semana ' + w + '</span>').join('') + '</div></div>';
+    h += '<ul class="tlist">' + lista.map((x) => '<li><b>' + DN[x.d].charAt(0).toUpperCase() + DN[x.d].slice(1) + ':</b> ' + x.partes.map((q) => q.rot + (q.ws.length === 4 ? ' (toda semana)' : ' (' + (q.ws.length === 1 ? 'semana ' : 'semanas ') + q.ws.join(' e ') + ')')).join('; ') + '</li>').join('') + '</ul>';
+    h += '<p style="margin:8px 0 0">Vermelho = turno sem atendente. Nesses dias precisa do <b>dono no atendimento</b>, de <b>freelancer</b> ou de <b>novo atendente</b>.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>';
+    el.innerHTML = h;
+  })();
   document.getElementById('cal4').innerHTML = pess.length ?
     '<div class="duas"><div class="c5x"><div class="sub" style="color:var(--menta)">Escala 5x2</div><div class="gantt-wrap">' + calHtml(l5, 4, false) + '</div>' + r5 + '</div>' +
     '<div class="c12x"><div class="sub" style="color:var(--dourado)">Escala 12x36</div><div class="gantt-wrap">' + calHtml(l12, 4, false) + '</div>' + r12 + '</div></div>' : '';
