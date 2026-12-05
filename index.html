@@ -705,7 +705,7 @@ function entradaAuto(q, k, n) {                       // entrada sugerida a part
   if ((q.tipo === 'A' || q.tipo === 'J') && doze) {        // sugestão da cozinha na 12x36: abre fixo, quem fecha sai 15 min após o fechamento
     const idx = posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q);
     if (idx === 0) return 9 * 60 + 45;
-    if (idx === 3) return 8 * 60 + 30;
+    if (idx === 3) return 8 * 60;
     return fecha + POS - 720;
   }
   if (!doze && q.tipo === 'A' && k === 0) return 8 * 60;                                  // cozinha 5x2, turno do almoço: entra 8h
@@ -741,7 +741,14 @@ function rotPost(i) {
   const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
   return n > 1 ? base + ' ' + k : base;
 }
-function sugMan(q) { return q.fn === 'man' && q.esc === '5x2' ? { caf: 15 * 60, int: q.almL === 30 ? 12 * 60 + 30 : 12 * 60 } : {}; }   // manipulação: café sugerido 15h às 15h15
+function sugMan(q) { return q.fn === 'man' && q.esc === '5x2' ? { caf: 16 * 60, int: 12 * 60 + 30 } : {}; }   // manipulação: almoço 12h30 às 13h30, café 16h às 16h15
+// cozinha 12x36: almoço e cafés sugeridos por cartão (deslocamento a partir da entrada). Café 1 = semana curta; Café 2 = completa a semana longa (15 min logo depois)
+const SUG12 = [[270, 495, 510], [285, 465, 480], [300, 495, 510], [180, 510, 525]];   // [almoço, café 1, café 2] em minutos após a entrada: cartões 1 a 4
+function sugCoz(q) {
+  if (!((q.tipo === 'A' || q.tipo === 'J') && q.esc === '12x36' && q.fn !== 'man')) return {};
+  const idx = posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q), s = SUG12[idx];
+  return s ? { int: q.ent + s[0], caf: q.ent + s[1], caf2: q.ent + s[2] } : {};
+}
 function sugAtd(q) {                                   // atendimento 5x2: café e intervalo sugeridos
   if (!(q.tipo === 'TA' || q.tipo === 'TJ') || q.esc !== '5x2') return {};
   const L = q.almL === 30 ? 30 : 60;
@@ -900,7 +907,7 @@ function atualizarEscala() {
     else { if (e) e.innerHTML = base + 'Com o atendimento na 5x2 você escolhe a abertura e o encerramento das vendas no horário que quiser.'; if (n) n.innerHTML = '<b>Atendimento na 5x2:</b> escolha abaixo a abertura e o encerramento das vendas nos aplicativos no horário que quiser.'; } }
   posts.forEach((q, i) => { if (travaEnt(i)) { q.auto = true; q.ent = entradaAuto(q, 0, 1); } });
   const nDom = +document.getElementById('nDom').value;
-  const fxs = posts.map((q, i) => Object.assign({}, sugAtd(q), sugMan(q), escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
+  const fxs = posts.map((q, i) => Object.assign({}, sugAtd(q), sugMan(q), sugCoz(q), escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
   const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), fxs, posts.map((p) => p.esc));
   const coz = pl.slice(0, nCozP()).filter((p, i) => posts[i].fn !== 'man');
   montarEntradas(pl); botoesCoz();
