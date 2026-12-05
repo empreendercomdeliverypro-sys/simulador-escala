@@ -185,6 +185,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 #fimSim{margin-top:12px;border-left:5px solid #e8a317;text-align:center}
 #fimSim .btnFim{font:inherit;font-weight:800;font-size:19px;padding:16px 28px;border-radius:12px;border:3px solid #ffd166;background:#e8a317;color:#1b1b1b;cursor:pointer;max-width:100%}
 #fimSim .btnFim:hover{background:#ffb81f}
+#fimSim .btnFim.off{background:#5b5b4a;border-color:#7d7a66;color:#cfc7ae;cursor:not-allowed}
 @media print{#gate,#fimSim{display:none!important}}
 </style>
 </head>
@@ -367,7 +368,7 @@ const DEFAULTS = {
   enc: 18197.56 / 29254.10,                    // ativo (começa no Lucro Presumido/Real)
   encLucro: 18197.56 / 29254.10,               // Lucro Presumido/Real: FGTS + 13º + férias + INSS patronal 20% + RAT 2% + terceiros 5,8%, com os reflexos
   encSimples: 0.29,                            // Simples Nacional (Anexos I a III): INSS patronal dentro do DAS; sobra FGTS 8% + 13º + férias com 1/3 + FGTS sobre as provisões                    // encargos e provisões sobre salários + feriado (VT fora da base)
-  fer: { '5x2': 1610 / 25532.10, '12x36': 0 }, // 1 feriado no mês, em % da folha (12x36 não paga)
+  fer: { '5x2': 0, '12x36': 0 },                     // sem custo extra de feriado em nenhuma escala (decisão do Bruno, 05/12/2026); o franqueado pode informar nas premissas
   freeCoz: { '5x2': 4776, '12x36': 1880 },     // freelancers da cozinha na loja de 12 (4 pessoas por turno)
   fixos: 2,                                    // pessoas fixas por vaga: na 5x2 por turno (cobre as 2 folgas); na 12x36 A e B (cobrem os dois turnos)
   adNot: 0.20, divisor: 210,                   // adicional noturno 20%; divisor da hora = 42h x 5 dias
@@ -630,7 +631,7 @@ const CAMPOS = [
   ['d12', 'Dias de VT por mês, 12x36', () => P.dias['12x36'], (v) => { P.dias['12x36'] = v; }],
   ['enc', 'Encargos e provisões, Lucro Presumido ou Real (%)', () => P.encLucro * 100, (v) => { P.encLucro = v / 100; aplicarRegime(); }],
   ['encS', 'Encargos e provisões, Simples Nacional (%)', () => P.encSimples * 100, (v) => { P.encSimples = v / 100; aplicarRegime(); }],
-  ['fer', 'Feriado no mês, 5x2 (% da folha)', () => P.fer['5x2'] * 100, (v) => { P.fer['5x2'] = v / 100; }],
+  ['fer', 'Custo extra de feriado, 5x2 (% da folha; 0 = não considerar)', () => P.fer['5x2'] * 100, (v) => { P.fer['5x2'] = v / 100; }],
   ['fc52', 'Freelancers da cozinha, 5x2 (para 4 pessoas por turno)', () => P.freeCoz['5x2'], (v) => { P.freeCoz['5x2'] = v; }],
   ['fa52', 'Freelancers do atendimento, 5x2 (valor fixo)', () => P.freeAtd['5x2'], (v) => { P.freeAtd['5x2'] = v; }],
   ['fc12', 'Freelancers da cozinha, 12x36 (para 4 pessoas por turno)', () => P.freeCoz['12x36'], (v) => { P.freeCoz['12x36'] = v; }],
@@ -709,7 +710,7 @@ function atualizar() {
     sub('Custo mensal') +
     M('Salários', c5.sal, c12.sal) +
     M('Vale-transporte', c5.vt, c12.vt) +
-    L('1 feriado no mês', BRL.format(c5.fer), '<span style="color:var(--dourado);font-weight:700">não pagamos</span>') +
+    (c5.fer ? L('1 feriado no mês', BRL.format(c5.fer), '<span style="color:var(--dourado);font-weight:700">não pagamos</span>') : '') +
     M('Adicional noturno (depois das 22h)', c5.not, c12.not) +
     M('Encargos e provisões (' + (regime === 'simples' ? 'Simples ' : 'Lucro ') + fmtNum(Math.round(P.enc * 1000) / 10) + '%)', c5.enc, c12.enc) +
     M('Freelancers (total)', c5.free, c12.free) +
@@ -1284,7 +1285,7 @@ function atualizarHibridaCore() {
       const c = T[k]; let dif = '';
       if (k !== '5x2') { const d = c.total - T['5x2'].total, pct = d / T['5x2'].total * 100, alta = d > 0.004; dif = '<p class="dif ' + (alta ? 'alta' : 'baixa') + '">' + (alta ? '▲ ' : '▼ ') + BRL.format(Math.abs(d)) + ' (' + PCT.format(pct).replace('-', '−') + '%) em relação à tudo 5x2</p>'; }
       return '<div class="card' + (k === menor ? ' melhor' : '') + '"><div style="min-height:26px">' + (k === menor ? '<span class="etiqueta ouro">Menor custo</span>' : '') + '</div><h3 style="font-size:30px">' + nome[k] + '</h3><dl>' +
-        linha('Salários', c.sal) + linha('Vale-transporte', c.vt) + linha('1 feriado no mês', c.fer) + linha('Encargos e provisões', c.enc) + linha('Freelancers', c.free) + (c.corte ? linha('Horas acima do limite', c.corte) : '') + '</dl>' +
+        linha('Salários', c.sal) + linha('Vale-transporte', c.vt) + (c.fer ? linha('1 feriado no mês', c.fer) : '') + linha('Encargos e provisões', c.enc) + linha('Freelancers', c.free) + (c.corte ? linha('Horas acima do limite', c.corte) : '') + '</dl>' +
         '<div class="total"><div class="muted">Total mensal</div><div class="valor">' + BRL.format(c.total) + '</div>' + dif + '</div></div>';
     }).join('');
   }
@@ -1407,12 +1408,16 @@ rotulosAtd();
   const resumo = () => { const e = g('fimRes'); if (e) e.textContent = 'Você simulou ' + pes(pA) + ' na cozinha do almoço, ' + pes(pJ) + ' na do jantar e atendimento com ' + (escKA + escKJ) + (escKA + escKJ === 1 ? ' atendente' : ' atendentes') + ', ' + (escAtd === '12x36' ? 'seguindo a sugestão da franqueadora (12x36).' : 'na 5x2.'); };
   const _a = atualizar; atualizar = function () { _a.apply(this, arguments); resumo(); }; resumo();
   const mostra = () => { const w = g('cmpWrap'); if (w.style.display === 'none') { w.style.display = ''; } };
+  const NOTA = 'Mexa em tudo acima à vontade. Quando terminar, clique para ver o custo da 5x2 ao lado da 12x36.';
+  const aviso = () => { const b = g('btnFim'), ok2 = !!media; b.classList.toggle('off', !ok2); b.setAttribute('aria-disabled', String(!ok2)); if (!ok2 && g('cmpWrap').style.display === 'none') { g('fimNota').textContent = 'Para gerar a comparação, preencha o salário médio da sua cozinha e atendimento (seção 1).'; g('fimNota').style.color = '#ffb4a6'; } else if (g('cmpWrap').style.display === 'none') { g('fimNota').textContent = NOTA; g('fimNota').style.color = ''; } };
+  const _a2 = atualizar; atualizar = function () { _a2.apply(this, arguments); aviso(); }; aviso();
   g('btnFim').addEventListener('click', () => {
+    if (!media) { aviso(); const m = g('media'); m.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { try { m.focus(); } catch (e) {} }, 400); m.style.outline = '3px solid #e8a317'; setTimeout(() => { m.style.outline = ''; }, 2500); return; }
     mostra(); window.reg('concluiu', estado(), true);
     const b = g('btnFim'); b.textContent = 'Simulação concluída'; g('fimNota').textContent = 'A comparação está logo abaixo.';
     g('cmpWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  g('btnPdf').addEventListener('click', () => { mostra(); window.reg('concluiu', estado(), true); window.reg('baixou_pdf', estado(), false); }, true);
+  g('btnPdf').addEventListener('click', () => { if (!media) return; mostra(); window.reg('concluiu', estado(), true); window.reg('baixou_pdf', estado(), false); }, true);
   g('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) window.reg(b.dataset.s === '1' ? 'escolheu_sugestao' : 'escolheu_propria', estado(), false); });
 })();
 </script>
