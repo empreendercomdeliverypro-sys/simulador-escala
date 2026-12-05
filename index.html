@@ -225,9 +225,9 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
         <span class="muted" id="dicaMedia">Média dos salários dos colaboradores que entram na conta. Todos os cálculos seguem esse valor.</span>
       </div>
       <div class="campo">
-        <label class="rot" for="passe" style="flex-direction:row;font-size:15px">Passagem na sua cidade, uma viagem (R$)</label>
+        <label class="rot" for="passe" style="flex-direction:row;font-size:15px">Valor do bilhete na sua cidade, uma viagem (R$)</label>
         <input type="text" id="passe" inputmode="decimal" autocomplete="off" aria-describedby="dicaPasse">
-        <span class="muted" id="dicaPasse">O vale-transporte é ida e volta, então o simulador dobra o valor por dia trabalhado de cada pessoa: 22 dias na 5x2 e 15 dias na 12x36.</span>
+        <span class="muted" id="dicaPasse">Na 5x2 são 2 bilhetes (ida e volta) em cada dia trabalhado, e na 12x36 1 bilhete por dia trabalhado (ajustável em Premissas). Dos 6% do salário que o colaborador paga, o simulador abate da conta: a empresa paga só o que passar disso.</span>
       </div>
     </div>
   </section>
@@ -275,14 +275,16 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 const REF_SAL = 25532.10 / 12;                 // salário médio da tabela, já com reajuste de 7%
 const DEFAULTS = {
   passe: 4,                                    // passagem de uma viagem; o VT por dia é ida e volta (2x)
-  vtDia: 8,                                    // R$ 2.112,00 = 12 pessoas x 22 dias x R$ 8,00
+  bil: { '5x2': 2, '12x36': 1 },               // bilhetes por dia trabalhado (definição do Bruno)
+  vtDesc: 0.06,                                // a empresa só paga o que passa de 6% do salário
+  diariaRef: 92,                               // média das diárias das tabelas do deck (R$ 88 e R$ 98), sem passe
   dias: { '5x2': 22, '12x36': 15 },            // dias de VT por mês, como nas simulações do deck
   enc: 18197.56 / 29254.10,                    // encargos e provisões sobre salários + feriado (VT fora da base)
   fer: { '5x2': 1610 / 25532.10, '12x36': 0 }, // 1 feriado no mês, em % da folha (12x36 não paga)
   freeCoz: { '5x2': 4776, '12x36': 1880 },     // freelancers da cozinha na loja de 12 (4 pessoas por turno)
   fixos: 2,                                    // pessoas fixas por vaga: na 5x2 por turno (cobre as 2 folgas); na 12x36 A e B (cobrem os dois turnos)
   adNot: 0.20, divisor: 210,                   // adicional noturno 20%; divisor da hora = 42h x 5 dias
-  diaria: 69,                                  // diária de freelancer para cobrir folga (R$ 4.776 / 8 postos / ~8,7 folgas por mês)
+  diaria: 92,                                  // diária do freelancer (R$ 90 a 100 na rede), sem o passe
   freeAtd: { '5x2': 764, '12x36': 392 }        // freelancers do atendimento / expedição, fixos em qualquer loja
 };
 const AREAS = ['coz', 'man', 'atd', 'adm'];
@@ -295,11 +297,12 @@ function simular(team, P, media, notH) {
   const atdRatio = (team.atd.n[0] + team.atd.n[1]) / 2;
   const out = { paid, folha };
   for (const e of ['5x2', '12x36']) {
-    const vt = paid * P.vtDia * P.dias[e];
+    const vtPes = Math.max(0, P.passe * P.bil[e] * P.dias[e] - P.vtDesc * media), vt = paid * vtPes;
     const fer = folha * P.fer[e];
     const noturno = notH ? notH[e] * media / P.divisor * P.adNot : 0;   // notH: horas noturnas por mês de toda a equipe, por escala
     const enc = (folha + fer + noturno) * P.enc;
-    const free = P.freeCoz[e] * cozRatio + (e === '12x36' ? P.freeAtd[e] : P.freeAtd[e] * atdRatio);
+    const fDia = (P.diaria + 2 * P.passe) / P.diariaRef;                 // freelancer: diária + 2 bilhetes, em relação à diária de referência
+    const free = (P.freeCoz[e] * cozRatio + (e === '12x36' ? P.freeAtd[e] : P.freeAtd[e] * atdRatio)) * fDia;
     const R = (x) => Math.round(x * 100 + 1e-9) / 100;   // centavos, como nas tabelas do deck
     const L = { sal: R(folha), vt: R(vt), fer: R(fer), not: R(noturno), enc: R(enc), free: R(free) };
     out[e] = Object.assign(L, { total: R(L.sal + L.vt + L.fer + L.not + L.enc + L.free) });
@@ -328,7 +331,8 @@ function _pico(s, e) { let t = 0; for (const p of PICOS) t += _ov(s, e, p[0], p[
 const T5X2 = 564;                                    // 8h24 + 1h de almoço
 function planejar(entradas, T, nCoz, fixos, escs) {
   nCoz = nCoz == null ? entradas.length : nCoz; fixos = fixos || []; escs = escs || [];
-  const dur = (i) => (escs[i] === '5x2' ? T5X2 : T);
+  const lun = (i) => (escs[i] === '5x2' && fixos[i] && fixos[i].almL === 30 ? 30 : 60);
+  const dur = (i) => (escs[i] === '5x2' ? 504 + lun(i) : T);
   const ents = entradas.map((e, i) => ({ e, i })).sort((a, b) => a.e - b.e || a.i - b.i);
   const off = {};
   const presentes = (t) => entradas.slice(0, nCoz).filter((e, k) => e <= t && t < e + dur(k)).length || 1;
@@ -345,14 +349,15 @@ function planejar(entradas, T, nCoz, fixos, escs) {
   for (const { e: ent, i } of ents) {
     const sai = ent + dur(i), fx = fixos[i] || {};
     let it;
-    if (fx.int != null) it = [fx.int, fx.int + 60];
+    const LL = lun(i);
+    if (fx.int != null) it = [fx.int, fx.int + LL];
     else {
       let best = null;
       for (let s = ent + 180; s <= ent + 360; s += 15) {
-        const c = custo(s, s + 60) + Math.abs(s - (ent + 270)) * 0.01;
+        const c = custo(s, s + LL) + Math.abs(s - (ent + 270)) * 0.01;
         if (!best || c < best.c - 1e-9) best = { s, c };
       }
-      it = [best.s, best.s + 60];
+      it = [best.s, best.s + LL];
     }
     marcar(it[0], it[1]);
     if (escs[i] === '5x2') {                         // 5x2: almoço de 1h e café opcional de 15 min (conta como trabalhado)
@@ -413,8 +418,8 @@ function jornada5x2(dias, hdia, lim) {               // horas em horas decimais;
 }
 function custoPessoa(p, esc, P, lim) {
   const R = (x) => Math.round(x * 100 + 1e-9) / 100;
-  const sal = p.sal || 0, vt = P.vtDia * P.dias[esc], fer = sal * P.fer[esc], enc = (sal + fer) * P.enc;
-  const free = p.fn === 'atd' ? P.freeAtd[esc] / 2 : P.freeCoz[esc] / 8;
+  const sal = p.sal || 0, vt = Math.max(0, P.passe * P.bil[esc] * P.dias[esc] - P.vtDesc * sal), fer = sal * P.fer[esc], enc = (sal + fer) * P.enc;
+  const free = (p.fn === 'atd' ? P.freeAtd[esc] / 2 : P.freeCoz[esc] / 8) * (P.diaria + 2 * P.passe) / P.diariaRef;
   const sem = p.dias * p.hdia;
   const corte = esc === '5x2' && sem > 0 ? sal * Math.max(0, sem - lim) / sem : 0;   // horas que passam do limite, ao valor da hora dele
   const L = { sal: R(sal), vt: R(vt), fer: R(fer), enc: R(enc), free: R(free), corte: R(corte) };
@@ -509,7 +514,10 @@ const CAMPOS = [
   ['fix', 'Pessoas fixas por vaga (5x2: por turno; 12x36: A e B)', () => P.fixos, (v) => { P.fixos = Math.max(1, Math.round(v)); }],
   ['adn', 'Adicional noturno (% sobre a hora, depois das 22h)', () => P.adNot * 100, (v) => { P.adNot = v / 100; }],
   ['div', 'Divisor da hora (42h x 5 dias = 210)', () => P.divisor, (v) => { P.divisor = v || 210; }],
-  ['fdia', 'Diária de freelancer para cobrir folga de posto em 5x2 (R$)', () => P.diaria, (v) => { P.diaria = v; }],
+  ['fdia', 'Diária do freelancer, sem o passe (R$). O custo soma 2 bilhetes por diária', () => P.diaria, (v) => { P.diaria = v; }],
+  ['bil52', 'Bilhetes por dia trabalhado, 5x2', () => P.bil['5x2'], (v) => { P.bil['5x2'] = v; }],
+  ['bil12', 'Bilhetes por dia trabalhado, 12x36', () => P.bil['12x36'], (v) => { P.bil['12x36'] = v; }],
+  ['vtd', 'Desconto de VT do colaborador (% do salário)', () => P.vtDesc * 100, (v) => { P.vtDesc = v / 100; }],
   ['fa12', 'Freelancers da expedição, 12x36 (fixo)', () => P.freeAtd['12x36'], (v) => { P.freeAtd['12x36'] = v; }]
 ];
 function montarPremissas() {
@@ -563,7 +571,7 @@ function atualizar() {
 }
 document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
 document.getElementById('passe').value = fmtNum(P.passe);
-document.getElementById('passe').addEventListener('input', (e) => { P.passe = parse(e.target.value); P.vtDia = 2 * P.passe; atualizar(); });
+document.getElementById('passe').addEventListener('input', (e) => { P.passe = parse(e.target.value); atualizar(); });
 document.getElementById('media').addEventListener('input', (e) => { media = parse(e.target.value); marcarChips(); atualizar(); });
 montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar();
 
@@ -633,11 +641,12 @@ function montarEntradas(pl) {
     d.innerHTML = '<p class="rot" style="margin:0 0 8px">' + rotPost(i) + '</p><div style="display:grid;gap:8px">' +
       '<label>Escala<select data-k="esc">' + op('5x2', '5x2', q.esc) + op('12x36', '12x36', q.esc) + '</select></label>' +
       '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>' +
-      '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + 1h de almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha - 720) : Math.max(18 * 60, fecha - 564), 30, q.ent, !doze) + '</select></label>' +
+      '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha - 720) : Math.max(18 * 60, fecha - 564), 30, q.ent, !doze) + '</select></label>' +
       (!doze && q.cu && q.cu.ent ? '<label>Escreva a entrada (ex.: 10:20)<input type="text" data-k="ent-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
       (doze && p.caf ? '<label>Café 1<select data-k="caf">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf[0]) + '</select></label>' : '') +
       (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 120, p.sai - 75, 15, p.caf ? p.caf[0] : null) + '</select></label>' : '') +
-      '<label>Almoço de 1h (início)<select data-k="int">' + opcoes(p.ent + 180, p.ent + 360, 15, p.int[0], !doze) + '</select></label>' +
+      (!doze ? '<label>Intervalo de almoço<select data-k="almL"><option value="60"' + (q.almL === 30 ? '' : ' selected') + '>1 hora</option><option value="30"' + (q.almL === 30 ? ' selected' : '') + '>30 minutos (só com convenção coletiva)</option></select></label>' : '') +
+      '<label>Almoço (início)<select data-k="int">' + opcoes(p.ent + 180, p.ent + 360, 15, p.int[0], !doze) + '</select></label>' +
       (!doze && q.cu && q.cu.int ? '<label>Escreva o início do almoço (ex.: 14:20)<input type="text" data-k="int-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
       (doze && p.caf2 ? '<label>Café 2 (só semana longa)<select data-k="caf2">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf2[0]) + '</select></label>' : '') + '</div>' +
       '<p class="av" style="margin:8px 0 0;font-size:15px" id="av-' + i + '"></p>';
@@ -653,6 +662,7 @@ function montarEntradas(pl) {
       const k = s.dataset.k;
       if (s.value === 'custom') { q.cu = Object.assign(q.cu || {}, { [k]: true }); atualizarEscala(); return; }
       const v = k === 'esc' || k === 'sexo' ? s.value : +s.value; if (q.cu) q.cu[k] = false;
+      if (k === 'almL') { q.almL = v; delete escFix[i]; atualizarEscala(); return; }
       if (k === 'esc') { q.esc = v; if (v === '12x36' && q.ent > Math.max(12 * 60, fecha - 720)) q.ent = Math.max(12 * 60, fecha - 720); delete escFix[i]; if (q.auto) refreshAuto(); }
       else if (k === 'sexo') q.sexo = v;
       else if (k === 'ent') { q.ent = v; q.auto = false; delete escFix[i]; }
@@ -688,6 +698,7 @@ function sobrepoe(a, b) { return a && b && a[0] < b[1] && b[0] < a[1]; }
 function avisosLoja(pl) {
   const av = [], at = pl.map((p, i) => i).filter((i) => posts[i].tipo[0] === 'T');
   posts.forEach((q, i) => { if (q.tipo[0] !== 'T' && pl[i].ent < abre) av.push(rotPost(i) + ' entra às ' + hm(pl[i].ent) + ', antes da abertura (' + hm(abre) + '). Quem abre a loja é o atendimento; a cozinha entra depois.'); });
+  if (posts.some((q) => q.esc === '5x2' && q.almL === 30)) av.push('Há posto com almoço de 30 min: só vale com convenção ou acordo coletivo da categoria, não por acordo individual. Confirme com o sindicato da sua cidade.');
   if (!at.length) av.push('Nenhum posto de atendimento: ninguém para abrir a loja às ' + hm(abre) + '.');
   else {
     const prim = Math.min(...at.map((i) => pl[i].ent));
@@ -704,12 +715,13 @@ function avisosLoja(pl) {
 }
 function atualizarEscala() {
   const nDom = +document.getElementById('nDom').value;
-  const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), escFix, posts.map((p) => p.esc));
+  const fxs = posts.map((q, i) => Object.assign({}, escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
+  const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), fxs, posts.map((p) => p.esc));
   const coz = pl.slice(0, nCozP());
   montarEntradas(pl);
   pl.forEach((p, i) => {
     const av = document.getElementById('av-' + i); if (!av) return;
-    av.textContent = sobrepoe(p.caf, p.int) || sobrepoe(p.caf2, p.int) || sobrepoe(p.caf, p.caf2) ? 'Esses horários se sobrepõem. Separe o café do almoço.' : '';
+    av.textContent = sobrepoe(p.caf, p.int) || sobrepoe(p.caf2, p.int) || sobrepoe(p.caf, p.caf2) ? 'Esses horários se sobrepõem. Separe o café do almoço.' : (posts[i].esc === '5x2' && posts[i].almL === 30 ? 'Almoço de 30 min: só vale com convenção ou acordo coletivo da categoria, nunca por acordo individual (CLT, art. 71 e art. 611-A, III). Consulte o sindicato.' : '');
   });
   let ax = '<div class="ax">'; for (let m = 6 * 60; m <= 24 * 60; m += 120) ax += '<span style="left:' + pc(m) + '">' + String(m / 60 % 24).padStart(2, '0') + 'h</span>'; ax += '</div>';
   tipsG = []; let g = ax; pl.forEach((p, i) => { g += linhaGantt(rotPost(i) + ' · ' + posts[i].esc, p, i); });
