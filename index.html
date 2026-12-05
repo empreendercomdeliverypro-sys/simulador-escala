@@ -183,7 +183,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
     <p class="muted">Cada posto (uma pessoa em cada turno) pode ser 5x2 ou 12x36. Na 12x36 duas pessoas se alternam e o posto fica sempre coberto, com 12h de turno, 1h de almoço e 2 cafés de 15 min na semana longa (1 na curta), para fechar 42h. Na 5x2 são 8h24 por dia mais 1h de almoço, e o posto fica descoberto nas 2 folgas da pessoa. Os horários vêm sugeridos: escolha os seus, se quiser.</p>
     <div id="sugFr">
       <p class="sugt">Sugestão da franqueadora</p>
-      <p>Cozinha, produção e atendimento na <b>12x36</b>. O atendente trabalha das <b>10h30 às 22h30</b> (turno de 12h): chega 15 min antes de a loja abrir as vendas e sai 15 min depois de fechar. Com isso, as vendas nos aplicativos ficam abertas das <b>10h45 às 22h15</b> (11h30), sem fechar no meio do dia.</p>
+      <p>Cozinha, produção e atendimento na <b>12x36</b>. O horário do atendente parte do <b>fechamento das vendas nos aplicativos</b>: fechamento + 15 min de gordura, e 12 horas para trás. Exemplo: vendas fecham às <b>22h15</b>, o atendente sai às <b>22h30</b> e entra às <b>10h30</b>, sem fechar a loja no meio do dia.</p>
       <p class="sugq">QUER SIMULAR CONFORME A SUGESTÃO DA FRANQUEADORA?</p>
       <div id="sugBtns" role="group" aria-label="Simular conforme a sugestão da franqueadora"><button type="button" data-s="1" aria-pressed="true">Sim, seguir a sugestão</button><button type="button" data-s="0" aria-pressed="false">Não, quero o atendimento na 5x2</button></div>
       <p id="sugNota" class="muted" style="margin-top:10px"></p>
@@ -707,7 +707,7 @@ function entradaAuto(q, k, n) {                       // entrada sugerida a part
   }
   if (!doze && q.tipo === 'A' && k === 0) return 8 * 60;                                  // cozinha 5x2, turno do almoço: entra 8h
   if (!doze && q.tipo === 'J') return fecha + POS - 504 - (q.almL != null ? q.almL : 60);    // jantar: sai 15 min após o encerramento (horário exato)
-  if (q.tipo === 'TA') return doze ? abre - 15 : (q.almL === 30 ? 9 * 60 : 8 * 60 + 30);                    // atendimento 5x2 do almoço: entra 8h30
+  if (q.tipo === 'TA') return doze ? fecha + POS - 720 : (q.almL === 30 ? 9 * 60 : 8 * 60 + 30);                    // atendimento 5x2 do almoço: entra 8h30
   if (q.tipo === 'TJ' && !doze) return Math.max(abre, fecha + POS - 504 - (q.almL != null ? q.almL : 60));   // atendimento 5x2 do jantar: sai 15 min após o fechamento, 8h24 + intervalo
   if (q.tipo === 'TJ') return k === 0 ? (doze ? fecha + POS - 720 : Math.max(abre, fecha + POS - 564)) : Math.max(arr30(abre), arr30(fimDia));
   if (q.tipo === 'J') return Math.max(arr30(abre) + 30, arr30(fimDia));
@@ -893,7 +893,7 @@ function atualizarEscala() {
   { const e = document.getElementById('precisa'); if (e) { const jan = fecha + POS - abre, h = Math.floor(jan / 60) + 'h' + (jan % 60 ? String(jan % 60).padStart(2, '0') : ''), n12 = Math.max(2, Math.ceil(jan / 720)), n5 = Math.max(2, Math.ceil(jan / 564));
     e.innerHTML = 'Das ' + hm(abre) + ' às ' + hm(fecha + POS) + ' (' + h + ' com a loja aberta e o fechamento) o mínimo por dia é <b>' + n12 + ' pessoas na cozinha e ' + n12 + ' no atendimento</b> na 12x36 (turno de 12h) e <b>' + n5 + ' e ' + n5 + '</b> na 5x2 (turno de 8h24 + almoço). Sempre com 1 pessoa na cozinha, no mínimo.'; } }
   { const e = document.getElementById('notaFecha'), n = document.getElementById('sugNota'), base = 'O atendente e a cozinha do fechamento ficam até 15 min depois que a loja encerra as vendas (últimos pedidos da noite e organização e fechamento do setor). ';
-    if (escAtd === '12x36') { if (e) e.innerHTML = base + 'Com o atendimento na 12x36, a janela de vendas fica <b>congelada em 11h30</b>: o atendente chega 15 min antes de abrir e sai 15 min depois de encerrar. Fechando às ' + hm(fecha) + ', ele sai às ' + hm(fecha + POS) + ' e entra às ' + hm(fecha + POS - 720) + '. Ao mudar a abertura, o encerramento acompanha (e o contrário).'; if (n) n.innerHTML = '<b>Simulando pela sugestão:</b> atendimento na 12x36, atendente das ' + hm(fecha + POS - 720) + ' às ' + hm(fecha + POS) + ', vendas das ' + hm(abre) + ' às ' + hm(fecha) + ' (janela de 11h30 congelada).'; }
+    if (escAtd === '12x36') { if (e) e.innerHTML = base + 'Com o atendimento na 12x36, o horário do atendente é contado a partir do <b>fechamento das vendas</b>: fechamento + 15 min de gordura, e daí 12 horas para trás. Fechando às ' + hm(fecha) + ', ele sai às ' + hm(fecha + POS) + ' e entra às ' + hm(fecha + POS - 720) + '.'; if (n) n.innerHTML = '<b>Simulando pela sugestão:</b> atendimento na 12x36. Vendas fecham às ' + hm(fecha) + ', o atendente sai às ' + hm(fecha + POS) + ' (15 min de gordura) e entra às ' + hm(fecha + POS - 720) + '.'; }
     else { if (e) e.innerHTML = base + 'Com o atendimento na 5x2 você escolhe a abertura e o encerramento das vendas no horário que quiser.'; if (n) n.innerHTML = '<b>Atendimento na 5x2:</b> escolha abaixo a abertura e o encerramento das vendas nos aplicativos no horário que quiser.'; } }
   posts.forEach((q, i) => { if (travaEnt(i)) { q.auto = true; q.ent = entradaAuto(q, 0, 1); } });
   const nDom = +document.getElementById('nDom').value;
@@ -1031,8 +1031,8 @@ document.getElementById('nDom').addEventListener('change', () => atualizarEscala
   const ab = document.getElementById('abre'), fe = document.getElementById('fecha');
   for (let m = 6 * 60; m <= 14 * 60; m += 15) ab.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === abre ? ' selected' : '') + '>' + hm(m) + '</option>');
   for (let m = 17 * 60; m <= 26 * 60; m += 15) fe.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === fecha ? ' selected' : '') + '>' + hm(m) + '</option>');
-  ab.addEventListener('change', () => { abre = +ab.value; if (escAtd === '12x36') { fecha = abre + 690; fe.value = String(fecha); } refreshAuto(); atualizarEscala(); });
-  fe.addEventListener('change', () => { fecha = +fe.value; if (escAtd === '12x36') { abre = Math.min(14 * 60, Math.max(6 * 60, fecha - 690)); fecha = abre + 690; ab.value = String(abre); fe.value = String(fecha); } refreshAuto(); atualizarEscala(); });   // com o atendimento 12x36 a janela de vendas fica congelada em 11h30
+  ab.addEventListener('change', () => { abre = +ab.value; refreshAuto(); atualizarEscala(); });
+  fe.addEventListener('change', () => { fecha = +fe.value; refreshAuto(); atualizarEscala(); });   // com o atendimento 12x36 a entrada é contada do fechamento das vendas: fecha + 15 min, menos 12h
 })();
 
 // ---------- Tooltip do gráfico: hora de cada etapa ----------
