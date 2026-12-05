@@ -558,7 +558,7 @@ let media = 0;
 var diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '5x2';
 const escPad = () => (escGlobal === 'hib' ? '12x36' : escGlobal);
 const ev = (n) => n + (n % 2);
-function cozPes() { const mA = nMan('A'), mJ = nMan('J'); return { a: Math.max(0, pA - mA), j: Math.max(0, pJ - mJ), mA, mJ, t12: ev(Math.max(0, pA - mA) + Math.max(0, pJ - mJ)) }; }
+function cozPes() { const mA = nMan('A'), mJ = nMan('J'), a = Math.max(0, pA - mA * P.fixos), j = Math.max(0, pJ - mJ * P.fixos); return { a, j, mA, mJ, t12: ev(a + j) }; }   // o cartão da manipulação ocupa um cartão (P.fixos lugares) mas é 1 pessoa
 var POS = 15;                                          // minutos após o fechamento: últimos pedidos e fechamento do setor
 
 function montarEquipe() {
@@ -727,7 +727,7 @@ function tituloPost(i, hora) {                          // título curto da vaga
   const doze = p.esc === '12x36';
   const h = hora ? '<br><span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--bege)">' + hm(p.ent) + ' às ' + hm(p.ent + (doze ? 720 : 504 + (p.almL != null ? p.almL : 60))) + (p.auto ? ' (horário sugerido)' : '') + '</span>' : '';
   if (p.tipo[0] === 'T') return rotPost(i) + h;
-  if (p.fn === 'man') return 'Manipulação, tempo integral' + h + (hora ? '<br><span class="dias">Segunda a sexta (padrão)</span>' : '');
+  if (p.fn === 'man') return 'Manipulação e porcionamento <span style="color:#ffd166">· tempo integral 8h24 min (seg a sex)</span>' + h + (hora ? '<br><span class="dias">Segunda a sexta (padrão)</span>' : '');
   if (!doze && escGlobal === 'hib') { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length + 1; return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · posto ' + k + ' · 5x2 (' + P.fixos + ' pessoas se revezam)' + h; }
   if (!doze) { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length, tot = p.tipo === 'A' ? pA : pJ, a = k * P.fixos + 1, b = Math.min(tot, a + P.fixos - 1); return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · ' + (b > a ? 'pessoas ' + a + ' e ' + b : 'pessoa ' + a) + h; }
   const idx = posts.filter((x) => x.tipo !== 'TA' && x.tipo !== 'TJ' && x.esc === '12x36').indexOf(p);
@@ -761,9 +761,9 @@ function montarEntradas(pl) {
     const d = document.createElement('div'); d.className = 'pess'; d.style.marginTop = '0';
     const op = (v, tx, cur) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + tx + '</option>';
     d.innerHTML = '<p class="rot" style="margin:0 0 8px">' + tituloPost(i, true) + '</p><div style="display:grid;gap:8px">' +
-      (q.tipo === 'A' || q.tipo === 'J' ? '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', q.fn || 'coz') + op('man', 'Manipulação (tempo integral)', q.fn) + '</select></label>' : '') +
+      (q.tipo === 'A' || q.tipo === 'J' ? '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', q.fn || 'coz') + op('man', 'MANIPULAÇÃO E PORCIONAMENTO · tempo integral 8h24 min (seg a sex)', q.fn) + '</select></label>' : '') +
       (escGlobal === 'hib' && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' ? '<label>Escala deste cartão<select data-k="esc">' + op('12x36', '12x36 (turno de 12h)', q.esc) + op('5x2', '5x2 (8h24 por dia)', q.esc) + '</select></label>' : '') +
-      (doze ? '' : '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>') +
+      (doze || q.fn === 'man' ? '' : '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>') +
       (travaEnt(i) ? '<label>Entrada (travada: turno de ' + (doze ? '12h' : '8h24 + almoço') + ' até ' + hm(fecha + POS) + ')<select data-k="ent" disabled><option>' + hm(q.ent) + (doze ? '' : ' (horário sugerido)') + '</option></select></label>' : '') +
       (!travaEnt(i) && doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q) === 3 ? '<label>Entrada do reforço da manhã (turno de 12h)<select data-k="ent"><option value="420"' + (q.ent === 420 ? ' selected' : '') + '>07h00</option><option value="510"' + (q.ent === 510 ? ' selected' : '') + '>08h30' + (q.auto && q.ent === 510 ? ' (horário sugerido)' : '') + '</option></select></label>' : '') +
       (travaEnt(i) || (doze && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && posts.filter((x) => (x.tipo === 'A' || x.tipo === 'J') && x.esc === '12x36').indexOf(q) === 3) ? '' : '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha + POS - 720) : Math.max(18 * 60, fecha - 564), 15, q.ent, !doze, !!q.auto) + '</select></label>') +
@@ -894,7 +894,7 @@ function atualizarEscala() {
   document.getElementById('cobertura').innerHTML = msg;
   // calendário: as duas escalas lado a lado, com as mesmas pessoas fixas da comparação
   const fx = P.fixos, grupos = [['Cozinha almoço', cozPes().a, 'A'], ['Cozinha jantar', cozPes().j, 'J'], ['Manipulação', nMan('A') + nMan('J'), 'M'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
-  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F', min: tp === 'A' ? Math.max(1, Math.floor(pA / P.fixos)) : tp === 'J' ? Math.max(1, Math.floor(pJ / P.fixos)) : 1 }); });
+  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F', min: tp === 'A' ? Math.max(1, Math.floor(cozPes().a / P.fixos)) : tp === 'J' ? Math.max(1, Math.floor(cozPes().j / P.fixos)) : 1 }); });
   const cal5 = gerarCalendario(pess.map((p) => ({ esc: '5x2', sexo: p.sexo, g: p.g, min: p.min })), 4, nDom);
   pess.forEach((p, i) => { if (p.tp === 'M') cal5[i] = cal5[i].map((x, k) => k % 7 < 5); });   // manipulação: só segunda a sexta, sem sábado nem domingo
   const AB = []; for (let k = 0; k < 28; k++) AB.push(k % 2 === 0 ? 'A' : 'B');
@@ -903,7 +903,7 @@ function atualizarEscala() {
   g12.forEach(([nome, n]) => { const man = nome === 'Manipulação'; for (let k = 0; k < n; k++) l12.push(man ? { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 5x2', dias: AB.map((x, d) => d % 7 < 5) } : { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 12x36', dias: AB.map((x, d) => (d + k) % 2 === 0), letras: AB.map((x, d) => ((d + k) % 2 === 0 ? 'A' : 'B')) }); if (man) { r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', sempre 5x2, de segunda a sexta (não trabalha sábado nem domingo).</li>'; return; } r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' fixas em A e B, ' + (n === 1 ? 'a loja fica sem ela em dias alternados' : Math.floor(n / 2) + ' a ' + Math.ceil(n / 2) + ' presentes por dia, cobrindo almoço e jantar no turno de 12h') + '.</li>'; });
   r12 += '</ul>';
   const presDia = (cal, g) => { const r = []; for (let k = 0; k < 28; k++) r.push(pess.reduce((s, p, i) => s + (p.g === g && cal[i][k] ? 1 : 0), 0)); return r; };
-  const minPres = (g) => (grupos[g][2] === 'T' || grupos[g][2] === 'M' ? 1 : (grupos[g][2] === 'A' ? Math.max(1, Math.floor(pA / P.fixos)) : Math.max(1, Math.floor(pJ / P.fixos))));
+  const minPres = (g) => (grupos[g][2] === 'T' || grupos[g][2] === 'M' ? 1 : (grupos[g][2] === 'A' ? Math.max(1, Math.floor(cozPes().a / P.fixos)) : Math.max(1, Math.floor(cozPes().j / P.fixos))));
   let ds = '', total = { A: 0, J: 0, T: 0 }, h12 = '';
   const calMapa = {};
   pess.forEach((p, i) => { (calMapa[p.g] = calMapa[p.g] || []).push(cal5[i]); });
@@ -1025,7 +1025,7 @@ function montarPessoas() {
     d.innerHTML = '<button type="button" class="rm" aria-label="Remover ' + p.nome + '" aria-pressed="false">Remover</button><div class="pgrid">' +
       '<label>Nome<input type="text" data-k="nome" value="' + p.nome.replace(/"/g, '') + '"></label>' +
       '<label>Sexo<select data-k="sexo">' + op('F', 'Mulher', p.sexo) + op('M', 'Homem', p.sexo) + '</select></label>' +
-      '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', p.fn) + op('man', 'Manipulação (tempo integral)', p.fn) + op('atd', 'Atendimento', p.fn) + '</select></label>' +
+      '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', p.fn) + op('man', 'MANIPULAÇÃO E PORCIONAMENTO · tempo integral 8h24 min (seg a sex)', p.fn) + op('atd', 'Atendimento', p.fn) + '</select></label>' +
       '<label' + (p.esc || p.fn === 'man' ? '' : ' style="outline:3px solid #e8a317;border-radius:8px;padding:4px"') + '>Escala nova' + (p.esc || p.fn === 'man' ? '' : ' <b style="color:#e8a317">(escolha a jornada)</b>') + '<select data-k="esc">' + (p.fn === 'man' ? op('5x2', '5x2 fixa, entra às 8h', '5x2') : (p.esc ? '' : '<option value="" selected>Escolha a jornada</option>') + op('5x2', '5x2', p.esc) + op('12x36', '12x36 adaptada', p.esc)) + '</select></label>' +
       '<label>Salário (R$)<input type="text" inputmode="decimal" data-k="sal" value="' + (p.sal ? fmtNum(p.sal) : '') + '"></label>' +
       '<label>Hoje: dias por semana<input type="text" inputmode="numeric" data-k="dias" value="' + p.dias + '"></label>' +
