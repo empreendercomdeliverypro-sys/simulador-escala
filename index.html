@@ -128,6 +128,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .cmp .gp td{font-family:var(--titulo);text-transform:uppercase;font-size:14px;letter-spacing:.08em;color:var(--cinza);background:transparent!important;border-left:0!important;padding-top:12px}
 .cmp .tt td{font-weight:700;font-size:24px;border-top:2px solid var(--dourado)} .cmp .tt td.c5{color:var(--menta)} .cmp .tt td.c12{color:var(--dourado)}
 .cmp td:first-child{width:34%}
+.duas{display:grid;grid-template-columns:1fr;gap:14px}.c5x{border-left:5px solid var(--menta);background:rgba(163,213,197,.07);padding:6px 10px}.c12x{border-left:5px solid var(--dourado);background:rgba(195,124,44,.09);padding:6px 10px}
 [hidden]{display:none!important}
 @media (max-width:520px){html,body{font-size:17px}.tabela th,.tabela td{padding-left:3px;padding-right:3px}}
 </style>
@@ -204,7 +205,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <div id="cobertura" aria-live="polite"></div>
     </div>
     <div class="painel" style="margin-top:12px">
-      <h3 style="font-family:var(--titulo);font-size:20px;margin:0 0 6px;text-transform:uppercase">Quem cobre cada dia (4 semanas)</h3>
+      <h3 style="font-family:var(--titulo);font-size:20px;margin:0 0 6px;text-transform:uppercase">Quem cobre cada dia (4 semanas): 5x2 e 12x36</h3>
       <div class="gantt-wrap" id="cal4"></div>
       <div class="lg"><span><i style="background:var(--dourado)"></i>Posto coberto (A e B se alternam na 12x36)</span><span><i style="background:#5aa9e6"></i>F = folga do titular, o posto precisa de um freelancer</span><span>D = folga no domingo</span></div>
       <div id="desc4" aria-live="polite"></div>
@@ -739,24 +740,33 @@ function atualizarEscala() {
   msg += faixas.length ? '<div class="' + (fraco ? 'alerta' : 'aviso') + '"><b>Atenção:</b> ' + faixas.join('; ') + '. Programe freelancer de reforço nesses horários.</div>' : '<div class="ok"><b>Cozinha coberta</b> em todo o horário de funcionamento.</div>';
   msg += avisosLoja(pl);
   document.getElementById('cobertura').innerHTML = msg;
-  // calendário: quem cobre cada dia
-  const i5 = posts.map((p, i) => i).filter((i) => posts[i].esc === '5x2');
-  const src = gerarCalendario(i5.map((i) => ({ esc: '5x2', sexo: posts[i].sexo })), 4, nDom);
+  // calendário: as duas escalas lado a lado, com as mesmas pessoas fixas da comparação
+  const fx = P.fixos, grupos = [['Cozinha almoço', fx * escA, 'A'], ['Cozinha jantar', fx * escJ, 'J'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
+  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F' }); });
+  const cal5 = gerarCalendario(pess.map((p) => ({ esc: '5x2', sexo: p.sexo })), 4, nDom);
   const AB = []; for (let k = 0; k < 28; k++) AB.push(k % 2 === 0 ? 'A' : 'B');
-  const linhas = posts.map((p, i) => p.esc === '12x36' ? { nome: rotPost(i) + ' · 12x36', dias: new Array(28).fill(true), letras: AB } : { nome: rotPost(i) + ' · 5x2', dias: src[i5.indexOf(i)], desc: true });
-  document.getElementById('cal4').innerHTML = posts.length ? calHtml(linhas, 4, false) : '';
-  let ds = '<ul style="margin:12px 0 0;padding-left:20px">';
-  let total = { A: 0, J: 0, T: 0 };
-  linhas.forEach((l, i) => {
-    if (!l.desc) { ds += '<li>' + rotPost(i) + ': 12x36, coberto todos os dias por 2 pessoas que se alternam.</li>'; return; }
-    const sem = []; let n = 0;
-    for (let w = 0; w < 4; w++) { const off = []; for (let k = 0; k < 7; k++) if (!l.dias[w * 7 + k]) off.push(DSEM[k]); n += off.length; sem.push('sem ' + (w + 1) + ': ' + off.join(' e ')); }
-    total[posts[i].tipo[0] === 'T' ? 'T' : posts[i].tipo] += n;
-    ds += '<li>' + rotPost(i) + ' (' + (posts[i].sexo === 'F' ? 'mulher' : 'homem') + ', 5x2): descoberto em ' + sem.join(' · ') + '.</li>';
+  const l5 = pess.map((p, i) => ({ nome: p.nome + ' · 5x2', dias: cal5[i], desc: false }));
+  const g12 = [['Cozinha', fx * (escA + escJ)], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
+  g12.forEach(([nome, n]) => { for (let k = 0; k < n; k++) l12.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 12x36', dias: AB.map((x, d) => (d + k) % 2 === 0), letras: AB.map((x, d) => ((d + k) % 2 === 0 ? 'A' : 'B')) }); r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' fixas em A e B, ' + (n === 1 ? 'a loja fica sem ela em dias alternados' : Math.floor(n / 2) + ' a ' + Math.ceil(n / 2) + ' presentes por dia, cobrindo almoço e jantar no turno de 12h') + '.</li>'; });
+  r12 += '</ul>';
+  const presDia = (cal, g) => { const r = []; for (let k = 0; k < 28; k++) r.push(pess.reduce((s, p, i) => s + (p.g === g && cal[i][k] ? 1 : 0), 0)); return r; };
+  const minPres = (g) => (grupos[g][2] === 'T' ? 1 : (grupos[g][2] === 'A' ? escA : escJ));
+  let ds = '', total = { A: 0, J: 0, T: 0 }, h12 = '';
+  const calMapa = {};
+  pess.forEach((p, i) => { (calMapa[p.g] = calMapa[p.g] || []).push(cal5[i]); });
+  let r5 = '<ul style="margin:8px 0 0;padding-left:20px">';
+  grupos.forEach(([nome, n, tp], g) => {
+    const cnt = presDia(cal5, g), mp = minPres(g); let falta = 0, diasF = 0;
+    cnt.forEach((c) => { if (c < mp) { falta += mp - c; diasF++; } });
+    total[tp] += falta;
+    r5 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', entre ' + Math.min.apply(null, cnt) + ' e ' + Math.max.apply(null, cnt) + ' presentes por dia (presença mínima ' + mp + ')' + (falta ? '. Faltam ' + falta + ' diárias de freelancer em 4 semanas.' : '. Sempre coberto.') + '</li>';
   });
-  ds += '</ul>';
+  r5 += '</ul>';
+  document.getElementById('cal4').innerHTML = pess.length ?
+    '<div class="duas"><div class="c5x"><div class="sub" style="color:var(--menta)">Escala 5x2</div><div class="gantt-wrap">' + calHtml(l5, 4, false) + '</div>' + r5 + '</div>' +
+    '<div class="c12x"><div class="sub" style="color:var(--dourado)">Escala 12x36</div><div class="gantt-wrap">' + calHtml(l12, 4, false) + '</div>' + r12 + '</div></div>' : '';
   const t4 = total.A + total.J + total.T;
-  ds += t4 ? '<div class="aviso"><b>Freelancers:</b> são ' + t4 + ' diárias em 4 semanas para cobrir as folgas dos postos em 5x2' + (total.T ? ' (' + total.T + ' no atendimento)' : '') + (total.A + total.J ? ' (' + (total.A + total.J) + ' na cozinha)' : '') + '.</div>' : '<div class="ok"><b>Todos os postos cobertos</b> todos os dias, sem freelancer para folgas.</div>';
+  ds = '<div class="aviso">Cada linha é uma pessoa fixa. Na 5x2, quadrado escuro = folga e dourado = trabalha; na 12x36, A e B se alternam. ' + (t4 ? 'Na 5x2 são ' + t4 + ' diárias de freelancer em 4 semanas para cobrir as folgas.' : 'Na 5x2 as folgas ficam todas cobertas pelas pessoas fixas.') + '</div>';
   document.getElementById('desc4').innerHTML = ds;
   diariasMes = { A: total.A * 13 / 12, J: total.J * 13 / 12, T: total.T * 13 / 12 };
   const h = horasSemana(escT), lim = 42, okLim = h.longa.liq <= lim * 60;
