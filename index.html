@@ -158,7 +158,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
   html,body{background:#fff;color:#102b22;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   button,.presets,#exportar,.rm,.noprint{display:none!important}
   details>*:not(summary){display:block!important}
-  .painel,.card,table,.pess,.tarja,.tb,.alerta,.ok{break-inside:avoid}
+  .painel,.card,table,.pess,.tarja,.tb,.tq,.alerta,.ok{break-inside:avoid}
   .wrap{max-width:none;padding:0}
 }
 .tarja{margin-top:14px;background:#242a1e;border:1px solid #4a4a24;border-left:5px solid #e8a317;padding:12px 14px;color:#f1ead7;font-size:14px;line-height:1.5}
@@ -168,10 +168,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .tarja .tc{display:inline-block;width:17px;height:20px;margin:1px;vertical-align:middle;border-radius:2px;background:#2f6b57}.tarja .tc.r{background:#e5534b}
 .tarja .tdl{display:inline-block;width:17px;margin:1px;text-align:center;font-size:10px;color:#9a9378}.tarja .tsm{display:inline-block;width:133px;font-size:11px;color:#9a9378}
 .tarja .tlist{margin:8px 0 0;padding-left:20px}
-.tarja .tb{display:inline-block;margin:0 16px 10px 0;vertical-align:top}.tarja .tb table{border-collapse:separate;border-spacing:2px}
-.tarja .tb td,.tarja .tb th{width:26px;height:22px;text-align:center;font-size:12px;border-radius:2px;color:#fff;padding:0}.tarja .tb th{background:none;color:#9a9378;font-size:10px;font-weight:400}
-.tarja .tb .sw{width:40px;color:#9a9378;font-size:11px;background:none}.tarja .tb .cp{font-size:13px;color:#ffd166;margin:0 0 2px;font-weight:700}.tarja .tb .cp span{font-weight:400;color:#cfc7ae;font-size:12px}
-.tarja .tb .gf{background:#5aa9e6;color:#0e1d17;font-weight:700}.tarja .tb .g1{background:#2f6b57}.tarja .tb .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tb .gr{background:#e5534b}.tarja .tb .go{background:#33382b;color:#7d7a66}
+.tarja .tq{display:inline-block;margin:0 16px 10px 0;vertical-align:top}.tarja .tq table{border-collapse:separate;border-spacing:2px}
+.tarja .tq td,.tarja .tq th{width:26px;height:22px;text-align:center;font-size:12px;border-radius:2px;color:#fff;padding:0}.tarja .tq th{background:none;color:#9a9378;font-size:10px;font-weight:400}
+.tarja .tq .sw{width:40px;color:#9a9378;font-size:11px;background:none}.tarja .tq .cp{font-size:13px;color:#ffd166;margin:0 0 2px;font-weight:700}.tarja .tq .cp span{font-weight:400;color:#cfc7ae;font-size:12px}
+.tarja .tq .gf{background:#5aa9e6;color:#0e1d17;font-weight:700}.tarja .tq .g1{background:#2f6b57}.tarja .tq .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tq .gz{background:#e5534b}.tarja .tq .go{background:#33382b;color:#7d7a66}
 </style>
 </head>
 <body>
@@ -586,7 +586,7 @@ let media = 0;
 var free12 = { C: null, A: null }, diariasMesInit = null, diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '12x36';
 const escPad = () => (escGlobal === 'hib' ? '12x36' : escGlobal);
 const ev = (n) => n + (n % 2);
-function cozPes() { const mA = nMan('A'), mJ = nMan('J'); let a = Math.max(0, pA - mA * P.fixos), j = Math.max(0, pJ - mJ * P.fixos); const t12 = ev(a + j); if (escGlobal === '12x36') { const T = a + j; a = Math.min(T, Math.ceil(T / (2 * P.fixos)) * P.fixos); j = T - a; } return { a, j, mA, mJ, t12 }; }   // o cartão da manipulação ocupa um cartão (P.fixos lugares) mas é 1 pessoa
+function cozPes() { const mA = nMan('A'), mJ = nMan('J'); const wm = escGlobal === '12x36' ? P.fixos : 1; let a = Math.max(0, pA - mA * wm), j = Math.max(0, pJ - mJ * wm); const t12 = ev(a + j); if (escGlobal === '12x36') { const T = a + j; a = Math.min(T, Math.ceil(T / (2 * P.fixos)) * P.fixos); j = T - a; } return { a, j, mA, mJ, t12 }; }   // na 5x2 e na híbrida, 1 cartão = 1 pessoa; na 12x36 o cartão é um posto (A e B) e a manipulação ocupa o lugar dele
 var POS = 15;                                          // minutos após o fechamento: últimos pedidos e fechamento do setor
 
 function montarEquipe() {
@@ -618,7 +618,7 @@ const CAMPOS = [
   ['fc52', 'Freelancers da cozinha, 5x2 (para 4 pessoas por turno)', () => P.freeCoz['5x2'], (v) => { P.freeCoz['5x2'] = v; }],
   ['fa52', 'Freelancers do atendimento, 5x2 (valor fixo)', () => P.freeAtd['5x2'], (v) => { P.freeAtd['5x2'] = v; }],
   ['fc12', 'Freelancers da cozinha, 12x36 (para 4 pessoas por turno)', () => P.freeCoz['12x36'], (v) => { P.freeCoz['12x36'] = v; }],
-  ['fix', 'Pessoas fixas por vaga (5x2: por turno; 12x36: A e B)', () => P.fixos, (v) => { P.fixos = Math.max(1, Math.round(v)); }],
+  ['fix', 'Pessoas por posto na 12x36 (times A e B)', () => P.fixos, (v) => { P.fixos = Math.max(1, Math.round(v)); }],
   ['adn', 'Adicional noturno (% sobre a hora, depois das 22h)', () => P.adNot * 100, (v) => { P.adNot = v / 100; }],
   ['div', 'Divisor da hora (42h x 5 dias = 210)', () => P.divisor, (v) => { P.divisor = v || 210; }],
   ['fdia', 'Diária do freelancer, sem o passe (R$). O custo soma 2 bilhetes por diária', () => P.diaria, (v) => { P.diaria = v; }],
@@ -790,8 +790,8 @@ function tituloPost(i, hora) {                          // título curto da vaga
   const h = hora ? '<br><span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--bege)">' + hm(p.ent) + ' às ' + hm(p.ent + (doze ? 720 : 504 + (p.almL != null ? p.almL : 60))) + (p.auto ? ' (horário sugerido)' : '') + '</span>' : '';
   if (p.tipo[0] === 'T') return rotPost(i) + h;
   if (p.fn === 'man') return 'Manipulação e porcionamento <span style="color:#ffd166">· tempo integral 8h24 min (seg a sex)</span>' + h + (hora ? '<br><span class="dias">Segunda a sexta (padrão)</span>' : '');
-  if (!doze && escGlobal === 'hib') { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length + 1; return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · posto ' + k + ' · 5x2 (' + P.fixos + ' pessoas se revezam)' + h; }
-  if (!doze) { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length, tot = p.tipo === 'A' ? pA : pJ, a = k * P.fixos + 1, b = Math.min(tot, a + P.fixos - 1); return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · ' + (b > a ? 'pessoas ' + a + ' e ' + b : 'pessoa ' + a) + h; }
+  if (!doze && escGlobal === 'hib') { const k = posts.slice(0, i + 1).filter((x) => x.tipo === p.tipo && x.esc !== '12x36' && x.fn !== 'man').length; return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · colaborador ' + k + ' · 5x2 (1 pessoa)' + h; }
+  if (!doze) { const k = posts.slice(0, i + 1).filter((x) => x.tipo === p.tipo).length; return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · pessoa ' + k + h; }
   const idx = posts.filter((x) => x.tipo !== 'TA' && x.tipo !== 'TJ' && x.esc === '12x36').indexOf(p);
   const papel = ['abre a cozinha', 'fecha a cozinha', 'fecha a cozinha', 'reforço da manhã'][idx];
   return 'Pessoa ' + (idx + 1) + (papel ? ' · ' + papel : '') + h;
@@ -854,48 +854,46 @@ function montarEntradas(pl) {
       const k = s.dataset.k;
       if (s.value === 'custom') { q.cu = Object.assign(q.cu || {}, { [k]: true }); atualizarEscala(); return; }
       const v = k === 'esc' || k === 'sexo' ? s.value : +s.value; if (q.cu) q.cu[k] = false;
-      if (k === 'fn') { q.fn = s.value; q.esc = q.fn === 'man' ? '5x2' : escPad(); q.auto = true; delete escFix[i]; refreshAuto(); atualizarEscala(); return; }
+      if (k === 'fn') { q.fn = s.value; q.esc = q.fn === 'man' ? '5x2' : escPad(); q.auto = true; delete escFix[i]; refreshAuto(); if (escGlobal === 'hib') { setTurnos(0, 0, escKA, escKJ); return; } atualizarEscala(); return; }
       if (k === 'almL') { q.almL = v; delete escFix[i]; refreshAuto(); atualizarEscala(); return; }
-      if (k === 'esc') { q.esc = v; q.auto = true; delete escFix[i]; refreshAuto(); }
+      if (k === 'esc') { q.esc = v; q.auto = true; delete escFix[i]; refreshAuto(); if (escGlobal === 'hib') { setTurnos(0, 0, escKA, escKJ); return; } }
       else if (k === 'sexo') q.sexo = v;
       else if (k === 'ent') { q.ent = v; q.auto = false; delete escFix[i]; }
       else fixar(i, k, v);
       atualizarEscala();
     }));
     grupos[q.tipo].appendChild(d);
-    if (!doze && escGlobal !== 'hib' && (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man') {
-      const k = posts.slice(0, i).filter((x) => x.tipo === q.tipo).length, tot = q.tipo === 'A' ? pA : pJ, a = k * P.fixos + 1;
-      for (let n = a + 1; n <= Math.min(tot, a + P.fixos - 1); n++) {
-        const m = document.createElement('div'); m.className = 'pess'; m.style.marginTop = '0'; m.style.opacity = '.85';
-        m.innerHTML = '<p class="rot" style="margin:0 0 8px">' + (q.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · pessoa ' + n + '<br><span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--bege)">' + hm(p.ent) + ' às ' + hm(p.sai) + '</span></p><p class="muted" style="margin:0">Mesmo horário da pessoa ' + a + ', com a folga em outro dia da semana. Para mudar o horário, altere o cartão da pessoa ' + a + '.</p>';
-        grupos[q.tipo].appendChild(m);
-      }
-    }
   });
 }
+const pesoPost = (q) => (q.fn !== 'man' && q.esc === '12x36' ? P.fixos : 1);          // pessoas contratadas por cartão: 12x36 = posto (A e B); 5x2 e manipulação = 1
+function insPost(tp, esc) {                                                           // novo cartão no fim do seu grupo; os horários fixados dos demais acompanham
+  const ord = ['A', 'J', 'TA', 'TJ'], idx = posts.filter((q) => ord.indexOf(q.tipo) <= ord.indexOf(tp)).length, nf = [];
+  escFix.forEach((v, i) => { nf[i >= idx ? i + 1 : i] = v; }); escFix = nf;
+  posts.splice(idx, 0, { tipo: tp, ent: 600, esc, sexo: 'F', auto: true });
+}
+function delPost(u) { const nf = []; escFix.forEach((v, i) => { if (i !== u) nf[i > u ? i - 1 : i] = v; }); escFix = nf; posts.splice(u, 1); }
 function botoesCoz() {
   const ac = document.getElementById('addCoz'); if (!ac) return;
   const b = (act, tx, cls, dis) => '<button type="button" data-act="' + act + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '>' + tx + '</button>';
-  const t5 = (tp) => posts.filter((q) => q.tipo === tp && q.esc === '5x2').length, nT = (tp) => posts.filter((q) => q.tipo === tp).length;
+  const t5 = (tp) => posts.filter((q) => q.tipo === tp && q.esc === '5x2' && q.fn !== 'man').length, nT = (tp) => posts.filter((q) => q.tipo === tp).length, pode12 = () => posts.some((q) => (q.tipo === 'A' || q.tipo === 'J') && q.esc === '12x36' && q.fn !== 'man' && nT(q.tipo) > 1);
   const b5 = () => b('addA5', '+ Adicionar colaborador cozinha 5x2 turno almoço', 'mais') + b('remA5', 'Remover cozinha 5x2 turno almoço', '', !t5('A') || nT('A') <= 1) + b('addJ5', '+ Adicionar colaborador cozinha 5x2 turno noite', 'mais') + b('remJ5', 'Remover cozinha 5x2 turno noite', '', !t5('J') || nT('J') <= 1);
   if (escGlobal === '12x36') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
-  else if (escGlobal === 'hib') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + b5() + '<span class="muted">Mínimo de 2 cartões. Cada colaborador 5x2 adicionado entra com a folga coberta por outra pessoa (cartão de 2 pessoas que se revezam). Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.</span>';
+  else if (escGlobal === 'hib') ac.innerHTML = b('add12', '+ Adicionar posto 12x36 (times A e B)', 'mais') + b('rem12', 'Remover posto 12x36', '', !pode12()) + b5() + '<span class="muted">Mínimo de 2 cartões. Cada colaborador 5x2 é 1 pessoa, com 5 dias de trabalho: as 2 folgas dela são cobertas por freelancer. Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.</span>';
   else ac.innerHTML = b('addA', '+ Adicionar colaborador cozinha 5x2 turno almoço', 'mais') + b('remA', 'Remover cozinha 5x2 turno almoço', '', pA <= 1) + b('addJ', '+ Adicionar colaborador cozinha 5x2 turno noite', 'mais') + b('remJ', 'Remover cozinha 5x2 turno noite', '', pJ <= 1);
 }
 document.getElementById('addCoz').addEventListener('click', (e) => {
   const bt = e.target.closest('button'); if (!bt || bt.disabled) return;
   let a = pA, j = pJ; const act = bt.dataset.act;
-  if (act === 'add12' || act === 'rem12') { a = ev(a); j = ev(j); if (act === 'add12') { if (a <= j) a += 2; else j += 2; } else { if (a + j <= 4) return; if (a >= j) a -= 2; else j -= 2; } }
-  else if (act === 'addA5' || act === 'addJ5') {                // híbrida: acrescenta um cartão 5x2 (2 pessoas que se revezam) no turno
-    const tp = act === 'addA5' ? 'A' : 'J'; if (tp === 'A') a += P.fixos; else j += P.fixos;
-    setTurnos(a, j, escKA, escKJ);
-    const u = posts.map((q, i) => (q.tipo === tp ? i : -1)).filter((i) => i >= 0).pop(); if (u != null) { posts[u].esc = '5x2'; posts[u].auto = true; delete escFix[u]; refreshAuto(); atualizarEscala(); }
-    return;
-  } else if (act === 'remA5' || act === 'remJ5') {
-    const tp = act === 'remA5' ? 'A' : 'J', u = posts.map((q, i) => (q.tipo === tp && q.esc === '5x2' ? i : -1)).filter((i) => i >= 0).pop(); if (u == null) return;
-    posts.splice(u, 1); if (tp === 'A') a -= P.fixos; else j -= P.fixos; escFix = [];
-    setTurnos(a, j, escKA, escKJ); return;
+  if (escGlobal === 'hib' && /12$|5$/.test(act)) {              // híbrida: cada clique mexe em um cartão (12x36 = posto de 2 pessoas; 5x2 = 1 pessoa)
+    const un = (tp) => posts.filter((q) => q.tipo === tp).reduce((x, q) => x + pesoPost(q), 0);
+    if (act === 'add12') insPost(un('A') <= un('J') ? 'A' : 'J', '12x36');
+    else if (act === 'addA5') insPost('A', '5x2');
+    else if (act === 'addJ5') insPost('J', '5x2');
+    else if (act === 'rem12') { const ord = un('A') >= un('J') ? ['A', 'J'] : ['J', 'A']; let u = -1; ord.forEach((tp) => { if (u >= 0 || posts.filter((q) => q.tipo === tp).length < 2) return; posts.forEach((q, i) => { if (q.tipo === tp && q.esc === '12x36' && q.fn !== 'man') u = i; }); }); if (u < 0) return; delPost(u); }
+    else { const tp = act === 'remA5' ? 'A' : 'J'; let u = -1; posts.forEach((q, i) => { if (q.tipo === tp && q.esc === '5x2' && q.fn !== 'man') u = i; }); if (u < 0 || posts.filter((q) => q.tipo === tp).length < 2) return; delPost(u); }
+    setTurnos(0, 0, escKA, escKJ); return;
   }
+  if (act === 'add12' || act === 'rem12') { a = ev(a); j = ev(j); if (act === 'add12') { if (a <= j) a += 2; else j += 2; } else { if (a + j <= 4) return; if (a >= j) a -= 2; else j -= 2; } }
   else if (act === 'addA') a++; else if (act === 'remA') a--; else if (act === 'addJ') j++; else if (act === 'remJ') j--;
   setTurnos(a, j, escKA, escKJ);
 });
@@ -1021,8 +1019,8 @@ function atualizarEscala() {
       for (let r = 1; r <= mx; r++) l5.push({ fr: true, nome: 'Freelancer ' + r + ' · ' + nome.toLowerCase(), dias: fr.map((v) => v >= r) });
     }); }
   const DLt = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], DNt = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
-  const clsT = (r, v) => (r.f ? (v ? 'gf' : 'go') : r.t ? (v ? 'g1' : 'go') : (v === 0 ? 'gr' : v < r.n ? 'ga' : 'g1'));
-  const tabelas = (blocos) => blocos.map((r) => '<div class="tb"><p class="cp">' + r.l + (r.n ? ' <span>(' + r.n + (r.n === 1 ? ' fixo' : ' fixos') + ')</span>' : '') + '</p><table><tr><th></th>' + DLt.map((x) => '<th>' + x + '</th>').join('') + '</tr>' +
+  const clsT = (r, v) => (r.f ? (v ? 'gf' : 'go') : r.t ? (v ? 'g1' : 'go') : (v === 0 ? 'gz' : v < r.n ? 'ga' : 'g1'));
+  const tabelas = (blocos) => blocos.map((r) => '<div class="tq"><p class="cp">' + r.l + (r.n ? ' <span>(' + r.n + (r.n === 1 ? ' fixo' : ' fixos') + ')</span>' : '') + '</p><table><tr><th></th>' + DLt.map((x) => '<th>' + x + '</th>').join('') + '</tr>' +
     [0, 1, 2, 3].map((w) => '<tr><td class="sw">sem ' + (w + 1) + '</td>' + [0, 1, 2, 3, 4, 5, 6].map((d) => { const v = r.v[w * 7 + d]; return '<td class="' + clsT(r, v) + '" title="' + DNt[d] + ', semana ' + (w + 1) + ': ' + v + (v === 1 ? ' fixo' : ' fixos') + '">' + ((r.t || r.f) && !v ? '·' : v) + '</td>'; }).join('') + '</tr>').join('') + '</table></div>').join('');
   const kPar = (f) => { const v = []; for (let k = 0; k < 28; k++) v.push(f(k)); return v; };
   (function tarjaCoz() {
@@ -1040,9 +1038,9 @@ function atualizarEscala() {
       const ck = posts.filter((q) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man'), c12 = ck.filter((q) => q.esc === '12x36').length, c5 = ck.filter((q) => q.esc !== '12x36').length;
       let v5 = null;
       if (c12) { bl.push({ l: '12x36 · Time A', n: c12, t: 1, v: kPar((k) => (k % 2 === 0 ? c12 : 0)) }, { l: '12x36 · Time B', n: c12, t: 1, v: kPar((k) => (k % 2 === 1 ? c12 : 0)) }); }
-      if (c5) { const n5 = c5 * P.fixos, cal = gerarCalendario(Array.from({ length: n5 }, () => ({ esc: '5x2', sexo: 'F', g: 0, min: c5 })), 4, nDom); v5 = kPar((k) => cal.reduce((x, r) => x + (r[k] ? 1 : 0), 0)); bl.push({ l: 'Cartões 5x2', n: n5, v: v5 }); }
-      const tot = kPar((k) => (c12 ? c12 : 0) + (v5 ? v5[k] : 0)), nt = c12 * 2 + (c5 * P.fixos); bl.push({ l: 'Total do dia', n: Math.max(c12 + c5 * P.fixos, 1), v: tot });
-      nota = 'Híbrida: os cartões em 12x36 formam os times A e B, e os cartões em 5x2 aparecem na linha própria.';
+      if (c5) { const n5 = c5, cal = gerarCalendario(Array.from({ length: n5 }, () => ({ esc: '5x2', sexo: 'F', g: 0, min: Math.max(1, Math.floor(c5 / 2)) })), 4, nDom); v5 = kPar((k) => cal.reduce((x, r) => x + (r[k] ? 1 : 0), 0)); bl.push({ l: 'Colaboradores 5x2', n: n5, v: v5 }); }
+      const tot = kPar((k) => (c12 ? c12 : 0) + (v5 ? v5[k] : 0)); bl.push({ l: 'Total do dia', n: Math.max(c12 + c5, 1), v: tot });
+      nota = 'Híbrida: os postos em 12x36 formam os times A e B, e cada colaborador 5x2 é 1 pessoa (5 dias de trabalho; as folgas são cobertas por freelancer).';
     }
     el.innerHTML = '<div class="tarja"><p class="th">Quem cobre cada dia na cozinha · pessoas fixas</p><div class="tg">' + tabelas(bl) + '</div><p style="margin:6px 0 0">O número é de pessoas fixas presentes no dia. Verde = todas, âmbar = parte, vermelho = nenhuma. ' + nota + '</p></div>';
   })();
@@ -1100,7 +1098,12 @@ function resumoCozinha() {
     box('var(--dourado)', '12x36', '<b>' + par / 2 + ' pessoas por dia</b>, em turno único de 12h', par + ' contratadas, em A e B' + (tot % 2 ? ' (o número tem de ser par: sobe de ' + tot + ' para ' + par + ')' : ''));
 }
 function setTurnos(a, j, ka, kj) {
-  pA = Math.max(1, Math.min(40, Math.floor(a) || 1)); pJ = Math.max(1, Math.min(40, Math.floor(j) || 1)); escA = Math.max(1, Math.ceil(pA / P.fixos)); escJ = Math.max(1, Math.ceil(pJ / P.fixos)); escKA = Math.max(0, Math.min(3, Math.floor(ka) || 0)); escKJ = Math.max(0, Math.min(3, Math.floor(kj) || 0));
+  if (escGlobal === 'hib') { const cA = posts.filter((q) => q.tipo === 'A'), cJ = posts.filter((q) => q.tipo === 'J'); a = cA.reduce((x, q) => x + pesoPost(q), 0); j = cJ.reduce((x, q) => x + pesoPost(q), 0); }
+  pA = Math.max(1, Math.min(40, Math.floor(a) || 1)); pJ = Math.max(1, Math.min(40, Math.floor(j) || 1));
+  if (escGlobal === 'hib') { escA = Math.max(1, posts.filter((q) => q.tipo === 'A').length); escJ = Math.max(1, posts.filter((q) => q.tipo === 'J').length); }
+  else if (escGlobal === '5x2') { escA = pA; escJ = pJ; }                              // 5x2: cada pessoa é um cartão, sem revezamento
+  else { escA = Math.max(1, Math.ceil(pA / P.fixos)); escJ = Math.max(1, Math.ceil(pJ / P.fixos)); }
+  escKA = Math.max(0, Math.min(3, Math.floor(ka) || 0)); escKJ = Math.max(0, Math.min(3, Math.floor(kj) || 0));
   [['chipsKA', escKA], ['chipsKJ', escKJ]].forEach(([id, n]) => document.querySelectorAll('#' + id + ' button').forEach((x) => x.setAttribute('aria-pressed', +x.dataset.n === n ? 'true' : 'false')));
   document.getElementById('nA').value = pA; document.getElementById('nJ').value = pJ; resumoCozinha();
   construirPosts(); atualizarEscala(); if (typeof preencherSugerida === 'function' && !eqManual) preencherSugerida();
@@ -1304,9 +1307,9 @@ function cardSimulada() {
   const f = P.fixos, fa = pA, fj = pJ, tot = fa + fj, r1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
   const lin = (nome, a, b, c) => '<tr><td>' + nome + '</td><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>';
   el.innerHTML = '<div class="card" style="grid-column:1/-1"><table class="tb"><thead><tr><th>Cozinha</th><th>Presença mínima</th><th>Pessoas fixas na 5x2</th><th>Pessoas fixas na 12x36</th></tr></thead><tbody>' +
-    lin('Turno almoço', escA + ' por dia', fa, '–') + lin('Turno jantar', escJ + ' por dia', fj, '–') + lin('Total', '', tot, ev(tot)) +
+    lin('Turno almoço', Math.max(1, Math.floor(cozPes().a / f)) + ' por dia', fa, '–') + lin('Turno jantar', Math.max(1, Math.floor(cozPes().j / f)) + ' por dia', fj, '–') + lin('Total', '', tot, ev(tot)) +
     lin('Quem está na loja por dia', '', '≈ ' + r1(fa * 5 / 7) + ' no almoço e ≈ ' + r1(fj * 5 / 7) + ' no jantar', (ev(tot) / 2) + ' nos dois turnos (A e B se alternam)') +
-    '</tbody></table><p class="muted" style="margin:10px 0 0">Na 5x2, cada turno precisa de ' + f + ' pessoas fixas para cada vaga de presença: uma cobre as folgas da outra. Na 12x36, as mesmas pessoas cobrem almoço e jantar no turno de 12h, e metade delas trabalha em cada dia. As duas escalas usam o mesmo número de pessoas, e o atendimento segue com 1 pessoa por vaga e freelancer nas folgas. A conta usa ' + f + ' por vaga e pode ser ajustada em Premissas.</p></div>';
+    '</tbody></table><p class="muted" style="margin:10px 0 0">Na 5x2, cada pessoa trabalha 5 dias e as 2 folgas dela são cobertas por freelancer, sem revezamento entre colegas. Na 12x36, as mesmas pessoas cobrem almoço e jantar no turno de 12h, e metade delas trabalha em cada dia. As duas escalas usam o mesmo número de pessoas, e o atendimento segue com 1 pessoa por vaga e freelancer nas folgas. Na 12x36, cada posto tem ' + f + ' pessoas (times A e B), valor que pode ser ajustado em Premissas.</p></div>';
 }
 const _atCard = atualizar; atualizar = function () { _atCard(); cardSimulada(); };
 cardSimulada();
@@ -1325,7 +1328,7 @@ document.getElementById('escDia').addEventListener('click', (ev) => {
   escGlobal = b.dataset.e;
   document.querySelectorAll('#escDia button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escGlobal ? 'true' : 'false'));
   if (escGlobal !== 'hib') posts.forEach((q, i) => { if (q.tipo[0] === 'T') return; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; });
-  refreshAuto(); atualizarEscala();
+  setTurnos(pA, pJ, escKA, escKJ);
 });
 function setSug(sim) {
   escAtd = sim ? '12x36' : '5x2';
