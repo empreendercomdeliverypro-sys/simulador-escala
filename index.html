@@ -80,22 +80,20 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--cinza);margin-top:8px}
 .lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 .ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
-#sugFr{margin:14px 0;padding:18px 20px;border:3px solid #e8a317;border-radius:12px;background:rgba(232,163,23,.12)}
-#sugFr p{margin:0 0 8px}
-#sugFr .sugt{font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd166;font-size:15px}
-#sugFr .sugq{font-weight:800;font-size:18px;margin-top:12px}
-#sugBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
-#sugBtns button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;cursor:pointer;border:3px solid var(--linha);background:var(--verde);color:var(--bege)}
-#sugBtns button[aria-pressed="true"]{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
+#sugFr,#sugCoz{margin:14px 0;padding:18px 20px;border:3px solid #e8a317;border-radius:12px;background:rgba(232,163,23,.12)}
+#sugFr p,#sugCoz p{margin:0 0 8px}
+#sugFr .sugt,#sugCoz .sugt{font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd166;font-size:15px}
+#sugFr .sugq,#sugCoz .sugq{font-weight:800;font-size:18px;margin-top:12px}
+#sugBtns,#escDia{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+#sugBtns button,#escDia button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;cursor:pointer;border:3px solid var(--linha);background:var(--verde);color:var(--bege)}
+#sugBtns button[aria-pressed="true"],#escDia button[aria-pressed="true"]{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
 .linhaCoz{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:18px 0 16px}
-.linhaCoz .bhor{flex:1 1 280px;max-width:380px;background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:14px 16px;align-content:start;gap:10px}
-.linhaCoz .bhor .rot{font-weight:800;font-size:18px;color:#f1ead7;text-transform:none;letter-spacing:0}
-.linhaCoz #addCoz{flex:2 1 460px;margin:0}
+.linhaCoz #addCoz{flex:1 1 300px;margin:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.linhaCoz #sugCoz{flex:2 1 440px;margin:0}
+#sugCoz .sugh{font-size:16px;margin:0 0 6px}
+.sugl{margin:6px 0 4px;padding:0;list-style:none}.sugl li{margin:0 0 5px;font-size:15px;line-height:1.4;padding-left:22px;position:relative}.sugl li:before{content:"✓";position:absolute;left:0;color:#ffd166;font-weight:800}
 .linhaAtd #sugFr{flex:2 1 440px;margin:0}
 .linhaAtd #addAtd{flex:1 1 300px;margin:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.linhaCoz .bhor .presets{align-items:flex-start}
-.btnSug{display:inline-flex;flex-direction:column;align-items:flex-start;gap:5px}
-.btnSug em{font-style:normal;font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#1b1b1b;background:#ffd166;border-radius:6px;padding:2px 7px;line-height:1.3}
 #addCoz,#addAtd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:stretch;margin:18px 0 0}
 #addCoz .bcol,#addAtd .bcol{background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
 #addCoz .bt,#addAtd .bt{margin:0;font-weight:800;font-size:18px;color:#f1ead7}#addCoz .bs,#addAtd .bs{margin:0 0 4px;font-size:14px;color:var(--cinza)}
@@ -250,7 +248,21 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       </div>
       <h3 class="gtit">Cozinha</h3>
       <div class="linhaCoz">
-        <div class="campo bhor"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><span class="btnSug"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><em>Sugestão da franqueadora</em></span><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div><span class="muted">Na híbrida você escolhe 12x36 ou 5x2 em cada cartão. Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
+        <div id="sugCoz">
+          <p class="sugt">Sugestão da franqueadora</p>
+          <p class="sugh">Cozinha na <b>12x36</b>: dois times, A e B, se alternam em turnos de 12h.</p>
+          <ul class="sugl">
+            <li><b>Posto sempre coberto:</b> o Time A trabalha num dia e o Time B no seguinte, sem buracos na semana.</li>
+            <li><b>Muito menos freelancer:</b> só os extras de sábado e domingo no almoço (cerca de 9 diárias por mês, contra 56 na 5x2).</li>
+            <li><b>Escala previsível:</b> dia sim, dia não, igual em todas as semanas.</li>
+            <li><b>Equipe fixa e padronizada:</b> o mesmo time conhece a operação.</li>
+            <li><b>Custo menor:</b> menos vale-transporte e menos diárias. Economia de cerca de R$ 6,8 mil por mês (−27,7%) na simulação padrão.</li>
+          </ul>
+          <p class="sugq">QUER SIMULAR A COZINHA CONFORME A SUGESTÃO DA FRANQUEADORA?</p>
+          <div id="escDia" role="group" aria-label="Escala da cozinha para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36 (sugestão)</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div>
+          <p id="sugNotaCoz" class="muted" style="margin-top:10px"></p>
+          <p class="muted" style="margin:6px 0 0;font-size:13px">Turno de 12h exige acordo individual escrito ou convenção coletiva. Confirme com o jurídico e o sindicato da sua cidade.</p>
+        </div>
         <div id="addCoz" class="addbar"></div>
       </div>
       <div class="config">
@@ -1394,11 +1406,16 @@ document.getElementById('btnPdf').addEventListener('click', () => {
 
 document.getElementById('escDia').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
-  escGlobal = b.dataset.e;
+  escGlobal = b.dataset.e; notaCoz();
   document.querySelectorAll('#escDia button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escGlobal ? 'true' : 'false'));
   if (escGlobal !== 'hib') posts.forEach((q, i) => { if (q.tipo[0] === 'T') return; q.esc = q.fn === 'man' ? '5x2' : escGlobal; q.auto = true; delete escFix[i]; });
   setTurnos(pA, pJ, escKA, escKJ);
 });
+function notaCoz() {
+  const e = document.getElementById('sugNotaCoz'); if (!e) return;
+  e.innerHTML = escGlobal === '12x36' ? '<b>Simulando pela sugestão:</b> cozinha na 12x36, com os Times A e B.' : escGlobal === '5x2' ? '<b>Cozinha na 5x2:</b> cada pessoa é um cartão, e as 2 folgas dela são cobertas por freelancer.' : '<b>Híbrida:</b> escolha 12x36 ou 5x2 em cada cartão. A comparação de custo mostra as duas escalas lado a lado.';
+}
+notaCoz();
 function setSug(sim) {
   escAtd = sim ? '12x36' : '5x2';
   document.querySelectorAll('#escAtdSel button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escAtd ? 'true' : 'false'));
@@ -1455,6 +1472,7 @@ rotulosAtd();
     sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   g('btnPdf').addEventListener('click', (ev) => { if (!media) { ev.stopImmediatePropagation(); semSalario(); return; } mostra(); window.reg('concluiu', estado(), true); window.reg('baixou_pdf', estado(), false); }, true);
+  g('escDia').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) window.reg(b.dataset.e === '12x36' ? 'coz_sugestao' : 'coz_propria', Object.assign(estado(), { escala: b.dataset.e }), false); });
   g('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) window.reg(b.dataset.s === '1' ? 'escolheu_sugestao' : 'escolheu_propria', estado(), false); });
 })();
 </script>
