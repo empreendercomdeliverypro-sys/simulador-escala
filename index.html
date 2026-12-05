@@ -189,7 +189,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 </style>
 </head>
 <body>
-<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="gc"><h2 id="gt">Antes de começar</h2><p>Informe seu nome e a cidade da sua franquia. Usamos essas informações só para a franqueadora saber quantas lojas usaram o simulador.</p><label for="gNome">Seu nome</label><input id="gNome" autocomplete="name" maxlength="120" placeholder="Maria Souza"><label for="gCid">Cidade da franquia</label><input id="gCid" maxlength="120" placeholder="Pouso Alegre, MG"><p class="er" id="gEr" role="alert"></p><button type="button" id="gOk">Começar a simulação</button></div></div>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="gc"><h2 id="gt">Antes de começar</h2><p>Informe seu nome e a cidade da sua franquia. Usamos essas informações só para a franqueadora saber quantas lojas usaram o simulador.</p><label for="gNome">Seu nome</label><input id="gNome" autocomplete="off" maxlength="120" required><label for="gCid">Cidade da franquia</label><input id="gCid" maxlength="120"><p class="er" id="gEr" role="alert"></p><button type="button" id="gOk">Começar a simulação</button></div></div>
 <div class="wrap">
   <div class="top"><span>Royal Parma</span><span>Simulador de escala</span></div>
   <h1>Qual escala funciona melhor <em>na sua loja?</em></h1>
@@ -1393,14 +1393,15 @@ rotulosAtd();
   const estado = () => ({ sugestao: escAtd === '12x36', cozinha: escGlobal, almoco: pA, jantar: pJ, atdA: escKA, atdJ: escKJ, regime: (typeof regime !== 'undefined' ? regime : null) });
   const g = (id) => document.getElementById(id), gate = g('gate');
   try { const v = JSON.parse(localStorage.getItem('rp_sim_quem') || 'null'); if (v) { g('gNome').value = v.nome || ''; g('gCid').value = v.cidade || ''; } } catch (e) {}
+  const wrap = document.querySelector('.wrap'); wrap.inert = true; wrap.setAttribute('aria-hidden', 'true'); setTimeout(() => { try { (g('gNome').value ? g('gCid') : g('gNome')).focus(); } catch (e) {} }, 50);
   window.reg('abriu', { tela: window.innerWidth }, true);
   const ok = () => {
     const n = g('gNome').value.trim(), c = g('gCid').value.trim();
     if (n.length < 2 || c.length < 2) { g('gEr').textContent = n.length < 2 ? 'Informe seu nome.' : 'Informe a cidade da franquia.'; return; }
     quem.nome = n; quem.cidade = c; try { localStorage.setItem('rp_sim_quem', JSON.stringify(quem)); } catch (e) {}
-    g('gEr').textContent = ''; gate.style.display = 'none'; window.reg('identificou', {}, true);
+    g('gEr').textContent = ''; gate.style.display = 'none'; wrap.inert = false; wrap.removeAttribute('aria-hidden'); window.reg('identificou', {}, true);
   };
-  g('gOk').addEventListener('click', ok);
+  g('gOk').addEventListener('click', ok); gate.addEventListener('keydown', (e) => { if (e.key === 'Escape') e.preventDefault(); });
   [g('gNome'), g('gCid')].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); })); g('gNome').addEventListener('input', () => { g('gEr').textContent = ''; });
   const pes = (n) => n + (n === 1 ? ' pessoa' : ' pessoas');
   const resumo = () => { const e = g('fimRes'); if (e) e.textContent = 'Você simulou ' + pes(pA) + ' na cozinha do almoço, ' + pes(pJ) + ' na do jantar e atendimento com ' + (escKA + escKJ) + (escKA + escKJ === 1 ? ' atendente' : ' atendentes') + ', ' + (escAtd === '12x36' ? 'seguindo a sugestão da franqueadora (12x36).' : 'na 5x2.'); };
