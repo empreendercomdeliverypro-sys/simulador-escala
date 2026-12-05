@@ -76,7 +76,7 @@ td:first-child{font-weight:700}
 .cov .lb{text-align:left;color:var(--muted);font-weight:600;padding-left:0}
 .alerts{margin-top:14px}.alerts div{margin-bottom:8px}
 @media(max-width:860px){.gr,.cov{grid-template-columns:120px repeat(7,1fr)}.c{font-size:10px;height:34px}.gr .who small{display:none}}
-.aviso{border:1.5px solid var(--yellow);background:rgba(235,231,52,.07);border-radius:16px;padding:16px 20px;font-size:14px;line-height:1.55;margin-bottom:22px}.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.jor{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 16px}.jor div{border:1px solid var(--div);border-radius:16px;padding:14px 16px}.jor b{display:block;font-size:22px;color:var(--yellow);letter-spacing:-.02em}.jor span{font-size:12px;color:var(--muted)}@media(max-width:760px){.jor{grid-template-columns:1fr}}
+.regras{margin:-10px 0 22px;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:0 20px}.regras summary{cursor:pointer;padding:12px 0;font-size:14px;font-weight:600;list-style:none}.regras summary::-webkit-details-marker{display:none}.regras summary:after{content:' ▾';color:var(--yellow)}.regras[open] summary:after{content:' ▴'}.regras .it{font-size:13.5px;line-height:1.55;padding:0 0 12px;opacity:.92}.regras .it b{color:var(--yellow)}.aviso{border:1.5px solid var(--yellow);background:rgba(235,231,52,.07);border-radius:16px;padding:16px 20px;font-size:14px;line-height:1.55;margin-bottom:22px}.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.jor{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 16px}.jor div{border:1px solid var(--div);border-radius:16px;padding:14px 16px}.jor b{display:block;font-size:22px;color:var(--yellow);letter-spacing:-.02em}.jor span{font-size:12px;color:var(--muted)}@media(max-width:760px){.jor{grid-template-columns:1fr}}
 #pdfResumo{display:none}
 @media print{
  @page{size:A4;margin:12mm}
@@ -126,6 +126,12 @@ td:first-child{font-weight:700}
 
 
 <div class="aviso"><b>Importante.</b> Esta é apenas uma <b>calculadora de simulação</b>, de apoio, e pode conter falhas. Ela não substitui a <b>convenção coletiva</b> da sua categoria e da sua cidade, nem o seu <b>contador</b> ou o seu <b>jurídico</b>. Cada cidade pode mudar jornada, intervalos, folgas e adicionais. Antes de aplicar qualquer escala, consulte o sindicato e o contador da sua cidade.</div>
+<details class="regras noprint"><summary>Regras que mudam a conta (toque para ler)</summary>
+<div class="it"><b>Fim da escala 6x1.</b> A Emenda Constitucional 141/2026 foi promulgada em 16/10/2026. A partir de 16/12/2026 o limite semanal cai de 44h para 42h e a escala 6x1 deixa de valer, com dois dias de descanso por semana. Em 16/12/2027 o limite cai para 40h, sem redução de salário. Por isso a 5x2 deste simulador (8h24 por dia) já fica no limite de 42h e precisará ser reduzida em 2027. Confirme com o seu contador como a nova regra se aplica à sua convenção.</div>
+<div class="it"><b>Mulheres aos domingos.</b> O art. 386 da CLT segue em vigor: quem trabalha num domingo precisa folgar no domingo seguinte (escala quinzenal). Se a empresa não cumprir, algumas decisões da Justiça do Trabalho mandam pagar o domingo em dobro. Por isso o simulador alterna os domingos das mulheres. Confirme com o seu contador ou advogado.</div>
+<div class="it"><b>Freelancer não é empregado fixo disfarçado.</b> Quem trabalha com frequência, em dias combinados e seguindo ordens do restaurante pode ter vínculo de emprego reconhecido, mesmo com poucos dias por semana (há decisões recentes sobre garçons e atendentes). Freelancer de verdade é eventual: aparece em picos pontuais, sem dia fixo, sem exclusividade e sem receber ordens como um funcionário. Para ter a mesma pessoa com frequência, o caminho legal é o contrato intermitente ou o registro em carteira.</div>
+</details>
+
 <section class="glass">
   <div class="lab">Passo 1</div><h2>Seu restaurante</h2><p class="sub">Os horários de funcionamento definem quantas horas precisam ser cobertas.</p>
   <div class="grid g2" style="margin-bottom:18px">
@@ -144,7 +150,7 @@ td:first-child{font-weight:700}
 </section>
 
 <section class="glass">
-  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Adicione um colaborador por linha, com a função e o sexo. Mulheres precisam de um domingo de folga a cada dois domingos. Colaboradores com a mesma função trabalham juntos no mesmo posto que precisa estar coberto durante o horário de funcionamento.</p>
+  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Adicione um colaborador por linha, com a função e o sexo. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Colaboradores com a mesma função trabalham juntos no mesmo posto que precisa estar coberto durante o horário de funcionamento.</p>
   <div id="vagas"></div>
   <button class="btn ghost" onclick="add()" style="margin-top:14px">+ Adicionar colaborador</button>
   </section>
@@ -152,7 +158,7 @@ td:first-child{font-weight:700}
 <section class="glass">
   <div class="lab">Passo 2b</div><h2>Movimento forte e freelancers</h2><p class="sub">Marque o horário em que o movimento aperta em cada dia e quantos freelancers você precisa nesse horário. Deixe em branco o dia sem pico.</p>
   <div id="picos"></div>
-  <div class="note">O pico é coberto por freelancers, por diária. Eles somam ao custo de qualquer escala escolhida.</div>
+  <div class="note">O pico é coberto por freelancers, por diária. Eles somam ao custo de qualquer escala escolhida. Freelancer precisa ser eventual (sem dia fixo, sem exclusividade, sem ordens de funcionário); se for sempre a mesma pessoa com frequência, use contrato intermitente.</div>
 </section>
 
 <section class="glass">
@@ -200,7 +206,7 @@ td:first-child{font-weight:700}
 <section class="glass" id="cmp">
   <div class="lab">Comparativo</div><h2>As quatro escalas lado a lado</h2><p class="sub">Mesmo restaurante, mesmos horários, mesmos colaboradores.</p>
   <div style="overflow-x:auto"><table><thead><tr><th>Escala</th><th>Pessoas fixas</th><th>Diárias de freelancer/mês</th><th>Folha e encargos</th><th>Freelancers</th><th>Custo mensal</th><th>Custo por hora</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="warn"><b>Como lemos:</b> 12x36 = turnos de 12 h, equipes A e B se revezando (a semana seguinte inverte A e B). 5x2 = 8h24 por dia, 5 dias de trabalho e 2 de folga, com as folgas distribuídas para cobrir o posto. Híbrida = equipe 5x2 nos postos e freelancers nas folgas e nos picos. 100% freelancer = diárias de 8 h; o custo parece menor, mas freelancer fixo e habitual pode gerar vínculo trabalhista, então confirme com o jurídico. É apenas uma calculadora de simulação: consulte a convenção coletiva da sua categoria e da sua cidade e o seu contador antes de aplicar qualquer escala.</div>
+  <div class="warn"><b>Como lemos:</b> 12x36 = turnos de 12 h, equipes A e B se revezando (a semana seguinte inverte A e B). 5x2 = 8h24 por dia, 5 dias de trabalho e 2 de folga, com as folgas distribuídas para cobrir o posto. Híbrida = equipe 5x2 nos postos e freelancers nas folgas e nos picos. 100% freelancer = diárias de 8 h, só para fins de comparação: não concorre ao menor custo, porque freelancer precisa ser eventual (sem dia fixo, sem exclusividade, sem subordinação) para não gerar vínculo trabalhista. É apenas uma calculadora de simulação: consulte a convenção coletiva da sua categoria e da sua cidade e o seu contador antes de aplicar qualquer escala.</div>
 </section>
 <div class="foot"><i></i><span>Ecossistema ECD</span></div>
 </div>
@@ -296,7 +302,7 @@ function calc(){
    todos[k]=Object.assign({},sel,{freeDiasSem:(a.freeDiasSem+b.freeDiasSem)/2,fixoDiasSem:(a.fixoDiasSem+b.fixoDiasSem)/2,fixos:a.fixos});cs[k]=custos(todos[k],hd);});
  hm+=todos[scale].hPicoSem*sem;
  // comparativo
- const ok=k=>true;const min=Math.min(...Object.keys(cs).filter(ok).map(k=>cs[k].total));
+ const ok=k=>k!='free';const min=Math.min(...Object.keys(cs).filter(ok).map(k=>cs[k].total));
  $('tb').innerHTML=Object.keys(NOMES).map(k=>{const c=cs[k],p=todos[k];return`<tr class="${c.total==min&&ok(k)?'best':''}" style="cursor:pointer" onclick="scale='${k}';calc();window.scrollTo({top:$('res').offsetTop-20,behavior:'smooth'})"><td>${NOMES[k]}${c.total==min&&ok(k)?'<span class="tag">menor custo</span>':''}</td><td>${p.fixos||'—'}</td><td>${p.freeDiasSem?Math.round(p.freeDiasSem*sem):'—'}</td><td>${brl(c.folha+c.noturno)}</td><td>${c.free?brl(c.free):'—'}</td><td>${brl(c.total)}</td><td>${hm?'R$ '+(c.total/hm).toFixed(2).replace('.',','):'—'}</td></tr>`;}).join('');
  // escala escolhida
  tabs();$('wk').innerHTML=[1,2].map(w=>`<button class="chip" aria-pressed="${wk==w}" onclick="wk=${w};calc()">Semana ${w}</button>`).join('')+'<span class="note" style="align-self:center;margin:0 0 0 8px">As duas semanas se alternam. Domingo de trabalho: semana 1 ou 2 conforme a pessoa.</span>';const pl=todos[scale],c=cs[scale];$('sugT').innerHTML=pl.hires?`<div class="sugT">O simulador sugere contratar mais ${pl.hires} pessoa(s), além das que você cadastrou, para cobrir as folgas e manter todos os postos cobertos.</div>`:'';
@@ -323,7 +329,7 @@ function calc(){
  if(scale=='12x36'&&hmaxd>12)av.push('O restaurante abre mais de 12 h por dia. Quando sobram poucas horas além do turno de 12 h, elas são cobertas por freelancer; quando sobram 4 h ou mais, entra um 2º turno. Se quiser evitar isso, ajuste o horário de funcionamento.');
  if(scale=='12x36')av.push('Na 12x36 a semana seguinte inverte as equipes: quem trabalhou Seg, Qua, Sex e Dom passa a trabalhar Ter, Qui e Sáb.');
  if(scale=='5x2')av.push('5x2: jornada de 8h24 por dia, 42 h por semana. A folga de cada pessoa é distribuída para manter o posto coberto; confira o descanso semanal remunerado de domingo com o seu contador.');
- if(scale=='free')av.push('100% freelancer: atenção ao risco de vínculo trabalhista quando a mesma pessoa trabalha de forma habitual. Confirme com o jurídico.');
+ if(scale=='free')av.push('<b>100% freelancer não é uma escala fixa.</b> Freelancer precisa ser eventual: sem dia fixo, sem exclusividade, sem receber ordens como funcionário e sem frequência de equipe. Usado assim todo dia, o risco é a Justiça reconhecer vínculo e cobrar tudo retroativo. Para ter as mesmas pessoas com frequência, use contrato intermitente ou registro em carteira.');
 const nm=vagas.reduce((s,v)=>s+(v.m||0),0);
  if(nm>0){av.push(scale=='12x36'?'Mulheres: na 12x36 as equipes se invertem a cada semana, então cada pessoa trabalha um domingo sim e um não. A regra já é cumprida.':scale=='free'?'Mulheres: no freelancer a regra do domingo alternado não se aplica da mesma forma. Confirme com o jurídico.':'Mulheres (♀): cada uma trabalha um domingo sim e um domingo não. As folgas foram organizadas para isso; quando o posto fica sem cobertura no domingo, entra freelancer. Veja as semanas 1 e 2. Confirme a regra com a convenção coletiva e o contador da sua cidade.');}
  if(c.noturno>0)av.push('Há horas entre 22h e 5h: o adicional noturno de 20% foi somado à folha da equipe fixa ('+brl(c.noturno)+'/mês).');
