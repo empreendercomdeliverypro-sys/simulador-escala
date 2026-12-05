@@ -166,11 +166,12 @@ td:first-child{font-weight:700}
 <section class="glass">
   <div class="lab">Passo 2c</div><h2>Intervalos e cafés</h2><p class="sub">Já vêm preenchidos com o padrão. Se a convenção coletiva da sua cidade for diferente, ajuste.</p>
   <div class="grid g4">
-    <div><label>Intervalo de almoço ou jantar</label><select id="int"><option value="60">1 hora</option><option value="30">30 min (só com convenção coletiva)</option></select></div>
+    <div><label>Intervalo de almoço ou jantar</label><select id="int"><option value="60">1 hora (padrão)</option><option value="30">30 min (negociado em convenção coletiva)</option></select></div>
     <div><label>Café na semana curta (12x36)</label><select id="cfc"><option value="15">15 min (1 café)</option><option value="0">Sem café</option><option value="30">30 min</option></select></div>
     <div><label>Café na semana longa (12x36)</label><select id="cfl"><option value="30">30 min (2 de 15)</option><option value="15">15 min</option><option value="0">Sem café</option></select></div>
     <div><label>Café na 5x2</label><select id="cf5"><option value="15">15 min (dentro da jornada)</option><option value="0">Sem café</option></select></div>
   </div>
+  <div class="warn" id="intef" style="margin:10px 0 0"></div>
   <div class="note">Na 12x36, o colaborador alterna uma semana de 4 turnos (longa) e outra de 3 (curta). O intervalo e o café saem das 12 horas do turno. O café costuma contar como tempo trabalhado: tirá-lo da conta só vale com convenção ou acordo coletivo.</div>
 </section>
 
@@ -312,6 +313,7 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
  vagas=derive();
  const hd=D.map((d,i)=>Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>$('h'+i).textContent=hd[i]?hd[i]+' h':'fechado');
  let hm=0;hd.forEach(h=>vagas.forEach(v=>hm+=h*v.p));hm*=sem;
+{const ab=D.map((_,i)=>hd[i]>0?+$('a'+i).value:99),a0=Math.min(...ab);if(a0<99){const I=+$('int').value,f=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('intef').innerHTML='<b>Efeito no horário:</b> na 5x2 e na híbrida, quem entra às '+f(a0)+' sai às <b>'+f(a0+8.4+I/60)+'</b> com intervalo de '+(I==60?'1 hora':'30 min')+(I==60?' (com 30 min a saída antecipa para '+f(a0+8.4+.5)+')':' (com 1 hora a saída vai para '+f(a0+8.4+1)+')')+'. Na 12x36 o horário não muda, porque o intervalo sai das 12 horas do turno. Use o intervalo que a convenção coletiva da sua cidade permite.'}}
  const todos={},cs={},par={};Object.keys(NOMES).forEach(k=>{const a=plano(k,hd,1),b=plano(k,hd,2),sel=(wk=='m'||wk%2==1)?a:b;par[k]={a,b};
    todos[k]=Object.assign({},sel,{freeDiasSem:(a.freeDiasSem+b.freeDiasSem)/2,fixoDiasSem:(a.fixoDiasSem+b.fixoDiasSem)/2,fixos:a.fixos});cs[k]=custos(todos[k],hd);});
  hm+=todos[scale].hPicoSem*sem;
