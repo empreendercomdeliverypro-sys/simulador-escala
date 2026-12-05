@@ -152,9 +152,8 @@ td:first-child{font-weight:700}
 </section>
 
 <section class="glass">
-  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Adicione um colaborador por linha, com a função e o sexo. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Funções escritas <b>iguais</b> formam o mesmo posto, que precisa estar coberto em todo o horário de funcionamento. Abaixo da lista, diga quantas pessoas dessa função trabalham juntas em cada turno. Funções com nomes diferentes viram postos separados.</p>
+  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Cadastre cada pessoa da sua equipe, uma por linha, quantas quiser. A escala é montada com quem você cadastrou; se faltar gente para cobrir as folgas, o simulador avisa. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Funções escritas <b>iguais</b> formam o mesmo posto, que precisa estar coberto em todo o horário de funcionamento. Funções com nomes diferentes viram postos separados.</p>
   <div id="vagas"></div>
-  <div id="postos"></div>
   <div class="warn" id="similares" style="display:none"></div>
   <button class="btn ghost" onclick="add()" style="margin-top:14px">+ Adicionar colaborador</button>
   </section>
@@ -221,7 +220,7 @@ td:first-child{font-weight:700}
 <script>
 const D=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],DC=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const HR={0:[11,23],1:[11,23],2:[11,23],3:[11,23],4:[11,24],5:[11,24],6:[11,23]};
-let postoN={},regime='simples',scale='12x36',wk=1,vagas=[],colabs=[{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Atendimento',s:'H'},{nm:'',f:'Entregas',s:'H'}];
+let regime='simples',scale='12x36',wk=1,vagas=[],colabs=[{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Atendimento',s:'H'},{nm:'',f:'Entregas',s:'H'}];
 const ENC={simples:29,lucro:62.2},sem=4.33;
 const $=id=>document.getElementById(id);
 const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
@@ -245,7 +244,7 @@ function vg(){
  $('vagas').innerHTML='<datalist id="fn"><option>Cozinheiro(a)</option><option>Auxiliar de cozinha</option><option>Chef de cozinha</option><option>Subchefe de cozinha</option><option>Pizzaiolo(a)</option><option>Churrasqueiro(a)</option><option>Chapeiro(a)</option><option>Sushiman</option><option>Confeiteiro(a)</option><option>Padeiro(a)</option><option>Saladeiro(a)</option><option>Copeiro(a)</option><option>Auxiliar de limpeza (ASG)</option><option>Atendente</option><option>Atendente de balcão</option><option>Caixa</option><option>Garçom / Garçonete</option><option>Maître</option><option>Barman / Bartender</option><option>Barista</option><option>Entregador(a)</option><option>Motoboy</option><option>Expedição / Embalagem</option><option>Estoquista</option><option>Auxiliar administrativo</option><option>Gerente</option><option>Encarregado(a) / Líder de turno</option></datalist>'+
  colabs.map((c,i)=>`<div class="vaga" style="grid-template-columns:40px 1.4fr 1.4fr 1fr 96px 40px"><div class="lab" style="margin:0 0 14px">${i+1}</div><div><label>Nome (opcional)</label><input value="${(c.nm||'').replace(/"/g,'&quot;')}" placeholder="Sem nome: usa a função" oninput="colabs[${i}].nm=this.value;calc()"></div><div><label>Função</label><input list="fn" value="${c.f.replace(/"/g,'&quot;')}" placeholder="Digite a função" oninput="colabs[${i}].f=this.value;calc()"></div><div><label>Sexo</label><select onchange="colabs[${i}].s=this.value;calc()"><option value="H" ${c.s=='H'?'selected':''}>Homem</option><option value="M" ${c.s=='M'?'selected':''}>Mulher</option></select></div><div><label style="white-space:nowrap;letter-spacing:.1em;text-align:center">Recebe VT</label><label class="vtbox"><input type="checkbox" ${c.vt!==false?'checked':''} onchange="colabs[${i}].vt=this.checked;calc()"><span>${c.vt!==false?'Sim':'Não'}</span></label></div><button class="x" onclick="colabs.splice(${i},1);vg();calc()" title="Remover">×</button></div>`).join('');}
 function add(){colabs.push({nm:'',f:'',s:'H'});vg();calc();}
-function derive(){const m=new Map();colabs.forEach(c=>{const n=(c.f||'').trim()||'Sem função';const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');if(!m.has(k))m.set(k,{n,k,N:Math.max(1,postoN[k]||1),p:0,m:0,l:[]});const o=m.get(k);o.p++;if(c.s=='M')o.m++;o.l.push(c);});return[...m.values()].map(o=>{o.l.sort((a,b)=>(b.s=='M')-(a.s=='M'));o.nm=o.l.map(c=>(c.nm||'').trim());o.vt=o.l.map(c=>c.vt!==false);return o;});}
+function derive(){const m=new Map();colabs.forEach(c=>{const n=(c.f||'').trim()||'Sem função';const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');if(!m.has(k))m.set(k,{n,k,p:0,m:0,l:[]});const o=m.get(k);o.p++;if(c.s=='M')o.m++;o.l.push(c);});return[...m.values()].map(o=>{o.l.sort((a,b)=>(b.s=='M')-(a.s=='M'));o.nm=o.l.map(c=>(c.nm||'').trim());o.vt=o.l.map(c=>c.vt!==false);return o;});}
 function picos(){$('picos').innerHTML='<div class="days" style="grid-template-columns:110px 1fr 1fr 130px;margin-bottom:4px"><span></span><span class="lab" style="margin:0">Pico começa</span><span class="lab" style="margin:0">Pico termina</span><span class="lab" style="margin:0">Freelancers</span></div>'+D.map((d,i)=>`<div class="days" style="grid-template-columns:110px 1fr 1fr 130px"><b>${d}</b><div><select id="pa${i}">${hrs(0,true)}</select></div><div><select id="pf${i}">${hrs(0,true)}</select></div><div><input id="pn${i}" type="number" min="0" max="20" value="0" style="height:44px"></div></div>`).join('');D.forEach((_,i)=>{['pa','pf','pn'].forEach(p=>$(p+i).onchange=$(p+i).oninput=calc);});}
 function rg(){$('reg').innerHTML=[['simples','Simples Nacional'],['lucro','Lucro Presumido ou Real']].map(([k,t])=>`<button class="chip" aria-pressed="${regime==k}" onclick="regime='${k}';$('enc').value=ENC['${k}'];rg();calc()">${t}</button>`).join('');
  $('regtxt').innerHTML=regime=='simples'?'<b>Simples Nacional (Anexos I a III):</b> o INSS patronal já está dentro da guia do Simples. Sobram FGTS 8%, 13º, férias com 1/3 e o FGTS sobre essas provisões, cerca de <b>29%</b>. Confirme o percentual com o seu contador. Se a empresa está no Anexo IV, escolha Lucro.':'<b>Lucro Presumido ou Real:</b> além do FGTS e das provisões, a empresa paga INSS patronal (20%), RAT e terceiros, cerca de <b>62%</b> no total. Confirme o percentual com o seu contador.';}
@@ -263,7 +262,7 @@ function pausas(ini,esc){
 function plano(esc,hd,wk){
  const open=hd.map(h=>h>0),hmax=Math.max(...hd,0),vs=[];let fixos=0,freeDias=0,fixoDias=0,vtDias=0;
  vagas.forEach(v=>{
-  const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,Nn=Math.max(v.N||1,esc=='12x36'?Math.ceil(v.p/(2*s)):esc=='5x2'?Math.ceil(v.p/(1.4*s)):esc=='hib'?Math.ceil(v.p/s):0),need=Nn*s,rows=[];
+  const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,Nn=Math.max(1,Math.floor(v.p/(esc=='12x36'?2*s:esc=='5x2'?1.4*s:s)+1e-9)),need=Nn*s,req=esc=='12x36'?2*need:esc=='5x2'?Math.ceil(1.4*need):esc=='hib'?need:0,rows=[];
   const abre=Math.min(...D.map((_,i)=>open[i]?+$('a'+i).value:99))-antH();
   const jan=k=>{if(s>1&&k==s-1&&!sobra){const fim=abre+hmax,ini=fim-len;return[Math.max(abre,ini),fim];}return[abre+k*len,Math.min(abre+hmax,abre+(k+1)*len)];};
   const cob=Array(7).fill(0),exig=D.map((_,i)=>open[i]?need:0);
@@ -276,8 +275,9 @@ function plano(esc,hd,wk){
                     push(lb,sub+' · B','b',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?1:0)?'B':'F')),true,false,ib>=v.p,ib<v.p?v.vt[ib]:true);}
    else if(esc=='free'){push(`${v.n} · freelancer ${q+1}`+tn,sub+' · freelancer','l',D.map((_,i)=>open[i]?'L':'X'),false);}
   }
+  if(esc=='12x36')for(let e=req;e<v.p;e++){const k=Math.floor((e-req)/2)%s,j=jan(k),A=(e-req)%2==0;push((v.nm[e]?`${v.nm[e]} (${v.n})`:`${v.n} · pessoa ${e+1}`),fh(j[0])+'–'+fh(j[1])+pausas(j[0],esc)+(A?' · A':' · B')+' · reforço',A?'t':'b',D.map((_,i)=>!open[i]?'X':(i%2==((wk==1)==A?0:1)?(A?'T':'B'):'F')),true,false,false,v.vt[e]);}
   if(esc=='5x2'||esc=='hib'){
-   const n=esc=='5x2'?Math.ceil(1.4*need):need,ts=[];
+   const n=Math.max(req,v.p),ts=[];
    for(let k=0;k<n;k++){const mulher=k<(v.m||0);let st=(k*2)%7,fo=[st,(st+1)%7];
      if(mulher){const domFolga=((k%2==0)==(wk==1));if(domFolga)fo=[5,6];else{const st2=k%4;fo=[st2,st2+1];}}
      const cells=D.map((_,i)=>!open[i]?'X':(fo.includes(i)?'F':'T'));
@@ -287,7 +287,7 @@ function plano(esc,hd,wk){
   }
   if(sobra){const lim=full*len;for(let q=0;q<Nn;q++)push(`${v.n} · freelancer cobre as últimas horas`,`${fh(abre+lim)}–${fh(abre+hmax)} · sobra do turno de ${fmin(len*60)}`,'l',D.map((_,i)=>hd[i]>lim?'L':(open[i]?'F':'X')),false,true);}
   const falta=D.map((_,i)=>Math.max(0,exig[i]-cob[i]));
-  vs.push({v,N:Nn,esc,len,hmax,abre,tot:rows.filter(r=>r.tipo=='t'||r.tipo=='b').length,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
+  vs.push({v,N:Nn,req,esc,len,hmax,abre,tot:rows.filter(r=>r.tipo=='t'||r.tipo=='b').length,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
  });
  // picos
  const pr=[];let diasPico=0,hPico=0;
@@ -305,13 +305,13 @@ function custos(pl,hd){
  const noturno=nh*pessoasPorVaga*sem*share*(sal/210*0.2)*(1+enc);
  return{cp,vt,folha,noturno,free,total:folha+noturno+free};
 }
-function porque(o){const T=o.N*o.s,turnos=o.s>1?`O restaurante funciona ${fmin(o.hmax*60)} por dia (${fh(o.abre)} às ${fh(o.abre+o.hmax)}) e uma jornada cobre ${fmin(o.len*60)}, então são <b>${o.s} turnos</b>. `:'';
- const base=`${turnos}${o.N} por turno${o.s>1?' × '+o.s+' turnos':''} = <b>${T} trabalhando todo dia</b>. `;
- let r='';if(o.esc=='12x36')r=`Na 12x36 cada vaga precisa de <b>2 pessoas</b> (equipe A e equipe B, que se revezam dia sim, dia não): ${T} × 2 = <b>${o.tot} pessoas</b>.`;
- else if(o.esc=='5x2')r=`Na 5x2 cada pessoa folga 2 dias por semana. Para ter ${T} todos os dias são necessárias <b>${o.tot} pessoas</b> (${T} × 7 dias ÷ 5 dias de trabalho, arredondado para cima).`;
- else if(o.esc=='hib')r=`Na híbrida as folgas são cobertas por freelancer, então <b>${o.tot} pessoas fixas</b> bastam.`;
+function porque(o){const T=o.N*o.s,p=o.v.p,turnos=o.s>1?`O restaurante funciona ${fmin(o.hmax*60)} por dia (${fh(o.abre)} às ${fh(o.abre+o.hmax)}) e uma jornada cobre ${fmin(o.len*60)}, então são <b>${o.s} turnos</b>. `:'';
+ const base=`Você cadastrou <b>${p}</b> de ${o.v.n}. ${turnos}A escala mantém <b>${o.N} por turno</b>${o.s>1?' × '+o.s+' turnos = '+T+' trabalhando todo dia':', todos os dias'}. `;
+ let r='';if(o.esc=='12x36')r=`Na 12x36 cada pessoa trabalha dia sim, dia não, então são precisas <b>${o.req} pessoas</b> (equipe A e equipe B).`;
+ else if(o.esc=='5x2')r=`Na 5x2 cada pessoa folga 2 dias por semana, então são precisas <b>${o.req} pessoas</b> (${T} × 7 dias ÷ 5 dias de trabalho, arredondado para cima).`;
+ else if(o.esc=='hib')r=`Na híbrida as folgas são cobertas por freelancer, então <b>${o.req} pessoa(s) fixa(s)</b> bastam.`;
  else return '';
- const p=o.v.p;return base+r+` Você cadastrou <b>${p}</b>`+(o.hires?`: ${o.hires>1?'faltam':'falta'} <b>${o.hires}</b>.`:', não falta ninguém.')+(o.N>1?` Se na verdade basta 1 por turno, troque para 1 no Passo 2.`:'');}
+ const ex=p-o.req;return base+r+(o.hires?` ${o.hires>1?'Faltam':'Falta'} <b>${o.hires}</b> para fechar as folgas.`:ex>0?(ex>1?` As outras ${ex} ficam como <b>reforço</b>`:' A pessoa a mais fica como <b>reforço</b>')+' (aparece a mais em "Trabalhando no dia").':' Não falta ninguém.')+' Para ter mais gente trabalhando junto, cadastre mais colaboradores dessa função.';}
 function mesGrade(P){
  const a=P.a,b=P.b,mc=c=>`<div class="c ${c=='T'?'t':c=='B'?'b':c=='L'?'l':c=='P'?'p':c=='F'?'f':'x'}">${c=='L'||c=='P'?'FREE':''}</div>`;
  const cab=`<div class="gm"><div></div>${[1,2,3,4].map(w=>`<div class="wh">Semana ${w}</div>`).join('')}</div><div class="gm"><div></div>${[0,1,2,3].map(()=>DC.map(d=>`<div class="hd">${d.slice(0,1)}</div>`).join('')).join('')}</div>`;
@@ -324,7 +324,7 @@ function mesGrade(P){
  return `<div style="overflow-x:auto"><div style="min-width:900px">${g}</div></div>`;
 }
 function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,'').trim().slice(0,5),_sim=[];for(let a=0;a<_v.length;a++)for(let b=a+1;b<_v.length;b++)if(_pf(_v[a]).length>=5&&_pf(_v[a])==_pf(_v[b]))_sim.push('<b>'+_v[a]+'</b> e <b>'+_v[b]+'</b>');const _el=$('similares');if(_el){_el.style.display=_sim.length?'block':'none';_el.innerHTML=_sim.length?'Atenção: '+_sim.join('; ')+' estão como <b>postos separados</b>, cada um precisa estar coberto. Se for o mesmo posto, escreva a função exatamente igual nos colaboradores.':''}
- {const g=derive();$('postos').innerHTML='<div class="lab" style="margin:16px 0 6px">Quantas pessoas de cada função trabalham juntas em cada turno?</div><div class="postos">'+g.map(o=>`<div class="pv"><span>${o.n} <small>(${o.p} cadastrado${o.p>1?'s':''})</small></span><small style="font-size:12px">por turno</small><select onchange="postoN['${o.k.replace(/'/g,'')}']=+this.value;calc()">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${o.N==n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')+'</div><div class="note" style="margin-top:6px">Ex.: 1 na cozinha = sempre 1 cozinheiro trabalhando. O simulador calcula quantas pessoas isso exige no total, contando turnos e folgas, e mostra em "Por que…?" no resultado.</div>'}
+
  vagas=derive();
  const hd=D.map((d,i)=>Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>$('h'+i).textContent=hd[i]?hd[i]+' h':'fechado');
  $('antt').style.display=$('ant').value=='x'?'block':'none';const ANT=antH(),hdT=hd.map(h=>h>0?h+ANT:0);{const ab0=Math.min(...D.map((_,i)=>hd[i]>0?+$('a'+i).value:99));const fh2=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('antf').innerHTML=ab0<99?(ANT?'A equipe chega às <b>'+fh2(ab0-ANT)+'</b> para preparar tudo e o cliente começa a comprar às <b>'+fh2(ab0)+'</b>. O tempo de preparação entra nas horas pagas e na escala.':'A equipe chega no mesmo horário em que o restaurante abre: <b>'+fh2(ab0)+'</b>.'):''}
@@ -345,7 +345,7 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
  let g='';
  if(wk=='m'){g=mesGrade(par[scale]);}else{
  pl.vs.forEach(o=>{
-  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno${o.s>1?' · '+o.s+' turnos por dia':''} · ${o.tot} pessoa(s) na escala</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para esta função</div>`:''}${porque(o)?`<details class="pq"><summary>Por que ${o.tot} pessoa(s)?</summary><div>${porque(o)}</div></details>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno${o.s>1?' · '+o.s+' turnos por dia':''} · ${o.tot} pessoa(s) na escala</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para esta função</div>`:''}${porque(o)?`<details class="pq"><summary>Como esta escala foi montada?</summary><div>${porque(o)}</div></details>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
   o.rows.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,x=='L'?'FREE<small>8h</small>':'trab.')).join('')}</div>`;});
   g+=`<div class="cov"><div class="lb">Trabalhando no dia</div>${o.cob.map((n,i)=>o.exig[i]?`<div class="${n>=o.exig[i]?'ok':'no'}">${n>=o.exig[i]?'✓ '+n+' de '+o.exig[i]:'faltam '+(o.exig[i]-n)}</div>`:'<div>—</div>').join('')}</div></div>`;});
  if(pl.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>`;pl.pr.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,'FREE<small>pico</small>')).join('')}</div>`;});g+='</div>';}}
