@@ -87,15 +87,15 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 #sugBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 #sugBtns button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;cursor:pointer;border:3px solid var(--linha);background:var(--verde);color:var(--bege)}
 #sugBtns button[aria-pressed="true"]{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
-#addCoz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:stretch;margin:18px 0 0}
-#addCoz .bcol{background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
-#addCoz .bt{margin:0;font-weight:800;font-size:18px;color:#f1ead7}#addCoz .bs{margin:0 0 4px;font-size:14px;color:var(--cinza)}
-#addCoz button{font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:10px 14px;border-radius:10px;cursor:pointer;border:2px solid #b3402e;background:transparent;color:#ffb4a6;width:100%}
-#addCoz button.mais{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
-#addCoz button.mais:hover{background:#ffb81f}
-#addCoz button:not(.mais):hover{background:rgba(179,64,46,.25)}
-#addCoz button:disabled{opacity:.4;cursor:default}
-#addCoz .muted{grid-column:1/-1}
+#addCoz,#addAtd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:stretch;margin:18px 0 0}
+#addCoz .bcol,#addAtd .bcol{background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+#addCoz .bt,#addAtd .bt{margin:0;font-weight:800;font-size:18px;color:#f1ead7}#addCoz .bs,#addAtd .bs{margin:0 0 4px;font-size:14px;color:var(--cinza)}
+#addCoz button,#addAtd button{font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:10px 14px;border-radius:10px;cursor:pointer;border:2px solid #b3402e;background:transparent;color:#ffb4a6;width:100%}
+#addCoz button.mais,#addAtd button.mais{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
+#addCoz button.mais:hover,#addAtd button.mais:hover{background:#ffb81f}
+#addCoz button:not(.mais):hover,#addAtd button:not(.mais):hover{background:rgba(179,64,46,.25)}
+#addCoz button:disabled,#addAtd button:disabled{opacity:.4;cursor:default}
+#addCoz .muted,#addAtd .muted{grid-column:1/-1}
 #entCoz .dias,#entAtd .dias{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#e8a317;border:2px solid #ffd166;color:#1b1b1b;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:14px}
 select.sug{background:#e8a317;color:#1b1b1b;border:3px solid #ffd166;font-weight:800;box-shadow:0 0 0 4px rgba(232,163,23,.28)}
 .conv{display:block;margin-top:4px;padding:6px 10px;border-left:4px solid #e8a317;background:rgba(232,163,23,.18);font-size:15px;font-weight:600}
@@ -245,6 +245,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <span class="muted">Mulheres: domingo sim, domingo não. Na semana do domingo de folga, mais 1 folga; na outra semana, 2 folgas durante a semana.</span></div>
       </div>
       <h3 class="gtit">Cozinha</h3>
+      <div id="addCoz" class="addbar"></div>
       <div class="config">
         <div class="campo" style="display:none"><span class="rot">Almoço: quantas pessoas?</span>
           <div class="presets sel" id="chipsA" role="group" aria-label="Pessoas na cozinha no almoço"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
@@ -258,8 +259,8 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <p class="muted" style="margin:6px 0 10px"><b>Obs.:</b> na 12x36 não é preciso escolher almoço ou jantar. Cada pessoa faz um turno único de 12h, e o sistema usa o total de pessoas da cozinha.</p>
       <div id="entCoz"></div>
       <div id="tarjaCoz"></div>
-      <div id="addCoz" class="addbar"></div>
       <h3 class="gtit" style="margin-top:26px">Atendimento</h3>
+      <div id="addAtd" class="addbar"></div>
       <div class="config">
         <div class="campo"><span class="rot" id="rotKA">Turno almoço: quantos atendentes</span>
           <div class="presets sel" id="chipsKA" role="group" aria-label="Postos no atendimento no almoço"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
@@ -921,6 +922,17 @@ document.getElementById('addCoz').addEventListener('click', (e) => {
   else if (act === 'addA') a++; else if (act === 'remA') a--; else if (act === 'addJ') j++; else if (act === 'remJ') j--;
   setTurnos(a, j, escKA, escKJ);
 });
+function botoesAtd() {
+  const ac = document.getElementById('addAtd'); if (!ac) return;
+  const d = escAtd === '12x36', pl = (n) => n + (n === 1 ? ' atendente' : ' atendentes');
+  const col = (tit, sub, a, r, disA, disR) => '<div class="bcol"><p class="bt">' + tit + '</p><p class="bs">' + sub + '</p><button type="button" data-act="' + a + '" class="mais"' + (disA ? ' disabled' : '') + '>+ Adicionar</button><button type="button" data-act="' + r + '"' + (disR ? ' disabled' : '') + '>Remover</button></div>';
+  ac.innerHTML = col(d ? 'Atendimento · Dia A' : 'Atendimento almoço', (d ? 'Time A · ' : '') + pl(escKA), 'addKA', 'remKA', escKA >= 3, escKA <= 0) + col(d ? 'Atendimento · Dia B' : 'Atendimento noite', (d ? 'Time B · ' : '') + pl(escKJ), 'addKJ', 'remKJ', escKJ >= 3, escKJ <= 0) + '<span class="muted">' + (d ? 'Na 12x36 cada atendente faz turno de 12h, e o Dia A e o Dia B se alternam.' : 'Cada atendente é um cartão 5x2: as 2 folgas dele são cobertas por freelancer.') + '</span>';
+}
+document.getElementById('addAtd').addEventListener('click', (e) => {
+  const bt = e.target.closest('button'); if (!bt || bt.disabled) return; const act = bt.dataset.act;
+  if (act === 'addKA') setTurnos(pA, pJ, escKA + 1, escKJ); else if (act === 'remKA') setTurnos(pA, pJ, escKA - 1, escKJ);
+  else if (act === 'addKJ') setTurnos(pA, pJ, escKA, escKJ + 1); else if (act === 'remKJ') setTurnos(pA, pJ, escKA, escKJ - 1);
+});
 function etapasDia(p) {                                 // linhas do tooltip: cor, nome e horário de cada etapa do dia
   const pausas = [['almoço', 'pa', p.int, nomeInt(p.int[0]) + ' de ' + fh(p.int[1] - p.int[0])], ['café', 'cf', p.caf, 'Café 1'], ['café', 'cf2', p.caf2, 'Café 2']].filter((x) => x[2]).sort((a, b) => a[2][0] - b[2][0]);
   const L = [['pt', 'Entrada', hm(p.ent)]]; let cur = p.ent;
@@ -964,6 +976,7 @@ function avisosLoja(pl) {
 function rotulosAtd() {
   const d = escAtd === '12x36', set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
   set('rotKA', d ? 'Dia A: quantos atendentes' : 'Turno almoço: quantos atendentes'); set('rotKJ', d ? 'Dia B: quantos atendentes' : 'Turno jantar: quantos atendentes');
+  botoesAtd();
   document.querySelectorAll('#entAtd .sub[data-tp]').forEach((e) => { e.textContent = d ? (e.dataset.tp === 'TA' ? 'Dia A' : 'Dia B') : (e.dataset.tp === 'TA' ? 'Turno almoço' : 'Turno jantar'); });
 }
 function atualizarEscala() {
