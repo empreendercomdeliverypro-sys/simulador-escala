@@ -79,10 +79,13 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--cinza);margin-top:8px}
 .lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 .ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
-#addCoz{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
-#addCoz button{font:inherit;font-weight:700;padding:9px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--linha);background:var(--verde);color:var(--bege)}
-#addCoz button.mais{background:#b87328;color:#fff;border-color:#b87328}
-#addCoz button:disabled{opacity:.45;cursor:default}
+#addCoz{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 0}
+#addCoz button{font:inherit;font-weight:800;font-size:21px;min-height:64px;padding:14px 30px;border-radius:12px;cursor:pointer;border:3px solid #b3402e;background:transparent;color:#ffb4a6;letter-spacing:.2px}
+#addCoz button.mais{flex:1 1 280px;background:#e8a317;color:#1b1b1b;border-color:#ffd166;box-shadow:0 0 0 4px rgba(232,163,23,.28),0 6px 16px rgba(0,0,0,.35)}
+#addCoz button.mais:hover{background:#ffb81f}
+#addCoz button:not(.mais):hover{background:rgba(179,64,46,.25)}
+#addCoz button:disabled{opacity:.4;cursor:default;box-shadow:none}
+#addCoz .muted{flex:1 1 100%}
 select.sug{background:#e8a317;color:#1b1b1b;border-color:#e8a317}
 .conv{display:block;margin-top:4px;padding:6px 10px;border-left:4px solid #e8a317;background:rgba(232,163,23,.18);font-size:15px;font-weight:600}
 select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:5px 8px;min-height:36px;width:100%}
@@ -537,7 +540,7 @@ const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 let team = {}; for (const a of AREAS) team[a] = { n: [0, 0] };
 let P = JSON.parse(JSON.stringify(DEFAULTS));
 let media = 0;
-var diasFree5 = null, pA = 4, pJ = 4, escGlobal = '12x36', escAtd = '12x36';
+var diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '12x36';
 const escPad = () => (escGlobal === 'hib' ? '12x36' : escGlobal);
 const ev = (n) => n + (n % 2);
 function cozPes() { const mA = nMan('A'), mJ = nMan('J'); return { a: Math.max(0, pA - mA), j: Math.max(0, pJ - mJ), mA, mJ, t12: ev(Math.max(0, pA - mA) + Math.max(0, pJ - mJ)) }; }
@@ -648,7 +651,7 @@ montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar()
 // ---------- Escala por posto ----------
 const DIAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 let diariasMes = { A: 0, J: 0, T: 0 };
-var abre = 600, fecha = 1380, escT = 720, escA = 2, escJ = 2, escKA = 1, escKJ = 1, escFix = [], posts = [];
+var abre = 600, fecha = 1380, escT = 720, escA = 1, escJ = 1, escKA = 1, escKJ = 1, escFix = [], posts = [];
 const hm = (m) => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mi = m % 60; return String(h).padStart(2, '0') + 'h' + (mi ? String(mi).padStart(2, '0') : ''); };
 const fh = (m) => { m = Math.round(m); const h = Math.floor(m / 60), mi = m % 60; return h + 'h' + (mi ? String(mi).padStart(2, '0') : ''); };
 const X0 = 6 * 60, XW = 18 * 60, pc = (m) => ((m - X0) / XW * 100).toFixed(3) + '%';
