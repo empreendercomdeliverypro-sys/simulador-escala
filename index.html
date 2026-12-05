@@ -87,13 +87,15 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 #sugBtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 #sugBtns button{font:inherit;font-weight:800;font-size:18px;padding:12px 22px;border-radius:10px;cursor:pointer;border:3px solid var(--linha);background:var(--verde);color:var(--bege)}
 #sugBtns button[aria-pressed="true"]{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
-#addCoz{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 0}
-#addCoz button{font:inherit;font-weight:800;font-size:21px;min-height:64px;padding:14px 30px;border-radius:12px;cursor:pointer;border:3px solid #b3402e;background:transparent;color:#ffb4a6;letter-spacing:.2px}
-#addCoz button.mais{flex:1 1 280px;background:#e8a317;color:#1b1b1b;border-color:#ffd166;box-shadow:0 0 0 4px rgba(232,163,23,.28),0 6px 16px rgba(0,0,0,.35)}
+#addCoz{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:stretch;margin:18px 0 0}
+#addCoz .bcol{background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+#addCoz .bt{margin:0;font-weight:800;font-size:18px;color:#f1ead7}#addCoz .bs{margin:0 0 4px;font-size:14px;color:var(--cinza)}
+#addCoz button{font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:10px 14px;border-radius:10px;cursor:pointer;border:2px solid #b3402e;background:transparent;color:#ffb4a6;width:100%}
+#addCoz button.mais{background:#e8a317;color:#1b1b1b;border-color:#ffd166}
 #addCoz button.mais:hover{background:#ffb81f}
 #addCoz button:not(.mais):hover{background:rgba(179,64,46,.25)}
-#addCoz button:disabled{opacity:.4;cursor:default;box-shadow:none}
-#addCoz .muted{flex:1 1 100%}
+#addCoz button:disabled{opacity:.4;cursor:default}
+#addCoz .muted{grid-column:1/-1}
 #entCoz .dias,#entAtd .dias{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#e8a317;border:2px solid #ffd166;color:#1b1b1b;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:14px}
 select.sug{background:#e8a317;color:#1b1b1b;border:3px solid #ffd166;font-weight:800;box-shadow:0 0 0 4px rgba(232,163,23,.28)}
 .conv{display:block;margin-top:4px;padding:6px 10px;border-left:4px solid #e8a317;background:rgba(232,163,23,.18);font-size:15px;font-weight:600}
@@ -882,9 +884,11 @@ function botoesCoz() {
   const b = (act, tx, cls, dis) => '<button type="button" data-act="' + act + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '>' + tx + '</button>';
   const t5 = (tp) => posts.filter((q) => q.tipo === tp && q.esc === '5x2' && q.fn !== 'man').length, nT = (tp) => posts.filter((q) => q.tipo === tp).length, pode12 = () => posts.some((q) => (q.tipo === 'A' || q.tipo === 'J') && q.esc === '12x36' && q.fn !== 'man' && nT(q.tipo) > 1);
   const b5 = () => b('addA5', '+ Adicionar colaborador cozinha 5x2 turno almoço', 'mais') + b('remA5', 'Remover cozinha 5x2 turno almoço', '', !t5('A') || nT('A') <= 1) + b('addJ5', '+ Adicionar colaborador cozinha 5x2 turno noite', 'mais') + b('remJ5', 'Remover cozinha 5x2 turno noite', '', !t5('J') || nT('J') <= 1);
-  if (escGlobal === '12x36') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
-  else if (escGlobal === 'hib') ac.innerHTML = b('add12', '+ Adicionar posto 12x36 (times A e B)', 'mais') + b('rem12', 'Remover posto 12x36', '', !pode12()) + b5() + '<span class="muted">Mínimo de 2 cartões. Cada colaborador 5x2 é 1 pessoa, com 5 dias de trabalho: as 2 folgas dela são cobertas por freelancer. Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.</span>';
-  else ac.innerHTML = b('addA', '+ Adicionar colaborador cozinha 5x2 turno almoço', 'mais') + b('remA', 'Remover cozinha 5x2 turno almoço', '', pA <= 1) + b('addJ', '+ Adicionar colaborador cozinha 5x2 turno noite', 'mais') + b('remJ', 'Remover cozinha 5x2 turno noite', '', pJ <= 1);
+  const col = (tit, sub, addA, remA, dis) => '<div class="bcol"><p class="bt">' + tit + '</p><p class="bs">' + sub + '</p><button type="button" data-act="' + addA + '" class="mais">+ Adicionar</button><button type="button" data-act="' + remA + '"' + (dis ? ' disabled' : '') + '>Remover</button></div>';
+  const pl = (n) => n + (n === 1 ? ' pessoa' : ' pessoas'), kz = posts.filter((q) => (q.tipo === 'A' || q.tipo === 'J') && q.esc === '12x36' && q.fn !== 'man').length;
+  if (escGlobal === '12x36') ac.innerHTML = col('Posto 12x36', 'Times A e B · ' + pl(ev(pA) + ev(pJ)), 'add12', 'rem12', ev(pA) + ev(pJ) <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
+  else if (escGlobal === 'hib') ac.innerHTML = col('Posto 12x36', 'Times A e B · ' + kz + (kz === 1 ? ' posto' : ' postos'), 'add12', 'rem12', !pode12()) + col('5x2 almoço', '1 pessoa por cartão · ' + t5('A'), 'addA5', 'remA5', !t5('A') || nT('A') <= 1) + col('5x2 noite', '1 pessoa por cartão · ' + t5('J'), 'addJ5', 'remJ5', !t5('J') || nT('J') <= 1) + '<span class="muted">Mínimo de 2 cartões. Cada colaborador 5x2 é 1 pessoa, com 5 dias de trabalho: as 2 folgas dela são cobertas por freelancer. Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.</span>';
+  else ac.innerHTML = col('5x2 almoço', pl(pA), 'addA', 'remA', pA <= 1) + col('5x2 noite', pl(pJ), 'addJ', 'remJ', pJ <= 1) + '<span class="muted">Cada pessoa é um cartão 5x2, com 5 dias de trabalho: as 2 folgas dela são cobertas por freelancer.</span>';
 }
 document.getElementById('addCoz').addEventListener('click', (e) => {
   const bt = e.target.closest('button'); if (!bt || bt.disabled) return;
