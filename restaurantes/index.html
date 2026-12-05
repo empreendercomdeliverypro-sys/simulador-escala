@@ -63,7 +63,7 @@ td:first-child{font-weight:700}
 .gr .hd{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;font-weight:600}
 .gr .who{font-size:13px;font-weight:600;line-height:1.2}
 .gr .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}
-.hire{display:inline-block;background:var(--yellow);color:var(--navy-800);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;animation:pisca 1s ease-in-out infinite}.sug{border:1.5px solid var(--yellow);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:10px;animation:pisca 1s ease-in-out infinite}.sugT{border:2px solid var(--yellow);background:rgba(235,231,52,.10);color:var(--yellow);border-radius:16px;padding:14px 18px;font-size:15px;font-weight:700;margin:0 0 14px;animation:pisca 1s ease-in-out infinite}@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.hire,.sug,.sugT{animation:none}}.c{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.hire{display:inline-block;background:var(--yellow);color:var(--navy-800);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;animation:pisca 1s ease-in-out infinite}.pq{margin:-2px 0 12px;font-size:13px}.pq summary{cursor:pointer;color:var(--lime);font-weight:700;list-style:none}.pq summary::-webkit-details-marker{display:none}.pq summary:after{content:' ▾'}.pq[open] summary:after{content:' ▴'}.pq div{margin-top:6px;line-height:1.55;color:var(--ink);opacity:.92;border-left:3px solid var(--lime);padding:4px 0 4px 12px}.sug{border:1.5px solid var(--yellow);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:10px;animation:pisca 1s ease-in-out infinite}.sugT{border:2px solid var(--yellow);background:rgba(235,231,52,.10);color:var(--yellow);border-radius:16px;padding:14px 18px;font-size:15px;font-weight:700;margin:0 0 14px;animation:pisca 1s ease-in-out infinite}@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.hire,.sug,.sugT{animation:none}}.c{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .vtbox{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin:0;cursor:pointer;border:1px solid var(--div);border-radius:14px;background:rgba(255,255,255,.04);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--ink)}.vtbox input{width:20px;height:20px;margin:0;accent-color:#d5e022;flex:none}.vtbox:has(input:checked){border-color:var(--lime)}.postos{display:flex;flex-wrap:wrap;gap:10px}.pv{display:flex;align-items:center;gap:10px;border:1px solid var(--div);border-radius:999px;padding:6px 8px 6px 16px;font-size:13px;font-weight:600}.pv small{color:var(--muted);font-weight:400}.pv select{width:auto;padding:4px 10px;border-radius:999px}.c small{display:block;font-size:10px;font-weight:600;opacity:.75;line-height:1}.c.l,.c.p{flex-direction:column;line-height:1.1;font-weight:800;letter-spacing:.04em}.gm{display:grid;grid-template-columns:230px repeat(28,1fr);gap:2px;align-items:center;margin-bottom:3px}.gm .wh{grid-column:span 7;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700;text-align:center;border-bottom:1.5px solid var(--div);padding-bottom:3px}.gm .hd{font-size:10px;color:var(--muted);text-align:center;font-weight:600}.gm .who{font-size:13px;font-weight:600;line-height:1.2}.gm .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}.gm .c{height:30px;font-size:8px;border-radius:4px;letter-spacing:.02em}.gm .c.f{font-size:0}.c.t{background:var(--lime);color:var(--navy-800)}
 .c.b{background:var(--yellow);color:var(--navy-800)}
 .c.l{background:var(--ink);color:var(--navy-800)}
@@ -152,7 +152,7 @@ td:first-child{font-weight:700}
 </section>
 
 <section class="glass">
-  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Adicione um colaborador por linha, com a função e o sexo. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Funções escritas <b>iguais</b> formam o mesmo posto, que precisa estar coberto em todo o horário de funcionamento. Abaixo da lista, diga quantas pessoas desse posto precisam trabalhar ao mesmo tempo. Funções com nomes diferentes viram postos separados.</p>
+  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Adicione um colaborador por linha, com a função e o sexo. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Funções escritas <b>iguais</b> formam o mesmo posto, que precisa estar coberto em todo o horário de funcionamento. Abaixo da lista, diga quantas pessoas dessa função trabalham juntas em cada turno. Funções com nomes diferentes viram postos separados.</p>
   <div id="vagas"></div>
   <div id="postos"></div>
   <div class="warn" id="similares" style="display:none"></div>
@@ -265,7 +265,7 @@ function plano(esc,hd,wk){
  vagas.forEach(v=>{
   const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,Nn=Math.max(v.N||1,esc=='12x36'?Math.ceil(v.p/(2*s)):esc=='5x2'?Math.ceil(v.p/(1.4*s)):esc=='hib'?Math.ceil(v.p/s):0),need=Nn*s,rows=[];
   const abre=Math.min(...D.map((_,i)=>open[i]?+$('a'+i).value:99))-antH();
-  const jan=k=>[abre+k*len,Math.min(abre+hmax,abre+(k+1)*len)];
+  const jan=k=>{if(s>1&&k==s-1&&!sobra){const fim=abre+hmax,ini=fim-len;return[Math.max(abre,ini),fim];}return[abre+k*len,Math.min(abre+hmax,abre+(k+1)*len)];};
   const cob=Array(7).fill(0),exig=D.map((_,i)=>open[i]?need:0);
   const push=(lab,sub,tipo,cells,pessoa,sc,hire,vt)=>{rows.push({lab,sub,tipo,cells,hire:!!(hire&&pessoa)});if(pessoa&&vt!==false)vtDias+=cells.filter(c=>c=='T'||c=='B').length;if(!sc)cells.forEach((c,i)=>{if(c=='T'||c=='B'||c=='L')cob[i]++;});
      const nT=cells.filter(c=>c=='T'||c=='B').length,nL=cells.filter(c=>c=='L').length;fixoDias+=nT;freeDias+=nL;if(pessoa)fixos++;};
@@ -287,7 +287,7 @@ function plano(esc,hd,wk){
   }
   if(sobra){const lim=full*len;for(let q=0;q<Nn;q++)push(`${v.n} · freelancer cobre as últimas horas`,`${fh(abre+lim)}–${fh(abre+hmax)} · sobra do turno de ${fmin(len*60)}`,'l',D.map((_,i)=>hd[i]>lim?'L':(open[i]?'F':'X')),false,true);}
   const falta=D.map((_,i)=>Math.max(0,exig[i]-cob[i]));
-  vs.push({v,N:Nn,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
+  vs.push({v,N:Nn,esc,len,hmax,abre,tot:rows.filter(r=>r.tipo=='t'||r.tipo=='b').length,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
  });
  // picos
  const pr=[];let diasPico=0,hPico=0;
@@ -305,19 +305,26 @@ function custos(pl,hd){
  const noturno=nh*pessoasPorVaga*sem*share*(sal/210*0.2)*(1+enc);
  return{cp,vt,folha,noturno,free,total:folha+noturno+free};
 }
+function porque(o){const T=o.N*o.s,turnos=o.s>1?`O restaurante funciona ${fmin(o.hmax*60)} por dia (${fh(o.abre)} às ${fh(o.abre+o.hmax)}) e uma jornada cobre ${fmin(o.len*60)}, então são <b>${o.s} turnos</b>. `:'';
+ const base=`${turnos}${o.N} por turno${o.s>1?' × '+o.s+' turnos':''} = <b>${T} trabalhando todo dia</b>. `;
+ let r='';if(o.esc=='12x36')r=`Na 12x36 cada vaga precisa de <b>2 pessoas</b> (equipe A e equipe B, que se revezam dia sim, dia não): ${T} × 2 = <b>${o.tot} pessoas</b>.`;
+ else if(o.esc=='5x2')r=`Na 5x2 cada pessoa folga 2 dias por semana. Para ter ${T} todos os dias são necessárias <b>${o.tot} pessoas</b> (${T} × 7 dias ÷ 5 dias de trabalho, arredondado para cima).`;
+ else if(o.esc=='hib')r=`Na híbrida as folgas são cobertas por freelancer, então <b>${o.tot} pessoas fixas</b> bastam.`;
+ else return '';
+ const p=o.v.p;return base+r+` Você cadastrou <b>${p}</b>`+(o.hires?`: ${o.hires>1?'faltam':'falta'} <b>${o.hires}</b>.`:', não falta ninguém.')+(o.N>1?` Se na verdade basta 1 por turno, troque para 1 no Passo 2.`:'');}
 function mesGrade(P){
  const a=P.a,b=P.b,mc=c=>`<div class="c ${c=='T'?'t':c=='B'?'b':c=='L'?'l':c=='P'?'p':c=='F'?'f':'x'}">${c=='L'||c=='P'?'FREE':''}</div>`;
  const cab=`<div class="gm"><div></div>${[1,2,3,4].map(w=>`<div class="wh">Semana ${w}</div>`).join('')}</div><div class="gm"><div></div>${[0,1,2,3].map(()=>DC.map(d=>`<div class="hd">${d.slice(0,1)}</div>`).join('')).join('')}</div>`;
  let g='';
  a.vs.forEach((o,vi)=>{const ob=b.vs[vi];
-  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} pessoa(s) ao mesmo tempo</div>${cab}`;
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno · ${o.tot} pessoa(s) na escala</div>${cab}`;
   o.rows.forEach((r,ri)=>{const cells=[].concat(r.cells,ob.rows[ri].cells,r.cells,ob.rows[ri].cells);g+=`<div class="gm"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${cells.map(mc).join('')}</div>`;});
   g+='</div>';});
  if(a.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>${cab}`;a.pr.forEach(r=>{const cells=[].concat(r.cells,r.cells,r.cells,r.cells);g+=`<div class="gm"><div class="who">${r.lab}<small>${r.sub}</small></div>${cells.map(mc).join('')}</div>`;});g+='</div>';}
  return `<div style="overflow-x:auto"><div style="min-width:900px">${g}</div></div>`;
 }
 function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,'').trim().slice(0,5),_sim=[];for(let a=0;a<_v.length;a++)for(let b=a+1;b<_v.length;b++)if(_pf(_v[a]).length>=5&&_pf(_v[a])==_pf(_v[b]))_sim.push('<b>'+_v[a]+'</b> e <b>'+_v[b]+'</b>');const _el=$('similares');if(_el){_el.style.display=_sim.length?'block':'none';_el.innerHTML=_sim.length?'Atenção: '+_sim.join('; ')+' estão como <b>postos separados</b>, cada um precisa estar coberto. Se for o mesmo posto, escreva a função exatamente igual nos colaboradores.':''}
- {const g=derive();$('postos').innerHTML='<div class="lab" style="margin:16px 0 6px">Quantas pessoas de cada função precisam estar trabalhando ao mesmo tempo?</div><div class="postos">'+g.map(o=>`<div class="pv"><span>${o.n} <small>(${o.p} cadastrado${o.p>1?'s':''})</small></span><select onchange="postoN['${o.k.replace(/'/g,'')}']=+this.value;calc()">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${o.N==n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')+'</div><div class="note" style="margin-top:6px">Se o seu cadastro tem menos gente do que a escala exige (por causa das folgas), o simulador sugere contratar. Cadastre mais colaboradores e a sugestão diminui.</div>'}
+ {const g=derive();$('postos').innerHTML='<div class="lab" style="margin:16px 0 6px">Quantas pessoas de cada função trabalham juntas em cada turno?</div><div class="postos">'+g.map(o=>`<div class="pv"><span>${o.n} <small>(${o.p} cadastrado${o.p>1?'s':''})</small></span><small style="font-size:12px">por turno</small><select onchange="postoN['${o.k.replace(/'/g,'')}']=+this.value;calc()">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${o.N==n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')+'</div><div class="note" style="margin-top:6px">Ex.: 1 na cozinha = sempre 1 cozinheiro trabalhando. O simulador calcula quantas pessoas isso exige no total, contando turnos e folgas, e mostra em "Por que…?" no resultado.</div>'}
  vagas=derive();
  const hd=D.map((d,i)=>Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>$('h'+i).textContent=hd[i]?hd[i]+' h':'fechado');
  $('antt').style.display=$('ant').value=='x'?'block':'none';const ANT=antH(),hdT=hd.map(h=>h>0?h+ANT:0);{const ab0=Math.min(...D.map((_,i)=>hd[i]>0?+$('a'+i).value:99));const fh2=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('antf').innerHTML=ab0<99?(ANT?'A equipe chega às <b>'+fh2(ab0-ANT)+'</b> para preparar tudo e o cliente começa a comprar às <b>'+fh2(ab0)+'</b>. O tempo de preparação entra nas horas pagas e na escala.':'A equipe chega no mesmo horário em que o restaurante abre: <b>'+fh2(ab0)+'</b>.'):''}
@@ -338,9 +345,9 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
  let g='';
  if(wk=='m'){g=mesGrade(par[scale]);}else{
  pl.vs.forEach(o=>{
-  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} pessoa(s) ao mesmo tempo${o.s>1?' · '+o.s+' turnos por dia (o horário é maior que a jornada)':''}</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para cobrir as folgas desta vaga</div>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno${o.s>1?' · '+o.s+' turnos por dia':''} · ${o.tot} pessoa(s) na escala</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para esta função</div>`:''}${porque(o)?`<details class="pq"><summary>Por que ${o.tot} pessoa(s)?</summary><div>${porque(o)}</div></details>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
   o.rows.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,x=='L'?'FREE<small>8h</small>':'trab.')).join('')}</div>`;});
-  g+=`<div class="cov"><div class="lb">Cobertura do posto</div>${o.cob.map((n,i)=>o.exig[i]?`<div class="${n>=o.exig[i]?'ok':'no'}">${n>=o.exig[i]?'✓ '+n+'/'+o.exig[i]:'faltam '+(o.exig[i]-n)}</div>`:'<div>—</div>').join('')}</div></div>`;});
+  g+=`<div class="cov"><div class="lb">Trabalhando no dia</div>${o.cob.map((n,i)=>o.exig[i]?`<div class="${n>=o.exig[i]?'ok':'no'}">${n>=o.exig[i]?'✓ '+n+' de '+o.exig[i]:'faltam '+(o.exig[i]-n)}</div>`:'<div>—</div>').join('')}</div></div>`;});
  if(pl.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>`;pl.pr.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,'FREE<small>pico</small>')).join('')}</div>`;});g+='</div>';}}
  $('grade').innerHTML=g;
 
