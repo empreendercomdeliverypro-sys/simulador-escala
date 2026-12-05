@@ -238,9 +238,9 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <div id="addCoz" class="addbar"></div>
       <h3 class="gtit" style="margin-top:26px">Atendimento</h3>
       <div class="config">
-        <div class="campo"><span class="rot">Turno almoço: quantos atendentes</span>
+        <div class="campo"><span class="rot" id="rotKA">Turno almoço: quantos atendentes</span>
           <div class="presets sel" id="chipsKA" role="group" aria-label="Postos no atendimento no almoço"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
-        <div class="campo"><span class="rot">Turno jantar: quantos atendentes</span>
+        <div class="campo"><span class="rot" id="rotKJ">Turno jantar: quantos atendentes</span>
           <div class="presets sel" id="chipsKJ" role="group" aria-label="Postos no atendimento no jantar"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
         <div class="campo"><span class="rot">Atendimento: qual escala?</span><div class="presets sel" id="escAtdSel" role="group" aria-label="Escala do atendimento"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button></div><span class="muted">Escolher aqui é o mesmo que responder à sugestão da franqueadora lá em cima.</span></div>
       </div>
@@ -738,7 +738,7 @@ const nCozP = () => escA + escJ;
 function nMan(tp) { return (typeof posts === 'undefined' ? [] : posts).filter((q) => q.tipo === tp && q.fn === 'man').length; }
 function rotPost(i) {
   const p = posts[i], k = posts.slice(0, i).filter((q) => q.tipo === p.tipo).length + 1;
-  const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
+  const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = p.tipo[0] === 'T' && escAtd === '12x36' ? 'Atendimento · Dia ' + (p.tipo === 'TA' ? 'A' : 'B') : (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
   return n > 1 ? base + ' ' + k : base;
 }
 function sugMan(q) { return q.fn === 'man' && q.esc === '5x2' ? { caf: 16 * 60, int: 12 * 60 + 30 } : {}; }   // manipulação: almoço 12h30 às 13h30, café 16h às 16h15
@@ -786,7 +786,7 @@ function montarEntradas(pl) {
   [['A', 'entCoz', 'Almoço'], ['J', 'entCoz', 'Jantar'], ['TA', 'entAtd', 'Almoço'], ['TJ', 'entAtd', 'Jantar']].forEach(([tp, cont, nome]) => {
     const c = document.getElementById(cont); if (tp === 'A' || tp === 'TA') c.innerHTML = '';
     if (!posts.some((q) => q.tipo === tp)) return;
-    const w = document.createElement('div'); const kitchen12 = (tp === 'A' || tp === 'J') && escGlobal !== '5x2', subT = kitchen12 ? (tp === 'A' ? (escGlobal === 'hib' ? 'Escolha 12x36 ou 5x2 em cada cartão' : 'Turno único de 12h') : '') : 'Turno ' + nome.toLowerCase(); w.innerHTML = (subT ? '<p class="sub">' + subT + '</p>' : '') + '<div class="ent"></div>'; c.appendChild(w); grupos[tp] = w.querySelector('.ent');
+    const w = document.createElement('div'); const kitchen12 = (tp === 'A' || tp === 'J') && escGlobal !== '5x2', subT = kitchen12 ? (tp === 'A' ? (escGlobal === 'hib' ? 'Escolha 12x36 ou 5x2 em cada cartão' : 'Turno único de 12h') : '') : 'Turno ' + nome.toLowerCase(); w.innerHTML = (subT ? '<p class="sub"' + (tp[0] === 'T' ? ' data-tp="' + tp + '"' : '') + '>' + subT + '</p>' : '') + '<div class="ent"></div>'; c.appendChild(w); grupos[tp] = w.querySelector('.ent');
   });
   ['entCoz', 'entAtd'].forEach((id) => { const c = document.getElementById(id); if (!c.children.length) c.innerHTML = '<p class="muted">Nenhum posto neste grupo.</p>'; });
   pl.forEach((p, i) => {
@@ -804,7 +804,7 @@ function montarEntradas(pl) {
       (doze && p.caf ? '<label>Café 1 (opcional; a franqueadora indica que tenha)<select data-k="caf">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf[0], false, !(escFix[i] && escFix[i].caf != null), 15) + '</select></label>' : '') +
       (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado; a franqueadora indica que tenha)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 15, p.sai - 75, 15, p.caf ? p.caf[0] : null, false, !(escFix[i] && escFix[i].caf != null), 15) + '</select></label>' : '') +
       (!doze ? '<label>Duração do intervalo<select data-k="almL"><option value="60"' + (q.almL === 30 ? '' : ' selected') + '>1 hora</option><option value="30"' + (q.almL === 30 ? ' selected' : '') + '>30 minutos (só com convenção coletiva)</option></select></label>' : '') +
-      '<label>' + nomeInt(p.int[0]) + ' (início)<select data-k="int">' + opcoes(p.ent + 180, p.ent + 360, 15, p.int[0], !doze, !(escFix[i] && escFix[i].int != null), p.int[1] - p.int[0]) + '</select></label>' +
+      '<label>' + (q.tipo[0] === 'T' && doze ? 'Intervalo de almoço' : nomeInt(p.int[0])) + ' (início)<select data-k="int">' + opcoes(p.ent + 180, p.ent + 360, 15, p.int[0], !doze, !(escFix[i] && escFix[i].int != null), p.int[1] - p.int[0]) + '</select></label>' +
       (!doze && q.cu && q.cu.int ? '<label>Escreva o início do intervalo (ex.: 14:20)<input type="text" data-k="int-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
       (doze && p.caf2 ? '<label>Café 2 (opcional; só semana longa; a franqueadora indica que tenha)<select data-k="caf2">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf2[0], false, !(escFix[i] && escFix[i].caf2 != null), 15) + '</select></label>' : '') + '</div>' +
       '<p class="av" style="margin:8px 0 0;font-size:15px" id="av-' + i + '"></p>';
@@ -899,7 +899,13 @@ function avisosLoja(pl) {
   }
   return av.length ? '<div class="alerta"><b>Abertura e fechamento (' + hm(abre) + ' às ' + hm(fecha) + '):</b><ul style="margin:6px 0 0;padding-left:20px">' + av.map((x) => '<li>' + x + '</li>').join('') + '</ul></div>' : '<div class="ok"><b>Loja coberta</b> do início (' + hm(abre) + ') ao encerramento das vendas (' + hm(fecha) + '): o atendimento abre a loja e segue presente até fechar.</div>';
 }
+function rotulosAtd() {
+  const d = escAtd === '12x36', set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+  set('rotKA', d ? 'Dia A: quantos atendentes' : 'Turno almoço: quantos atendentes'); set('rotKJ', d ? 'Dia B: quantos atendentes' : 'Turno jantar: quantos atendentes');
+  document.querySelectorAll('#entAtd .sub[data-tp]').forEach((e) => { e.textContent = d ? (e.dataset.tp === 'TA' ? 'Dia A' : 'Dia B') : (e.dataset.tp === 'TA' ? 'Turno almoço' : 'Turno jantar'); });
+}
 function atualizarEscala() {
+  rotulosAtd();
   { const e = document.getElementById('precisa'); if (e) { const jan = fecha + POS - abre, h = Math.floor(jan / 60) + 'h' + (jan % 60 ? String(jan % 60).padStart(2, '0') : ''), n12 = Math.max(2, Math.ceil(jan / 720)), n5 = Math.max(2, Math.ceil(jan / 564));
     e.innerHTML = 'Das ' + hm(abre) + ' às ' + hm(fecha + POS) + ' (' + h + ' com a loja aberta e o fechamento) o mínimo por dia é <b>' + n12 + ' pessoas na cozinha e ' + n12 + ' no atendimento</b> na 12x36 (turno de 12h) e <b>' + n5 + ' e ' + n5 + '</b> na 5x2 (turno de 8h24 + almoço). Sempre com 1 pessoa na cozinha, no mínimo.'; } }
   { const e = document.getElementById('notaFecha'), n = document.getElementById('sugNota'), base = 'O atendente e a cozinha do fechamento ficam até 15 min depois que a loja encerra as vendas (últimos pedidos da noite e organização e fechamento do setor). ';
@@ -1267,6 +1273,8 @@ function setSug(sim) {
 }
 document.getElementById('escAtdSel').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setSug(b.dataset.e === '12x36'); });
 document.getElementById('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setSug(b.dataset.s === '1'); });
+const _mEnt = montarEntradas; montarEntradas = function () { const r = _mEnt.apply(this, arguments); rotulosAtd(); return r; };
+rotulosAtd();
 </script>
 </body>
 </html>
