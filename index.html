@@ -174,9 +174,21 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .tarja .tq td,.tarja .tq th{width:26px;height:22px;text-align:center;font-size:12px;border-radius:2px;color:#fff;padding:0}.tarja .tq th{background:none;color:#9a9378;font-size:10px;font-weight:400}
 .tarja .tq .sw{width:40px;color:#9a9378;font-size:11px;background:none}.tarja .tq .cp{font-size:13px;color:#ffd166;margin:0 0 2px;font-weight:700}.tarja .tq .cp span{font-weight:400;color:#cfc7ae;font-size:12px}
 .tarja .tq .gs{background:#2e9e57;color:#fff;font-weight:700}.tarja .tq .gf{background:#5aa9e6;color:#0e1d17;font-weight:700}.tarja .tq .g1{background:#2f6b57}.tarja .tq .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tq .gz{background:#e5534b}.tarja .tq .go{background:#33382b;color:#7d7a66}
+#gate{position:fixed;inset:0;z-index:9999;background:rgba(10,28,21,.97);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#gate .gc{background:var(--superficie);border:1px solid var(--linha);border-left:6px solid #e8a317;border-radius:12px;max-width:520px;width:100%;padding:24px 26px}
+#gate h2{margin:0 0 6px;font-size:24px}#gate p{margin:0 0 14px;color:var(--cinza);font-size:15px;line-height:1.5}
+#gate label{display:block;font-weight:700;font-size:14px;margin:0 0 4px;color:#f1ead7}
+#gate input{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid var(--linha);background:#102b22;color:#f1ead7;margin:0 0 12px}
+#gate button{font:inherit;font-weight:800;font-size:18px;width:100%;padding:14px;border-radius:10px;border:2px solid #ffd166;background:#e8a317;color:#1b1b1b;cursor:pointer}
+#gate .er{color:#ffb4a6;font-size:14px;min-height:20px;margin:0 0 8px}
+#fimSim{margin-top:12px;border-left:5px solid #e8a317;text-align:center}
+#fimSim .btnFim{font:inherit;font-weight:800;font-size:19px;padding:16px 28px;border-radius:12px;border:3px solid #ffd166;background:#e8a317;color:#1b1b1b;cursor:pointer;max-width:100%}
+#fimSim .btnFim:hover{background:#ffb81f}
+@media print{#gate,#fimSim{display:none!important}}
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="gc"><h2 id="gt">Antes de começar</h2><p>Informe seu nome e a cidade da sua franquia. Usamos essas informações só para a franqueadora saber quantas lojas usaram o simulador.</p><label for="gNome">Seu nome</label><input id="gNome" autocomplete="name" maxlength="120" placeholder="Maria Souza"><label for="gCid">Cidade da franquia</label><input id="gCid" maxlength="120" placeholder="Pouso Alegre, MG"><p class="er" id="gEr" role="alert"></p><button type="button" id="gOk">Começar a simulação</button></div></div>
 <div class="wrap">
   <div class="top"><span>Royal Parma</span><span>Simulador de escala</span></div>
   <h1>Qual escala funciona melhor <em>na sua loja?</em></h1>
@@ -256,7 +268,8 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <div id="entAtd"></div>
       <div id="tarjaAtd"></div>
     </div>
-    <div class="painel cmp-wrap" style="margin-top:12px">
+    <div class="painel" id="fimSim"><p id="fimRes" style="margin:0 0 12px;font-size:16px"></p><button type="button" class="btnFim" id="btnFim">Concluí minha simulação · ver a comparação</button><p class="muted" id="fimNota" style="margin:10px 0 0">Mexa em tudo acima à vontade. Quando terminar, clique para ver o custo da 5x2 ao lado da 12x36.</p></div>
+    <div class="painel cmp-wrap" id="cmpWrap" style="margin-top:12px;display:none">
       <h2 id="t2" style="margin-bottom:4px">2. Comparação: 5x2 ao lado da 12x36</h2>
       <p class="muted" style="margin:0 0 8px">Mesmas pessoas fixas e mesma presença nas duas escalas. O quadro muda sozinho quando você altera qualquer dado acima.</p>
       <div id="cards" aria-live="polite"></div>
@@ -1359,6 +1372,40 @@ document.getElementById('escAtdSel').addEventListener('click', (ev) => { const b
 document.getElementById('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setSug(b.dataset.s === '1'); });
 const _mEnt = montarEntradas; montarEntradas = function () { const r = _mEnt.apply(this, arguments); rotulosAtd(); return r; };
 rotulosAtd();
+
+// ---------- Medição: quem simulou, até onde chegou e o que escolheu ----------
+(function () {
+  const SB = { url: 'https://sulezvhsndecyzguvmsc.supabase.co', key: 'sb_publishable_5_q0qCGC-8A4UailNRnzQA_g_IWE3YN' };
+  const sessao = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2, 10);
+  const quem = { nome: '', cidade: '' }, feitos = {};
+  window.reg = function (evento, detalhes, uma) {
+    if (uma && feitos[evento]) return; feitos[evento] = 1;
+    try { fetch(SB.url + '/rest/v1/simulador_eventos', { method: 'POST', keepalive: true, headers: { apikey: SB.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ sessao, nome: quem.nome || null, cidade: quem.cidade || null, evento, detalhes: detalhes || {} }) }).catch(() => {}); } catch (e) {}
+  };
+  const estado = () => ({ sugestao: escAtd === '12x36', cozinha: escGlobal, almoco: pA, jantar: pJ, atdA: escKA, atdJ: escKJ, regime: (typeof regime !== 'undefined' ? regime : null) });
+  const g = (id) => document.getElementById(id), gate = g('gate');
+  try { const v = JSON.parse(localStorage.getItem('rp_sim_quem') || 'null'); if (v) { g('gNome').value = v.nome || ''; g('gCid').value = v.cidade || ''; } } catch (e) {}
+  window.reg('abriu', { tela: window.innerWidth }, true);
+  const ok = () => {
+    const n = g('gNome').value.trim(), c = g('gCid').value.trim();
+    if (n.length < 2 || c.length < 2) { g('gEr').textContent = n.length < 2 ? 'Informe seu nome.' : 'Informe a cidade da franquia.'; return; }
+    quem.nome = n; quem.cidade = c; try { localStorage.setItem('rp_sim_quem', JSON.stringify(quem)); } catch (e) {}
+    g('gEr').textContent = ''; gate.style.display = 'none'; window.reg('identificou', {}, true);
+  };
+  g('gOk').addEventListener('click', ok);
+  [g('gNome'), g('gCid')].forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); })); g('gNome').addEventListener('input', () => { g('gEr').textContent = ''; });
+  const pes = (n) => n + (n === 1 ? ' pessoa' : ' pessoas');
+  const resumo = () => { const e = g('fimRes'); if (e) e.textContent = 'Você simulou ' + pes(pA) + ' na cozinha do almoço, ' + pes(pJ) + ' na do jantar e atendimento com ' + (escKA + escKJ) + (escKA + escKJ === 1 ? ' atendente' : ' atendentes') + ', ' + (escAtd === '12x36' ? 'seguindo a sugestão da franqueadora (12x36).' : 'na 5x2.'); };
+  const _a = atualizar; atualizar = function () { _a.apply(this, arguments); resumo(); }; resumo();
+  const mostra = () => { const w = g('cmpWrap'); if (w.style.display === 'none') { w.style.display = ''; } };
+  g('btnFim').addEventListener('click', () => {
+    mostra(); window.reg('concluiu', estado(), true);
+    const b = g('btnFim'); b.textContent = 'Simulação concluída'; g('fimNota').textContent = 'A comparação está logo abaixo.';
+    g('cmpWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  g('btnPdf').addEventListener('click', () => { mostra(); window.reg('concluiu', estado(), true); window.reg('baixou_pdf', estado(), false); }, true);
+  g('sugBtns').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) window.reg(b.dataset.s === '1' ? 'escolheu_sugestao' : 'escolheu_propria', estado(), false); });
+})();
 </script>
 </body>
 </html>
