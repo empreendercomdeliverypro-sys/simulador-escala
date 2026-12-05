@@ -64,7 +64,7 @@ td:first-child{font-weight:700}
 .gr .who{font-size:13px;font-weight:600;line-height:1.2}
 .gr .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 .hire{display:inline-block;background:var(--yellow);color:var(--navy-800);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;animation:pisca 1s ease-in-out infinite}.sug{border:1.5px solid var(--yellow);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:10px;animation:pisca 1s ease-in-out infinite}.sugT{border:2px solid var(--yellow);background:rgba(235,231,52,.10);color:var(--yellow);border-radius:16px;padding:14px 18px;font-size:15px;font-weight:700;margin:0 0 14px;animation:pisca 1s ease-in-out infinite}@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.hire,.sug,.sugT{animation:none}}.c{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
-.c small{display:block;font-size:10px;font-weight:600;opacity:.75;line-height:1}.c.l,.c.p{flex-direction:column;line-height:1.1;font-weight:800;letter-spacing:.04em}.gm{display:grid;grid-template-columns:230px repeat(28,1fr);gap:2px;align-items:center;margin-bottom:3px}.gm .wh{grid-column:span 7;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700;text-align:center;border-bottom:1.5px solid var(--div);padding-bottom:3px}.gm .hd{font-size:10px;color:var(--muted);text-align:center;font-weight:600}.gm .who{font-size:13px;font-weight:600;line-height:1.2}.gm .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}.gm .c{height:30px;font-size:8px;border-radius:4px;letter-spacing:.02em}.gm .c.f{font-size:0}.c.t{background:var(--lime);color:var(--navy-800)}
+.postos{display:flex;flex-wrap:wrap;gap:10px}.pv{display:flex;align-items:center;gap:10px;border:1px solid var(--div);border-radius:999px;padding:6px 8px 6px 16px;font-size:13px;font-weight:600}.pv small{color:var(--muted);font-weight:400}.pv select{width:auto;padding:4px 10px;border-radius:999px}.c small{display:block;font-size:10px;font-weight:600;opacity:.75;line-height:1}.c.l,.c.p{flex-direction:column;line-height:1.1;font-weight:800;letter-spacing:.04em}.gm{display:grid;grid-template-columns:230px repeat(28,1fr);gap:2px;align-items:center;margin-bottom:3px}.gm .wh{grid-column:span 7;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700;text-align:center;border-bottom:1.5px solid var(--div);padding-bottom:3px}.gm .hd{font-size:10px;color:var(--muted);text-align:center;font-weight:600}.gm .who{font-size:13px;font-weight:600;line-height:1.2}.gm .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}.gm .c{height:30px;font-size:8px;border-radius:4px;letter-spacing:.02em}.gm .c.f{font-size:0}.c.t{background:var(--lime);color:var(--navy-800)}
 .c.b{background:var(--yellow);color:var(--navy-800)}
 .c.l{background:var(--ink);color:var(--navy-800)}
 .c.p{background:#8fd3c4;color:var(--navy-800)}
@@ -151,8 +151,9 @@ td:first-child{font-weight:700}
 </section>
 
 <section class="glass">
-  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Adicione um colaborador por linha, com a função e o sexo. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Funções escritas <b>iguais</b> trabalham juntas no mesmo posto, que precisa estar coberto em todo o horário de funcionamento. Funções com nomes diferentes viram postos separados.</p>
+  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Adicione um colaborador por linha, com a função e o sexo. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Funções escritas <b>iguais</b> formam o mesmo posto, que precisa estar coberto em todo o horário de funcionamento. Abaixo da lista, diga quantas pessoas desse posto precisam trabalhar ao mesmo tempo. Funções com nomes diferentes viram postos separados.</p>
   <div id="vagas"></div>
+  <div id="postos"></div>
   <div class="warn" id="similares" style="display:none"></div>
   <button class="btn ghost" onclick="add()" style="margin-top:14px">+ Adicionar colaborador</button>
   </section>
@@ -182,7 +183,8 @@ td:first-child{font-weight:700}
   <div class="grid g4">
     <div><label>Salário base (R$)</label><input id="sal" type="number" value="1800"></div>
     <div><label>Encargos e provisões (%)</label><input id="enc" type="number" step="0.1" value="29"></div>
-    <div><label>VT + VR por mês (R$)</label><input id="ben" type="number" value="450"></div>
+    <div><label>Vale-refeição ou alimentação por mês (R$)</label><input id="ben" type="number" value="300"></div>
+    <div><label>Passe de transporte: valor de 1 passagem (R$)</label><input id="pas" type="number" step="0.01" value="5"></div>
     <div><label>Diária do freelancer (R$)</label><input id="dia" type="number" value="110"></div>
   </div>
   <div class="warn" id="regtxt"></div>
@@ -217,7 +219,7 @@ td:first-child{font-weight:700}
 <script>
 const D=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],DC=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const HR={0:[11,23],1:[11,23],2:[11,23],3:[11,23],4:[11,24],5:[11,24],6:[11,23]};
-let regime='simples',scale='12x36',wk=1,vagas=[],colabs=[{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Atendimento',s:'H'},{nm:'',f:'Entregas',s:'H'}];
+let postoN={},regime='simples',scale='12x36',wk=1,vagas=[],colabs=[{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Cozinha',s:'H'},{nm:'',f:'Atendimento',s:'H'},{nm:'',f:'Entregas',s:'H'}];
 const ENC={simples:29,lucro:62.2},sem=4.33;
 const $=id=>document.getElementById(id);
 const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
@@ -232,14 +234,14 @@ function resumoPdf(){
  const cc=colabs.map((c,i)=>`<tr><td>${i+1}</td><td>${(c.nm||'—').replace(/</g,'')}</td><td>${(c.f||'Sem função').replace(/</g,'')}</td><td>${c.s=='M'?'Mulher':'Homem'}</td></tr>`).join('');
  const pk=D.map((d,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(a&&f>a&&n)?`<tr><td>${d}</td><td>${fh(a)} às ${fh(f)}</td><td>${n}</td></tr>`:'';}).join('');
  $('pdfResumo').innerHTML=`<h2>Dados informados</h2><div class="pgrid"><div><h3>Horário de funcionamento</h3><table class="pt">${dd}</table></div><div><h3>Colaboradores</h3><table class="pt"><tr><th>#</th><th>Nome</th><th>Função</th><th>Sexo</th></tr>${cc}</table>${pk?`<h3 style="margin-top:12px">Picos e freelancers</h3><table class="pt"><tr><th>Dia</th><th>Horário</th><th>Freelancers</th></tr>${pk}</table>`:''}</div></div>
- <p class="pn">Regime: ${regime=='simples'?'Simples Nacional':'Lucro Presumido ou Real'} · encargos ${$('enc').value}% · salário base R$ ${$('sal').value} · VT e VR R$ ${$('ben').value}/mês · diária do freelancer R$ ${$('dia').value} · intervalo ${$('int').value} min · café 12x36: ${$('cfc').value} min (semana curta) e ${$('cfl').value} min (semana longa) · café 5x2: ${$('cf5').value} min</p>
+ <p class="pn">Regime: ${regime=='simples'?'Simples Nacional':'Lucro Presumido ou Real'} · encargos ${$('enc').value}% · salário base R$ ${$('sal').value} · vale-refeição R$ ${$('ben').value}/mês · passe R$ ${$('pas').value} por passagem (ida e volta nos dias trabalhados) · diária do freelancer R$ ${$('dia').value} · intervalo ${$('int').value} min · café 12x36: ${$('cfc').value} min (semana curta) e ${$('cfl').value} min (semana longa) · café 5x2: ${$('cf5').value} min</p>
  <p class="pn"><b>Escala exibida:</b> ${NOMES[scale]} · ${wk=='m'?'visão do mês (4 semanas)':'semana '+wk}. Gerado em ${new Date().toLocaleDateString('pt-BR')}.</p>`;}
 function fmin(m){const h=Math.floor(m/60),mm=Math.round(m%60);return h+'h'+(mm?String(mm).padStart(2,'0'):'');}
 function vg(){
  $('vagas').innerHTML='<datalist id="fn"><option>Cozinheiro(a)</option><option>Auxiliar de cozinha</option><option>Chef de cozinha</option><option>Subchefe de cozinha</option><option>Pizzaiolo(a)</option><option>Churrasqueiro(a)</option><option>Chapeiro(a)</option><option>Sushiman</option><option>Confeiteiro(a)</option><option>Padeiro(a)</option><option>Saladeiro(a)</option><option>Copeiro(a)</option><option>Auxiliar de limpeza (ASG)</option><option>Atendente</option><option>Atendente de balcão</option><option>Caixa</option><option>Garçom / Garçonete</option><option>Maître</option><option>Barman / Bartender</option><option>Barista</option><option>Entregador(a)</option><option>Motoboy</option><option>Expedição / Embalagem</option><option>Estoquista</option><option>Auxiliar administrativo</option><option>Gerente</option><option>Encarregado(a) / Líder de turno</option></datalist>'+
- colabs.map((c,i)=>`<div class="vaga" style="grid-template-columns:40px 1.4fr 1.4fr 1fr 40px"><div class="lab" style="margin:0 0 14px">${i+1}</div><div><label>Nome (opcional)</label><input value="${(c.nm||'').replace(/"/g,'&quot;')}" placeholder="Sem nome: usa a função" oninput="colabs[${i}].nm=this.value;calc()"></div><div><label>Função</label><input list="fn" value="${c.f.replace(/"/g,'&quot;')}" placeholder="Digite a função" oninput="colabs[${i}].f=this.value;calc()"></div><div><label>Sexo</label><select onchange="colabs[${i}].s=this.value;calc()"><option value="H" ${c.s=='H'?'selected':''}>Homem</option><option value="M" ${c.s=='M'?'selected':''}>Mulher</option></select></div><button class="x" onclick="colabs.splice(${i},1);vg();calc()" title="Remover">×</button></div>`).join('');}
+ colabs.map((c,i)=>`<div class="vaga" style="grid-template-columns:40px 1.4fr 1.4fr 1fr 74px 40px"><div class="lab" style="margin:0 0 14px">${i+1}</div><div><label>Nome (opcional)</label><input value="${(c.nm||'').replace(/"/g,'&quot;')}" placeholder="Sem nome: usa a função" oninput="colabs[${i}].nm=this.value;calc()"></div><div><label>Função</label><input list="fn" value="${c.f.replace(/"/g,'&quot;')}" placeholder="Digite a função" oninput="colabs[${i}].f=this.value;calc()"></div><div><label>Sexo</label><select onchange="colabs[${i}].s=this.value;calc()"><option value="H" ${c.s=='H'?'selected':''}>Homem</option><option value="M" ${c.s=='M'?'selected':''}>Mulher</option></select></div><div><label>Recebe VT</label><label style="display:flex;align-items:center;justify-content:center;height:48px;margin:0;cursor:pointer"><input type="checkbox" style="width:22px;height:22px;accent-color:#d5e022" ${c.vt!==false?'checked':''} onchange="colabs[${i}].vt=this.checked;calc()"></label></div><button class="x" onclick="colabs.splice(${i},1);vg();calc()" title="Remover">×</button></div>`).join('');}
 function add(){colabs.push({nm:'',f:'',s:'H'});vg();calc();}
-function derive(){const m=new Map();colabs.forEach(c=>{const n=(c.f||'').trim()||'Sem função';const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');if(!m.has(k))m.set(k,{n,p:0,m:0,l:[]});const o=m.get(k);o.p++;if(c.s=='M')o.m++;o.l.push(c);});return[...m.values()].map(o=>{o.l.sort((a,b)=>(b.s=='M')-(a.s=='M'));o.nm=o.l.map(c=>(c.nm||'').trim());return o;});}
+function derive(){const m=new Map();colabs.forEach(c=>{const n=(c.f||'').trim()||'Sem função';const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');if(!m.has(k))m.set(k,{n,k,N:Math.max(1,postoN[k]||1),p:0,m:0,l:[]});const o=m.get(k);o.p++;if(c.s=='M')o.m++;o.l.push(c);});return[...m.values()].map(o=>{o.l.sort((a,b)=>(b.s=='M')-(a.s=='M'));o.nm=o.l.map(c=>(c.nm||'').trim());o.vt=o.l.map(c=>c.vt!==false);return o;});}
 function picos(){$('picos').innerHTML='<div class="days" style="grid-template-columns:110px 1fr 1fr 130px;margin-bottom:4px"><span></span><span class="lab" style="margin:0">Pico começa</span><span class="lab" style="margin:0">Pico termina</span><span class="lab" style="margin:0">Freelancers</span></div>'+D.map((d,i)=>`<div class="days" style="grid-template-columns:110px 1fr 1fr 130px"><b>${d}</b><div><select id="pa${i}">${hrs(0,true)}</select></div><div><select id="pf${i}">${hrs(0,true)}</select></div><div><input id="pn${i}" type="number" min="0" max="20" value="0" style="height:44px"></div></div>`).join('');D.forEach((_,i)=>{['pa','pf','pn'].forEach(p=>$(p+i).onchange=$(p+i).oninput=calc);});}
 function rg(){$('reg').innerHTML=[['simples','Simples Nacional'],['lucro','Lucro Presumido ou Real']].map(([k,t])=>`<button class="chip" aria-pressed="${regime==k}" onclick="regime='${k}';$('enc').value=ENC['${k}'];rg();calc()">${t}</button>`).join('');
  $('regtxt').innerHTML=regime=='simples'?'<b>Simples Nacional (Anexos I a III):</b> o INSS patronal já está dentro da guia do Simples. Sobram FGTS 8%, 13º, férias com 1/3 e o FGTS sobre essas provisões, cerca de <b>29%</b>. Confirme o percentual com o seu contador. Se a empresa está no Anexo IV, escolha Lucro.':'<b>Lucro Presumido ou Real:</b> além do FGTS e das provisões, a empresa paga INSS patronal (20%), RAT e terceiros, cerca de <b>62%</b> no total. Confirme o percentual com o seu contador.';}
@@ -255,67 +257,69 @@ function pausas(ini,esc){
  else if(+$('cf5').value)s+=` · café 15 min ${fh(ini+6.25)}`;
  return s;}
 function plano(esc,hd,wk){
- const open=hd.map(h=>h>0),hmax=Math.max(...hd,0),vs=[];let fixos=0,freeDias=0,fixoDias=0;
+ const open=hd.map(h=>h>0),hmax=Math.max(...hd,0),vs=[];let fixos=0,freeDias=0,fixoDias=0,vtDias=0;
  vagas.forEach(v=>{
-  const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,need=v.p*s,rows=[];
+  const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,Nn=Math.max(v.N||1,esc=='12x36'?Math.ceil(v.p/(2*s)):esc=='5x2'?Math.ceil(v.p/(1.4*s)):esc=='hib'?Math.ceil(v.p/s):0),need=Nn*s,rows=[];
   const abre=Math.min(...D.map((_,i)=>open[i]?+$('a'+i).value:99));
   const jan=k=>[abre+k*len,Math.min(abre+hmax,abre+(k+1)*len)];
   const cob=Array(7).fill(0),exig=D.map((_,i)=>open[i]?need:0);
-  const push=(lab,sub,tipo,cells,pessoa,sc,hire)=>{rows.push({lab,sub,tipo,cells,hire:!!(hire&&pessoa)});if(!sc)cells.forEach((c,i)=>{if(c=='T'||c=='B'||c=='L')cob[i]++;});
+  const push=(lab,sub,tipo,cells,pessoa,sc,hire,vt)=>{rows.push({lab,sub,tipo,cells,hire:!!(hire&&pessoa)});if(pessoa&&vt!==false)vtDias+=cells.filter(c=>c=='T'||c=='B').length;if(!sc)cells.forEach((c,i)=>{if(c=='T'||c=='B'||c=='L')cob[i]++;});
      const nT=cells.filter(c=>c=='T'||c=='B').length,nL=cells.filter(c=>c=='L').length;fixoDias+=nT;freeDias+=nL;if(pessoa)fixos++;};
-  for(let q=0;q<v.p;q++)for(let k=0;k<s;k++){
-   const j=jan(k),w=fh(j[0])+'–'+fh(j[1]),lab=(v.nm[q]?`${v.nm[q]} (${v.n})`:`${v.n} · pessoa ${q+1}`)+(s>1?` · turno ${k+1}`:''),sub=w+pausas(j[0],esc);
-   if(esc=='12x36'){push(lab,sub+' · A','t',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?0:1)?'T':'F')),true,false,k>0);
-                    push(lab.replace(/ \(.*\)/,'')+(v.nm[q]?` · par de ${v.nm[q]}`:''),sub+' · B','b',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?1:0)?'B':'F')),true,false,true);}
-   else if(esc=='free'){push(lab,sub+' · freelancer','l',D.map((_,i)=>open[i]?'L':'X'),false);}
+  for(let q=0;q<Nn;q++)for(let k=0;k<s;k++){
+   const j=jan(k),w=fh(j[0])+'–'+fh(j[1]),sub=w+pausas(j[0],esc),tn=s>1?` · turno ${k+1}`:'';
+   if(esc=='12x36'){const ia=2*(q*s+k),ib=ia+1,la=(v.nm[ia]?`${v.nm[ia]} (${v.n})`:`${v.n} · pessoa ${ia+1}`)+tn,lb=(v.nm[ib]?`${v.nm[ib]} (${v.n})`:`${v.n} · pessoa ${ib+1}`)+tn;
+                    push(la,sub+' · A','t',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?0:1)?'T':'F')),true,false,ia>=v.p,ia<v.p?v.vt[ia]:true);
+                    push(lb,sub+' · B','b',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?1:0)?'B':'F')),true,false,ib>=v.p,ib<v.p?v.vt[ib]:true);}
+   else if(esc=='free'){push(`${v.n} · freelancer ${q+1}`+tn,sub+' · freelancer','l',D.map((_,i)=>open[i]?'L':'X'),false);}
   }
   if(esc=='5x2'||esc=='hib'){
    const n=esc=='5x2'?Math.ceil(1.4*need):need,ts=[];
    for(let k=0;k<n;k++){const mulher=k<(v.m||0);let st=(k*2)%7,fo=[st,(st+1)%7];
      if(mulher){const domFolga=((k%2==0)==(wk==1));if(domFolga)fo=[5,6];else{const st2=k%4;fo=[st2,st2+1];}}
      const cells=D.map((_,i)=>!open[i]?'X':(fo.includes(i)?'F':'T'));
-     const slot=k%s,j=jan(slot);push((v.nm[k]?`${v.nm[k]} (${v.n})`:`${v.n} · pessoa ${k+1}`)+(mulher?' ♀':''),fh(j[0])+'–'+fh(j[1])+' · 5x2'+(mulher?' · domingo alternado':''),'t',cells,true,false,k>=v.p);}
+     const slot=k%s,j=jan(slot);push((v.nm[k]?`${v.nm[k]} (${v.n})`:`${v.n} · pessoa ${k+1}`)+(mulher?' ♀':''),fh(j[0])+'–'+fh(j[1])+' · 5x2'+(mulher?' · domingo alternado':''),'t',cells,true,false,k>=v.p,k<v.p?v.vt[k]:true);}
    const gap=D.map((_,i)=>Math.max(0,exig[i]-cob[i])),mg=Math.max(...gap);
    for(let g=0;g<mg;g++)push(`${v.n} · freelancer cobre folga ${g+1}`,'diária 8 h','l',D.map((_,i)=>!open[i]?'X':(gap[i]>g?'L':'F')),false);
   }
-  if(sobra){const lim=full*len;for(let q=0;q<v.p;q++)push(`${v.n} · freelancer cobre as últimas horas`,`${fh(abre+lim)}–${fh(abre+hmax)} · sobra do turno de ${fmin(len*60)}`,'l',D.map((_,i)=>hd[i]>lim?'L':(open[i]?'F':'X')),false,true);}
+  if(sobra){const lim=full*len;for(let q=0;q<Nn;q++)push(`${v.n} · freelancer cobre as últimas horas`,`${fh(abre+lim)}–${fh(abre+hmax)} · sobra do turno de ${fmin(len*60)}`,'l',D.map((_,i)=>hd[i]>lim?'L':(open[i]?'F':'X')),false,true);}
   const falta=D.map((_,i)=>Math.max(0,exig[i]-cob[i]));
-  vs.push({v,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
+  vs.push({v,N:Nn,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
  });
  // picos
  const pr=[];let diasPico=0,hPico=0;
  for(let g=0;g<20;g++){const cells=D.map((_,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(a&&f&&f>a&&n>g)?'P':'X';});
    if(cells.some(c=>c=='P')){pr.push({lab:'Freelancer de pico '+(g+1),sub:D.map((_,i)=>cells[i]=='P'?DC[i]+' '+fh(+$('pa'+i).value)+'–'+fh(+$('pf'+i).value):'').filter(Boolean).join(' · '),cells});
      cells.forEach((c,i)=>{if(c=='P'){diasPico+=Math.ceil((+$('pf'+i).value-+$('pa'+i).value)/8);hPico+=(+$('pf'+i).value-+$('pa'+i).value);}});}}
- return{vs,pr,hires:vs.reduce((a,o)=>a+o.hires,0),fixos,freeDiasSem:freeDias+diasPico,fixoDiasSem:fixoDias,hPicoSem:hPico};
+ return{vtDias,vs,pr,hires:vs.reduce((a,o)=>a+o.hires,0),fixos,freeDiasSem:freeDias+diasPico,fixoDiasSem:fixoDias,hPicoSem:hPico};
 }
 function custos(pl,hd){
  const sal=+$('sal').value||0,enc=(+$('enc').value||0)/100,ben=+$('ben').value||0,dia=+$('dia').value||0;
- const cp=sal*(1+enc)+ben,folha=pl.fixos*cp,free=pl.freeDiasSem*sem*dia;
+ const pas=+$('pas').value||0,vt=(pl.vtDiasSem||0)*sem*2*pas,cp=sal*(1+enc)+ben,folha=pl.fixos*cp+vt,free=pl.freeDiasSem*sem*dia;
  // adicional noturno (22h às 5h) sobre as horas da equipe fixa
  let nh=0;D.forEach((_,i)=>{if(hd[i]<=0)return;const a=+$('a'+i).value,f=+$('f'+i).value;nh+=Math.max(0,Math.min(f,29)-Math.max(a,22))+Math.max(0,Math.min(f,5)-Math.max(a,0));});
- const pessoasPorVaga=vagas.reduce((s,v)=>s+v.p,0),share=(pl.fixoDiasSem+pl.freeDiasSem)?pl.fixoDiasSem/(pl.fixoDiasSem+pl.freeDiasSem):0;
+ const pessoasPorVaga=pl.vs.reduce((a,o)=>a+o.N,0),share=(pl.fixoDiasSem+pl.freeDiasSem)?pl.fixoDiasSem/(pl.fixoDiasSem+pl.freeDiasSem):0;
  const noturno=nh*pessoasPorVaga*sem*share*(sal/210*0.2)*(1+enc);
- return{cp,folha,noturno,free,total:folha+noturno+free};
+ return{cp,vt,folha,noturno,free,total:folha+noturno+free};
 }
 function mesGrade(P){
  const a=P.a,b=P.b,mc=c=>`<div class="c ${c=='T'?'t':c=='B'?'b':c=='L'?'l':c=='P'?'p':c=='F'?'f':'x'}">${c=='L'||c=='P'?'FREE':''}</div>`;
  const cab=`<div class="gm"><div></div>${[1,2,3,4].map(w=>`<div class="wh">Semana ${w}</div>`).join('')}</div><div class="gm"><div></div>${[0,1,2,3].map(()=>DC.map(d=>`<div class="hd">${d.slice(0,1)}</div>`).join('')).join('')}</div>`;
  let g='';
  a.vs.forEach((o,vi)=>{const ob=b.vs[vi];
-  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.v.p} pessoa(s) ao mesmo tempo</div>${cab}`;
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} pessoa(s) ao mesmo tempo</div>${cab}`;
   o.rows.forEach((r,ri)=>{const cells=[].concat(r.cells,ob.rows[ri].cells,r.cells,ob.rows[ri].cells);g+=`<div class="gm"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${cells.map(mc).join('')}</div>`;});
   g+='</div>';});
  if(a.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>${cab}`;a.pr.forEach(r=>{const cells=[].concat(r.cells,r.cells,r.cells,r.cells);g+=`<div class="gm"><div class="who">${r.lab}<small>${r.sub}</small></div>${cells.map(mc).join('')}</div>`;});g+='</div>';}
  return `<div style="overflow-x:auto"><div style="min-width:900px">${g}</div></div>`;
 }
 function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,'').trim().slice(0,5),_sim=[];for(let a=0;a<_v.length;a++)for(let b=a+1;b<_v.length;b++)if(_pf(_v[a]).length>=5&&_pf(_v[a])==_pf(_v[b]))_sim.push('<b>'+_v[a]+'</b> e <b>'+_v[b]+'</b>');const _el=$('similares');if(_el){_el.style.display=_sim.length?'block':'none';_el.innerHTML=_sim.length?'Atenção: '+_sim.join('; ')+' estão como <b>postos separados</b>, cada um precisa estar coberto. Se for o mesmo posto, escreva a função exatamente igual nos colaboradores.':''}
+ {const g=derive();$('postos').innerHTML='<div class="lab" style="margin:16px 0 6px">Quantas pessoas de cada função precisam estar trabalhando ao mesmo tempo?</div><div class="postos">'+g.map(o=>`<div class="pv"><span>${o.n} <small>(${o.p} cadastrado${o.p>1?'s':''})</small></span><select onchange="postoN['${o.k.replace(/'/g,'')}']=+this.value;calc()">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${o.N==n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')+'</div><div class="note" style="margin-top:6px">Se o seu cadastro tem menos gente do que a escala exige (por causa das folgas), o simulador sugere contratar. Cadastre mais colaboradores e a sugestão diminui.</div>'}
  vagas=derive();
  const hd=D.map((d,i)=>Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>$('h'+i).textContent=hd[i]?hd[i]+' h':'fechado');
- let hm=0;hd.forEach(h=>vagas.forEach(v=>hm+=h*v.p));hm*=sem;
+ let hm=0;hd.forEach(h=>vagas.forEach(v=>hm+=h*(v.N||1)));hm*=sem;
 {const ab=D.map((_,i)=>hd[i]>0?+$('a'+i).value:99),a0=Math.min(...ab);if(a0<99){const I=+$('int').value,f=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('intef').innerHTML='<b>Efeito no horário:</b> na 5x2 e na híbrida, quem entra às '+f(a0)+' sai às <b>'+f(a0+8.4+I/60)+'</b> com intervalo de '+(I==60?'1 hora':'30 min')+(I==60?' (com 30 min a saída antecipa para '+f(a0+8.4+.5)+')':' (com 1 hora a saída vai para '+f(a0+8.4+1)+')')+'. Na 12x36 o horário não muda, porque o intervalo sai das 12 horas do turno. Use o intervalo que a convenção coletiva da sua cidade permite.'}}
  const todos={},cs={},par={};Object.keys(NOMES).forEach(k=>{const a=plano(k,hd,1),b=plano(k,hd,2),sel=(wk=='m'||wk%2==1)?a:b;par[k]={a,b};
-   todos[k]=Object.assign({},sel,{freeDiasSem:(a.freeDiasSem+b.freeDiasSem)/2,fixoDiasSem:(a.fixoDiasSem+b.fixoDiasSem)/2,fixos:a.fixos});cs[k]=custos(todos[k],hd);});
+   todos[k]=Object.assign({},sel,{freeDiasSem:(a.freeDiasSem+b.freeDiasSem)/2,fixoDiasSem:(a.fixoDiasSem+b.fixoDiasSem)/2,fixos:a.fixos,vtDiasSem:(a.vtDias+b.vtDias)/2});cs[k]=custos(todos[k],hd);});
  hm+=todos[scale].hPicoSem*sem;
  // comparativo
  const ok=k=>k!='free';const min=Math.min(...Object.keys(cs).filter(ok).map(k=>cs[k].total));
@@ -329,7 +333,7 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
  let g='';
  if(wk=='m'){g=mesGrade(par[scale]);}else{
  pl.vs.forEach(o=>{
-  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.v.p} pessoa(s) ao mesmo tempo${o.s>1?' · '+o.s+' turnos por dia (o horário é maior que a jornada)':''}</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para cobrir as folgas desta vaga</div>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} pessoa(s) ao mesmo tempo${o.s>1?' · '+o.s+' turnos por dia (o horário é maior que a jornada)':''}</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para cobrir as folgas desta vaga</div>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
   o.rows.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,x=='L'?'FREE<small>8h</small>':'trab.')).join('')}</div>`;});
   g+=`<div class="cov"><div class="lb">Cobertura do posto</div>${o.cob.map((n,i)=>o.exig[i]?`<div class="${n>=o.exig[i]?'ok':'no'}">${n>=o.exig[i]?'✓ '+n+'/'+o.exig[i]:'faltam '+(o.exig[i]-n)}</div>`:'<div>—</div>').join('')}</div></div>`;});
  if(pl.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>`;pl.pr.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,'FREE<small>pico</small>')).join('')}</div>`;});g+='</div>';}}
@@ -353,6 +357,6 @@ const nm=vagas.reduce((s,v)=>s+(v.m||0),0);
  const sem_cob=pl.vs.some(o=>o.falta.some(x=>x>0));if(sem_cob)av.push('<b style="color:var(--red)">Há postos sem cobertura em alguns dias.</b> Veja os dias marcados em vermelho.');
  $('alerts').innerHTML=av.map(a=>`<div class="warn">${a}</div>`).join('');
 }
-['nome','cid','sal','enc','ben','dia','int','cfc','cfl','cf5'].forEach(id=>$(id).oninput=$(id).onchange=calc);
+['nome','cid','sal','enc','ben','pas','dia','int','cfc','cfl','cf5'].forEach(id=>$(id).oninput=$(id).onchange=calc);
 dias();vg();picos();$('pa4').value=19;$('pf4').value=23;$('pn4').value=2;$('pa5').value=19;$('pf5').value=23;$('pn5').value=2;rg();calc();
 </script></body></html>
