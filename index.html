@@ -131,6 +131,16 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .duas{display:grid;grid-template-columns:1fr;gap:14px}.c5x{border-left:5px solid var(--menta);background:rgba(163,213,197,.07);padding:6px 10px}.c12x{border-left:5px solid var(--dourado);background:rgba(195,124,44,.09);padding:6px 10px}
 [hidden]{display:none!important}
 @media (max-width:520px){html,body{font-size:17px}.tabela th,.tabela td{padding-left:3px;padding-right:3px}}
+
+@media print{
+  #dataPdf{display:block!important;margin:0 0 8px}
+  :root{--verde:#fff;--superficie:#f4f1e4;--linha:#b9c6bf;--bege:#102b22;--menta:#1d6b52;--cinza:#4a5d55;--dourado:#9a5d17;color-scheme:light}
+  html,body{background:#fff;color:#102b22;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  button,.presets,#exportar,.rm,.noprint{display:none!important}
+  details>*:not(summary){display:block!important}
+  .painel,.card,table,.pess{break-inside:avoid}
+  .wrap{max-width:none;padding:0}
+}
 </style>
 </head>
 <body>
@@ -176,12 +186,13 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       </div>
       <h3 class="gtit">Cozinha</h3>
       <div class="config">
-        <div class="campo"><span class="rot">Turno almoço: quantos postos (mínimo 2)</span>
-          <div class="presets sel" id="chipsA" role="group" aria-label="Postos na cozinha no almoço"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
-          <input type="text" id="nA" inputmode="numeric" autocomplete="off" aria-label="Postos no almoço, digite outro número"></div>
-        <div class="campo"><span class="rot">Turno jantar: quantos postos (mínimo 2)</span>
-          <div class="presets sel" id="chipsJ" role="group" aria-label="Postos na cozinha no jantar"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
-          <input type="text" id="nJ" inputmode="numeric" autocomplete="off" aria-label="Postos no jantar, digite outro número"></div>
+        <div class="campo"><span class="rot">Almoço (5x2): quantas pessoas na cozinha? (pode ser ímpar)</span>
+          <div class="presets sel" id="chipsA" role="group" aria-label="Pessoas na cozinha no almoço"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
+          <input type="text" id="nA" inputmode="numeric" autocomplete="off" aria-label="Pessoas no almoço, digite outro número"></div>
+        <div class="campo"><span class="rot">Jantar (5x2): quantas pessoas na cozinha?</span>
+          <div class="presets sel" id="chipsJ" role="group" aria-label="Pessoas na cozinha no jantar"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
+          <input type="text" id="nJ" inputmode="numeric" autocomplete="off" aria-label="Pessoas no jantar, digite outro número"></div>
+        <div class="campo"><span class="rot">Total na cozinha</span><span id="resumoCoz" class="muted"></span></div>
       </div>
       <div id="entCoz"></div>
       <h3 class="gtit" style="margin-top:26px">Atendimento</h3>
@@ -220,16 +231,18 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
   </section>
 
   <section class="bloco" aria-labelledby="t4">
-    <h2 id="t4">3. Monte sua equipe nova, pessoa a pessoa (opcional)</h2>
-    <p class="muted">Quer testar uma equipe mista? Monte sua equipe nova pessoa a pessoa, escolhendo a escala de cada uma (5x2 ou 12x36) e quanto ela trabalha por dia. O simulador refaz a jornada, monta 4 semanas de folgas e mostra o custo dessa equipe mais abaixo, em "Custo da equipe por pessoa". Se preferir, pule esta parte: a comparação lá em cima já está completa.</p>
+    <h2 id="t4">3. Monte do seu jeito (opcional)</h2>
+    <p class="muted">A equipe abaixo já vem preenchida com a sugestão da sua loja. Quer testar uma equipe mista? Mude pessoa a pessoa, escolhendo a escala de cada uma (5x2 ou 12x36) e quanto ela trabalha por dia. O simulador refaz a jornada, monta 4 semanas de folgas e mostra o custo dessa equipe mais abaixo, em "Custo da equipe por pessoa". Se preferir, pule esta parte: a comparação lá em cima já está completa.</p>
     <div class="painel">
       <div class="config">
         <div class="campo"><span class="rot">Mulheres</span><span>Domingo sim, domingo não (art. 386 da CLT), em qualquer escala.</span></div>
       </div>
+      <div id="avEsc"></div>
       <div id="pessoas"></div>
       <div class="presets" style="margin-top:12px">
         <button type="button" id="addP" aria-pressed="false">+ Adicionar colaborador</button>
         <button type="button" id="limP" aria-pressed="false">Limpar</button>
+        <button type="button" id="sugP" aria-pressed="false">Voltar à equipe sugerida</button>
       </div>
     </div>
     <div class="painel" style="margin-top:12px">
@@ -268,6 +281,11 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
     </div>
   </details>
 
+
+  <div id="exportar" style="margin:24px 0 8px;text-align:center">
+    <button type="button" id="btnPdf" style="font:inherit;font-weight:700;padding:14px 28px;border-radius:10px;border:2px solid var(--dourado);background:var(--dourado);color:#102b22;cursor:pointer">Exportar PDF da minha simulação</button>
+    <p class="muted" style="margin:8px 0 0">Abre a janela de impressão: escolha "Salvar como PDF". Sai tudo que você simulou, com a data de hoje.</p>
+  </div>
 
   <div class="rodape">Calculadora de apoio, sujeita a falhas, com valores de referência da rede e da nossa convenção. Cada cidade pode ter a sua, e o resultado não substitui a orientação do jurídico. O jurídico está à disposição para ajudar na formatação dos novos contratos de trabalho e esclarecer orientações.</div>
 </div>
@@ -509,7 +527,9 @@ const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 let team = {}; for (const a of AREAS) team[a] = { n: [0, 0] };
 let P = JSON.parse(JSON.stringify(DEFAULTS));
 let media = 0;
-var diasFree5 = null;
+var diasFree5 = null, pA = 4, pJ = 4;
+const ev = (n) => n + (n % 2);
+function cozPes() { const f = P.fixos, mA = f * nMan('A'), mJ = f * nMan('J'); return { a: Math.max(0, pA - mA), j: Math.max(0, pJ - mJ), mA, mJ, t12: ev(Math.max(0, pA - mA) + Math.max(0, pJ - mJ)) }; }
 var POS = 15;                                          // minutos após o fechamento: últimos pedidos e fechamento do setor
 
 function montarEquipe() {
@@ -565,14 +585,14 @@ function marcarChips() {}
 function horasNoturnas() { return 0; }
 function notEquipe() {                                  // horas noturnas por mês: pessoas que terminam depois das 22h x horas depois das 22h x dias
   const ov = (s, e2) => Math.max(0, Math.min(e2, 29 * 60) - Math.max(s, 22 * 60)) / 60;
-  const f = P.fixos, p5 = f * escJ + escKJ, p12 = f * (escA + escJ) + escKA + escKJ;
+  const c = cozPes(), p5 = c.j + c.mJ + escKJ, p12 = c.t12 + c.mA + c.mJ + escKA + escKJ;
   return { '5x2': p5 * ov(fecha + POS - 564, fecha + POS) * P.dias['5x2'], '12x36': p12 * ov(fecha + POS - 720, fecha + POS) * P.dias['12x36'] };
 }
 function equipes() {                                    // mesmas pessoas fixas nas duas escalas, a partir da presença mínima da aba Simular
   const f = P.fixos, t5 = {}, t12 = {};
   for (const a of AREAS) { t5[a] = { n: team[a].n.slice() }; t12[a] = { n: team[a].n.slice() }; }
   const mA = nMan('A'), mJ = nMan('J');
-  t5.coz.n = [f * (escA - mA), f * (escJ - mJ)]; t12.coz.n = [f * (escA - mA), f * (escJ - mJ)];
+  { const c = cozPes(); t5.coz.n = [c.a, c.j]; t12.coz.n = [c.t12 / 2, c.t12 / 2]; }
   t5.man.n = [f * mA, f * mJ]; t12.man.n = [f * mA, f * mJ];       // cozinha: f pessoas fixas por vaga e por turno
   t5.atd.n = [escKA, escKJ]; t12.atd.n = [escKA, escKJ];                    // atendimento: 1 por vaga, freelancer cobre as folgas
   return { '5x2': t5, '12x36': t12 };
@@ -584,13 +604,13 @@ function atualizar() {
   document.getElementById('rPagos').textContent = a5.paid; document.getElementById('rPagos12').textContent = a12.paid;
   document.getElementById('rFolha').textContent = BRL.format(a5.folha); document.getElementById('rFolha12').textContent = BRL.format(a12.folha);
   const cards = document.getElementById('cards');
-  if (!r.paid || !media || typeof escA === 'undefined') { cards.innerHTML = '<div class="card"><p>Informe a média salarial e ao menos 1 colaborador para ver o custo.</p></div>'; return; }
+  if (!r.paid || !media || typeof escA === 'undefined') { cards.innerHTML = '<div class="alerta"><b>Os valores aparecem aqui assim que você informar o salário médio da sua cozinha e atendimento.</b><p style="margin:8px 0 0">Preencha o campo "Salário médio" na parte 1 (Dados da sua loja). <button type="button" id="irMedia" style="font:inherit;padding:6px 14px;border-radius:8px;cursor:pointer">Ir para o campo</button></p></div>'; const b = document.getElementById('irMedia'); if (b) b.addEventListener('click', () => { const m = document.getElementById('media'); m.scrollIntoView({ block: 'center', behavior: 'smooth' }); m.focus(); }); return; }
   const menor = r['12x36'].total < r['5x2'].total ? '12x36' : '5x2';
   const c5 = r['5x2'], c12 = r['12x36'], d = c12.total - c5.total, p = d / c5.total * 100, alta = d > 0;
   const L = (nome, x, y, extra) => '<tr><td>' + nome + '</td><td class="c5">' + x + '</td><td class="c12">' + y + '</td></tr>';
   const M = (nome, x, y) => L(nome, BRL.format(x), BRL.format(y));
   const sub = (nome) => '<tr class="gp"><td colspan="3">' + nome + '</td></tr>';
-  const f2 = P.fixos * (escA + escJ);
+  const f2 = pA + pJ;
   const horas5 = fmtNum(Math.round(P.dias['5x2'] === 22 ? 42 : 42)) + 'h';
   cards.innerHTML = '<table class="cmp"><thead><tr><th></th><th class="c5">5x2' + (c5.total <= c12.total ? ' <span class="etiqueta ouro">menor custo</span>' : '') + '</th><th class="c12">12x36' + (c12.total < c5.total ? ' <span class="etiqueta ouro">menor custo</span>' : '') + '</th></tr></thead><tbody>' +
     sub('Equipe e jornada') +
@@ -611,7 +631,7 @@ function atualizar() {
 document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
 document.getElementById('passe').value = fmtNum(P.passe);
 document.getElementById('passe').addEventListener('input', (e) => { P.passe = parse(e.target.value); atualizar(); });
-document.getElementById('media').addEventListener('input', (e) => { media = parse(e.target.value); marcarChips(); atualizar(); });
+document.getElementById('media').addEventListener('input', (e) => { media = parse(e.target.value); marcarChips(); atualizar(); if (typeof preencherSugerida === 'function' && !eqManual) preencherSugerida(); });
 montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar();
 
 // ---------- Escala por posto ----------
@@ -800,16 +820,16 @@ function atualizarEscala() {
   msg += avisosLoja(pl);
   document.getElementById('cobertura').innerHTML = msg;
   // calendário: as duas escalas lado a lado, com as mesmas pessoas fixas da comparação
-  const fx = P.fixos, grupos = [['Cozinha almoço', fx * (escA - nMan('A')), 'A'], ['Cozinha jantar', fx * (escJ - nMan('J')), 'J'], ['Manipulação almoço', fx * nMan('A'), 'M'], ['Manipulação jantar', fx * nMan('J'), 'M'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
-  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F', min: tp === 'A' ? escA : tp === 'J' ? escJ : 1 }); });
+  const fx = P.fixos, grupos = [['Cozinha almoço', cozPes().a, 'A'], ['Cozinha jantar', cozPes().j, 'J'], ['Manipulação almoço', fx * nMan('A'), 'M'], ['Manipulação jantar', fx * nMan('J'), 'M'], ['Atendimento almoço', escKA, 'T'], ['Atendimento jantar', escKJ, 'T']].filter((g) => g[1] > 0);
+  const pess = []; grupos.forEach(([nome, n, tp], gi) => { for (let k = 0; k < n; k++) pess.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : ''), g: gi, tp, sexo: 'F', min: tp === 'A' ? Math.max(1, Math.floor(pA / P.fixos)) : tp === 'J' ? Math.max(1, Math.floor(pJ / P.fixos)) : 1 }); });
   const cal5 = gerarCalendario(pess.map((p) => ({ esc: '5x2', sexo: p.sexo, g: p.g, min: p.min })), 4, nDom);
   const AB = []; for (let k = 0; k < 28; k++) AB.push(k % 2 === 0 ? 'A' : 'B');
   const l5 = pess.map((p, i) => ({ nome: p.nome + ' · 5x2', dias: cal5[i], desc: false }));
-  const g12 = [['Cozinha', fx * (escA + escJ - nMan('A') - nMan('J'))], ['Manipulação', fx * (nMan('A') + nMan('J'))], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
+  const g12 = [['Cozinha', cozPes().t12], ['Manipulação', fx * (nMan('A') + nMan('J'))], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
   g12.forEach(([nome, n]) => { for (let k = 0; k < n; k++) l12.push({ nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 12x36', dias: AB.map((x, d) => (d + k) % 2 === 0), letras: AB.map((x, d) => ((d + k) % 2 === 0 ? 'A' : 'B')) }); r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' fixas em A e B, ' + (n === 1 ? 'a loja fica sem ela em dias alternados' : Math.floor(n / 2) + ' a ' + Math.ceil(n / 2) + ' presentes por dia, cobrindo almoço e jantar no turno de 12h') + '.</li>'; });
   r12 += '</ul>';
   const presDia = (cal, g) => { const r = []; for (let k = 0; k < 28; k++) r.push(pess.reduce((s, p, i) => s + (p.g === g && cal[i][k] ? 1 : 0), 0)); return r; };
-  const minPres = (g) => (grupos[g][2] === 'T' || grupos[g][2] === 'M' ? 1 : (grupos[g][2] === 'A' ? escA : escJ));
+  const minPres = (g) => (grupos[g][2] === 'T' || grupos[g][2] === 'M' ? 1 : (grupos[g][2] === 'A' ? Math.max(1, Math.floor(pA / P.fixos)) : Math.max(1, Math.floor(pJ / P.fixos))));
   let ds = '', total = { A: 0, J: 0, T: 0 }, h12 = '';
   const calMapa = {};
   pess.forEach((p, i) => { (calMapa[p.g] = calMapa[p.g] || []).push(cal5[i]); });
@@ -841,18 +861,24 @@ function atualizarEscala() {
     '<div></div><div class="v" style="grid-column:2/5"><span class="tag ' + (okLim ? '' : 'no') + '">' + (okLim ? '✓ Dentro do limite de ' + lim + 'h (almoço e cafés fora da conta)' : 'Acima do limite de ' + lim + 'h') + '</span></div>';
   atualizar();
 }
-function setTurnos(a, j, ka, kj) {
-  escA = Math.max(2, Math.min(20, Math.floor(a) || 2)); escJ = Math.max(2, Math.min(20, Math.floor(j) || 2)); escKA = Math.max(0, Math.min(3, Math.floor(ka) || 0)); escKJ = Math.max(0, Math.min(3, Math.floor(kj) || 0));
-  [['chipsA', escA], ['chipsJ', escJ], ['chipsKA', escKA], ['chipsKJ', escKJ]].forEach(([id, n]) => document.querySelectorAll('#' + id + ' button').forEach((x) => x.setAttribute('aria-pressed', +x.dataset.n === n ? 'true' : 'false')));
-  document.getElementById('nA').value = escA; document.getElementById('nJ').value = escJ;
-  construirPosts(); atualizarEscala();
+function resumoCozinha() {
+  const e = document.getElementById('resumoCoz'), tot = pA + pJ;
+  const chip = (id, v) => { const c = document.getElementById(id); if (!c) return; c.innerHTML = [2, 3, 4, 5, 6, 8, 10, 12].map((n) => '<button type="button" data-n="' + n + '" aria-pressed="' + (n === v) + '">' + n + '</button>').join(''); };
+  chip('chipsA', pA); chip('chipsJ', pJ);
+  if (e) e.innerHTML = '<b>' + tot + ' pessoas contratadas na 5x2</b> (' + pA + ' no almoço + ' + pJ + ' no jantar). ' + (tot % 2 ? '<b style="color:var(--dourado)">Na 12x36 o número precisa ser par: o simulador usa ' + ev(tot) + ' (1 a mais).</b> ' : 'Na 12x36 são as mesmas ' + tot + ', ') + (tot % 2 ? 'Ficam' : 'ficam') + ' em A e B, com ' + ev(tot) / 2 + ' trabalhando por dia no turno único de 12h.';
 }
-document.getElementById('chipsA').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(+b.dataset.n, escJ, escKA, escKJ); });
-document.getElementById('chipsJ').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(escA, +b.dataset.n, escKA, escKJ); });
-document.getElementById('chipsKA').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(escA, escJ, +b.dataset.n, escKJ); });
-document.getElementById('chipsKJ').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(escA, escJ, escKA, +b.dataset.n); });
-document.getElementById('nA').addEventListener('change', (e) => { if (parse(e.target.value)) setTurnos(parse(e.target.value), escJ, escKA, escKJ); else e.target.value = escA; e.target.value = escA; });
-document.getElementById('nJ').addEventListener('change', (e) => { if (parse(e.target.value)) setTurnos(escA, parse(e.target.value), escKA, escKJ); else e.target.value = escJ; e.target.value = escJ; });
+function setTurnos(a, j, ka, kj) {
+  pA = Math.max(1, Math.min(40, Math.floor(a) || 1)); pJ = Math.max(1, Math.min(40, Math.floor(j) || 1)); escA = Math.max(1, Math.ceil(pA / P.fixos)); escJ = Math.max(1, Math.ceil(pJ / P.fixos)); escKA = Math.max(0, Math.min(3, Math.floor(ka) || 0)); escKJ = Math.max(0, Math.min(3, Math.floor(kj) || 0));
+  [['chipsKA', escKA], ['chipsKJ', escKJ]].forEach(([id, n]) => document.querySelectorAll('#' + id + ' button').forEach((x) => x.setAttribute('aria-pressed', +x.dataset.n === n ? 'true' : 'false')));
+  document.getElementById('nA').value = pA; document.getElementById('nJ').value = pJ; resumoCozinha();
+  construirPosts(); atualizarEscala(); if (typeof preencherSugerida === 'function' && !eqManual) preencherSugerida();
+}
+document.getElementById('chipsA').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(+b.dataset.n, pJ, escKA, escKJ); });
+document.getElementById('chipsJ').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(pA, +b.dataset.n, escKA, escKJ); });
+document.getElementById('chipsKA').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(pA, pJ, +b.dataset.n, escKJ); });
+document.getElementById('chipsKJ').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setTurnos(pA, pJ, escKA, +b.dataset.n); });
+document.getElementById('nA').addEventListener('change', (e) => { const v = parse(e.target.value); if (v) setTurnos(v, pJ, escKA, escKJ); e.target.value = pA; });
+document.getElementById('nJ').addEventListener('change', (e) => { const v = parse(e.target.value); if (v) setTurnos(pA, v, escKA, escKJ); e.target.value = pJ; });
 document.getElementById('nDom').addEventListener('change', () => atualizarEscala());
 
 (function () {
@@ -881,7 +907,7 @@ document.getElementById('nDom').addEventListener('change', () => atualizarEscala
   g.addEventListener('mouseleave', () => { tip.hidden = true; });
   document.addEventListener('scroll', () => { tip.hidden = true; }, true);
 })();
-document.getElementById('nA').value = escA; document.getElementById('nJ').value = escJ;
+document.getElementById('nA').value = pA; document.getElementById('nJ').value = pJ; resumoCozinha();
 construirPosts(); atualizarEscala();
 
 // ---------- Equipe híbrida ----------
@@ -905,36 +931,51 @@ function calHtml(linhas, semanas, contar) {
 }
 let eq = [];
 const limiteH = () => 42;
+let eqManual = false, uidP = 0;
+function preencherSugerida() {
+  const f = P.fixos, nomes = [], sal = media || 0;
+  const add = (nome, fn2) => nomes.push({ nome, sexo: 'F', fn: fn2, esc: '', sal, dias: 5, hdia: 8.4 });
+  for (let k = 0; k < pA; k++) add('Cozinha almoço ' + (k + 1), 'coz');
+  for (let k = 0; k < pJ; k++) add('Cozinha jantar ' + (k + 1), 'coz');
+  for (let k = 0; k < escKA + escKJ; k++) add('Atendimento ' + (k + 1), 'atd');
+  eq = nomes; eqManual = false; montarPessoas(); atualizarHibrida();
+}
 function montarPessoas() {
   const box = document.getElementById('pessoas'); box.innerHTML = '';
   eq.forEach((p, i) => {
+    if (p.uid == null) p.uid = ++uidP;
     const d = document.createElement('div'); d.className = 'pess';
     const op = (v, tx, cur) => '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + tx + '</option>';
     d.innerHTML = '<button type="button" class="rm" aria-label="Remover ' + p.nome + '" aria-pressed="false">Remover</button><div class="pgrid">' +
       '<label>Nome<input type="text" data-k="nome" value="' + p.nome.replace(/"/g, '') + '"></label>' +
       '<label>Sexo<select data-k="sexo">' + op('F', 'Mulher', p.sexo) + op('M', 'Homem', p.sexo) + '</select></label>' +
-      '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', p.fn) + op('atd', 'Atendimento', p.fn) + '</select></label>' +
-      '<label>Escala nova<select data-k="esc">' + op('5x2', '5x2', p.esc) + op('12x36', '12x36 adaptada', p.esc) + '</select></label>' +
+      '<label>Função<select data-k="fn">' + op('coz', 'Cozinha', p.fn) + op('man', 'Manipulação (tempo integral)', p.fn) + op('atd', 'Atendimento', p.fn) + '</select></label>' +
+      '<label' + (p.esc || p.fn === 'man' ? '' : ' style="outline:3px solid #e8a317;border-radius:8px;padding:4px"') + '>Escala nova' + (p.esc || p.fn === 'man' ? '' : ' <b style="color:#e8a317">(escolha a jornada)</b>') + '<select data-k="esc">' + (p.fn === 'man' ? op('5x2', '5x2 fixa, entra às 8h', '5x2') : (p.esc ? '' : '<option value="" selected>Escolha a jornada</option>') + op('5x2', '5x2', p.esc) + op('12x36', '12x36 adaptada', p.esc)) + '</select></label>' +
       '<label>Salário (R$)<input type="text" inputmode="decimal" data-k="sal" value="' + (p.sal ? fmtNum(p.sal) : '') + '"></label>' +
       '<label>Hoje: dias por semana<input type="text" inputmode="numeric" data-k="dias" value="' + p.dias + '"></label>' +
-      '<label>Hoje: horas por dia<input type="text" inputmode="decimal" data-k="hdia" value="' + fmtNum(p.hdia) + '"></label></div><div class="pres" id="pr-' + i + '"></div>';
+      '<label>Hoje: horas por dia<input type="text" inputmode="decimal" data-k="hdia" value="' + fmtNum(p.hdia) + '"></label></div><div class="pres" id="pr-' + p.uid + '"></div>';
     d.querySelectorAll('[data-k]').forEach((el) => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
       const k = el.dataset.k; const v = el.value;
       p[k] = k === 'nome' ? v : (k === 'sal' || k === 'hdia' || k === 'dias') ? parse(v) : v;
       if (k === 'dias') p.dias = Math.min(7, p.dias);
-      atualizarHibrida(false);
+      if (k === 'fn' && v === 'man') p.esc = '5x2'; eqManual = true; if (k === 'esc' || k === 'fn') { montarPessoas(); } atualizarHibrida(false);
     }));
     d.querySelectorAll('input[data-k="sal"]').forEach(mascaraMoeda);
-    d.querySelector('.rm').addEventListener('click', () => { eq.splice(i, 1); montarPessoas(); atualizarHibrida(false); });
+    d.querySelector('.rm').addEventListener('click', () => { eq.splice(i, 1); eqManual = true; montarPessoas(); atualizarHibrida(false); });
     box.appendChild(d);
   });
 }
 function atualizarHibrida() {
+  const cheio = eq, pend = cheio.filter((p) => !p.esc); eq = cheio.filter((p) => p.esc);
+  try { atualizarHibridaCore(); } finally { eq = cheio; }
+  const aviso = document.getElementById('avEsc'); if (aviso) aviso.innerHTML = pend.length ? '<div class="alerta"><b>Escolha a jornada de ' + pend.length + (pend.length === 1 ? ' pessoa' : ' pessoas') + ' (5x2 ou 12x36)</b> nos campos destacados em amarelo. O custo e o calendário só contam quem já tem jornada.</div>' : '';
+}
+function atualizarHibridaCore() {
   const lim = limiteH(), nDom = +document.getElementById('nDom').value;
   document.getElementById('avDom').textContent = nDom > 3 ? 'Atenção: a Lei 10.101 (art. 6º) pede domingo de folga ao menos 1 vez a cada 3 semanas no comércio em geral. Acima disso pode haver pagamento em dobro; confirme com a convenção coletiva da sua cidade.' : '';
   let obs6 = false, obs8 = false, obsCorte = false;
   eq.forEach((p, i) => {
-    const el = document.getElementById('pr-' + i); if (!el) return;
+    const el = document.getElementById('pr-' + p.uid); if (!el) return;
     const sem = p.dias * p.hdia; let t = '<p>Hoje: ' + fmtNum(p.dias) + ' dias × ' + fmtNum(p.hdia) + 'h = <b>' + fh(sem * 60) + '</b> por semana.</p>';
     if (p.esc === '5x2') {
       const j = jornada5x2(p.dias, p.hdia, lim);
@@ -976,12 +1017,13 @@ function atualizarHibrida() {
   document.getElementById('obsH').innerHTML = o ? '<div class="aviso">' + o + '</div>' : '';
 }
 document.getElementById('nDom').addEventListener('change', () => atualizarHibrida());
-document.getElementById('addP').addEventListener('click', () => { eq.push({ nome: 'Colaborador ' + (eq.length + 1), sexo: 'F', fn: 'coz', esc: '5x2', sal: media || 0, dias: 6, hdia: 6 }); montarPessoas(); atualizarHibrida(); });
+document.getElementById('addP').addEventListener('click', () => { eq.push({ nome: 'Colaborador ' + (eq.length + 1), sexo: 'F', fn: 'coz', esc: '5x2', sal: media || 0, dias: 6, hdia: 6 }); eqManual = true; montarPessoas(); atualizarHibrida(); });
 
-document.getElementById('limP').addEventListener('click', () => { eq = []; montarPessoas(); atualizarHibrida(); });
+document.getElementById('limP').addEventListener('click', () => { eq = []; eqManual = true; montarPessoas(); atualizarHibrida(); });
+document.getElementById('sugP').addEventListener('click', preencherSugerida);
 // o limite e as premissas também alteram a conta híbrida
 const _at = atualizar; atualizar = function () { _at(); if (typeof atualizarHibrida === 'function' && document.getElementById('cardsH')) atualizarHibrida(); };
-montarPessoas(); atualizarHibrida();
+preencherSugerida();
 
 // ---------- Abas e ligação simulação -> orçamento ----------
 
@@ -1010,7 +1052,7 @@ function mascaraMoeda(el) {
 }
 ['media', 'passe'].forEach((id) => mascaraMoeda(document.getElementById(id)));
 function equipeDaSimulacao() {
-  team.coz.n = [P.fixos * (escA - nMan('A')), P.fixos * (escJ - nMan('J'))]; team.man.n = [P.fixos * nMan('A'), P.fixos * nMan('J')]; team.atd.n = [escKA, escKJ];
+  team.coz.n = [cozPes().a, cozPes().j]; team.man.n = [P.fixos * nMan('A'), P.fixos * nMan('J')]; team.atd.n = [escKA, escKJ];
   preencherEquipe(); atualizar();
 }
 const _ae = atualizarEscala; atualizarEscala = function () { _ae(); equipeDaSimulacao(); };
@@ -1019,15 +1061,24 @@ equipeDaSimulacao();
 // ---------- Custo da escala simulada (soma os dias descobertos) ----------
 function cardSimulada() {
   const el = document.getElementById('cardSim'); if (!el) return;
-  const f = P.fixos, fa = f * escA, fj = f * escJ, tot = fa + fj, r1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+  const f = P.fixos, fa = pA, fj = pJ, tot = fa + fj, r1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
   const lin = (nome, a, b, c) => '<tr><td>' + nome + '</td><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>';
   el.innerHTML = '<div class="card" style="grid-column:1/-1"><table class="tb"><thead><tr><th>Cozinha</th><th>Presença mínima</th><th>Pessoas fixas na 5x2</th><th>Pessoas fixas na 12x36</th></tr></thead><tbody>' +
-    lin('Turno almoço', escA + ' por dia', fa, '–') + lin('Turno jantar', escJ + ' por dia', fj, '–') + lin('Total', '', tot, tot) +
-    lin('Quem está na loja por dia', '', '≈ ' + r1(fa * 5 / 7) + ' no almoço e ≈ ' + r1(fj * 5 / 7) + ' no jantar', (tot / 2) + ' nos dois turnos (A e B se alternam)') +
+    lin('Turno almoço', escA + ' por dia', fa, '–') + lin('Turno jantar', escJ + ' por dia', fj, '–') + lin('Total', '', tot, ev(tot)) +
+    lin('Quem está na loja por dia', '', '≈ ' + r1(fa * 5 / 7) + ' no almoço e ≈ ' + r1(fj * 5 / 7) + ' no jantar', (ev(tot) / 2) + ' nos dois turnos (A e B se alternam)') +
     '</tbody></table><p class="muted" style="margin:10px 0 0">Na 5x2, cada turno precisa de ' + f + ' pessoas fixas para cada vaga de presença: uma cobre as folgas da outra. Na 12x36, as mesmas pessoas cobrem almoço e jantar no turno de 12h, e metade delas trabalha em cada dia. As duas escalas usam o mesmo número de pessoas, e o atendimento segue com 1 pessoa por vaga e freelancer nas folgas. A conta usa ' + f + ' por vaga e pode ser ajustada em Premissas.</p></div>';
 }
 const _atCard = atualizar; atualizar = function () { _atCard(); cardSimulada(); };
 cardSimulada();
+
+document.getElementById('btnPdf').addEventListener('click', () => {
+  const ant = document.title, d = new Date().toLocaleDateString('pt-BR');
+  document.title = 'Simulação de escala Royal Parma - ' + d.replace(/\//g, '-');
+  const topo = document.createElement('p'); topo.className = 'muted'; topo.id = 'dataPdf'; topo.style.display = 'none'; topo.textContent = 'Simulação feita em ' + d; document.querySelector('.wrap').prepend(topo);
+  const fim = () => { document.title = ant; const x = document.getElementById('dataPdf'); if (x) x.remove(); window.removeEventListener('afterprint', fim); };
+  window.addEventListener('afterprint', fim);
+  try { window.print(); } catch (e) { alert('Não foi possível abrir a impressão aqui. Abra o simulador no navegador e tente de novo.'); fim(); }
+});
 </script>
 </body>
 </html>
