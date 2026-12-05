@@ -190,6 +190,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <div class="config" style="margin-top:12px">
       <div class="campo">
         <label class="rot" for="media" style="flex-direction:row;font-size:15px">Média salarial da sua loja (R$)</label>
+        <div class="presets sel" id="chipsMedia" role="group" aria-label="Escolha a média salarial ou digite outro valor"><button type="button" data-v="1850" aria-pressed="false">R$ 1.850</button><button type="button" data-v="1900" aria-pressed="false">R$ 1.900</button><button type="button" data-v="2000" aria-pressed="false">R$ 2.000</button><button type="button" data-v="2100" aria-pressed="false">R$ 2.100</button><button type="button" data-v="outro" aria-pressed="false">Outro valor (digitar)</button></div>
         <input type="text" id="media" inputmode="decimal" autocomplete="off" aria-describedby="dicaMedia">
         <span class="muted" id="dicaMedia">Média dos salários dos colaboradores que entram na conta. Todos os cálculos seguem esse valor.</span>
       </div>
@@ -609,7 +610,16 @@ function montarPremissas() {
   }
 }
 function linha(rot, v) { return '<dt>' + rot + '</dt><dd>' + BRL.format(v) + '</dd>'; }
-function marcarChips() {}
+let mediaOutro = false;
+function marcarChips() {
+  const v = Math.round(media || 0), fixo = [1850, 1900, 2000, 2100].includes(v) && !mediaOutro;
+  document.querySelectorAll('#chipsMedia button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === 'outro' ? String(!fixo && (v > 0 || mediaOutro)) : String(fixo && +b.dataset.v === v)));
+}
+document.getElementById('chipsMedia').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return; const el = document.getElementById('media');
+  if (b.dataset.v === 'outro') { mediaOutro = true; el.focus(); el.select(); marcarChips(); return; }
+  mediaOutro = false; el.value = 'R$ ' + b.dataset.v + ',00'; el.dispatchEvent(new Event('input', { bubbles: true }));
+});
 
 function horasNoturnas() { return 0; }
 function notEquipe() {                                  // horas noturnas por mês: pessoas que terminam depois das 22h x horas depois das 22h x dias
@@ -660,7 +670,7 @@ function atualizar() {
 document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
 document.getElementById('passe').value = fmtNum(P.passe);
 document.getElementById('passe').addEventListener('input', (e) => { P.passe = parse(e.target.value); atualizar(); });
-document.getElementById('media').addEventListener('input', (e) => { media = parse(e.target.value); marcarChips(); atualizar(); if (typeof preencherSugerida === 'function' && !eqManual) preencherSugerida(); });
+document.getElementById('media').addEventListener('input', (e) => { if (e.isTrusted) mediaOutro = true; media = parse(e.target.value); marcarChips(); atualizar(); if (typeof preencherSugerida === 'function' && !eqManual) preencherSugerida(); });
 montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar();
 
 // ---------- Escala por posto ----------
