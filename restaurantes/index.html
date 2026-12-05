@@ -147,6 +147,7 @@ td:first-child{font-weight:700}
     <button class="chip" onclick="copiaSeg()">Copiar a segunda para todos os dias</button></div>
   <div class="note" style="margin:0 0 12px">Se o seu horário é diferente, mude o horário de cada dia abaixo. Você pode ajustar tudo.</div>
   <div id="dias"></div>
+  <div style="display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:16px;align-items:end;margin:18px 0 6px"><div><label>A equipe chega antes de abrir para o cliente</label><select id="ant"><option value="0">No mesmo horário que abre</option><option value="30">30 min antes</option><option value="60" selected>1 hora antes</option><option value="90">1h30 antes</option><option value="120">2 horas antes</option><option value="180">3 horas antes</option></select></div><div class="warn" id="antf" style="margin:0"></div></div>
   <div class="note">Dia fechado: deixe abre e fecha iguais. Fecha depois da meia-noite? Escolha 00:00 (+1), 01:00 (+1) e assim por diante.</div>
 </section>
 
@@ -260,7 +261,7 @@ function plano(esc,hd,wk){
  const open=hd.map(h=>h>0),hmax=Math.max(...hd,0),vs=[];let fixos=0,freeDias=0,fixoDias=0,vtDias=0;
  vagas.forEach(v=>{
   const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,Nn=Math.max(v.N||1,esc=='12x36'?Math.ceil(v.p/(2*s)):esc=='5x2'?Math.ceil(v.p/(1.4*s)):esc=='hib'?Math.ceil(v.p/s):0),need=Nn*s,rows=[];
-  const abre=Math.min(...D.map((_,i)=>open[i]?+$('a'+i).value:99));
+  const abre=Math.min(...D.map((_,i)=>open[i]?+$('a'+i).value:99))-(+$('ant').value||0)/60;
   const jan=k=>[abre+k*len,Math.min(abre+hmax,abre+(k+1)*len)];
   const cob=Array(7).fill(0),exig=D.map((_,i)=>open[i]?need:0);
   const push=(lab,sub,tipo,cells,pessoa,sc,hire,vt)=>{rows.push({lab,sub,tipo,cells,hire:!!(hire&&pessoa)});if(pessoa&&vt!==false)vtDias+=cells.filter(c=>c=='T'||c=='B').length;if(!sc)cells.forEach((c,i)=>{if(c=='T'||c=='B'||c=='L')cob[i]++;});
@@ -296,7 +297,7 @@ function custos(pl,hd){
  const sal=+$('sal').value||0,enc=(+$('enc').value||0)/100,ben=+$('ben').value||0,dia=+$('dia').value||0;
  const pas=+$('pas').value||0,vt=(pl.vtDiasSem||0)*sem*2*pas,cp=sal*(1+enc)+ben,folha=pl.fixos*cp+vt,free=pl.freeDiasSem*sem*dia;
  // adicional noturno (22h às 5h) sobre as horas da equipe fixa
- let nh=0;D.forEach((_,i)=>{if(hd[i]<=0)return;const a=+$('a'+i).value,f=+$('f'+i).value;nh+=Math.max(0,Math.min(f,29)-Math.max(a,22))+Math.max(0,Math.min(f,5)-Math.max(a,0));});
+ let nh=0;D.forEach((_,i)=>{if(hd[i]<=0)return;const a=+$('a'+i).value-(+$('ant').value||0)/60,f=+$('f'+i).value;nh+=Math.max(0,Math.min(f,29)-Math.max(a,22))+Math.max(0,Math.min(f,5)-Math.max(a,0));});
  const pessoasPorVaga=pl.vs.reduce((a,o)=>a+o.N,0),share=(pl.fixoDiasSem+pl.freeDiasSem)?pl.fixoDiasSem/(pl.fixoDiasSem+pl.freeDiasSem):0;
  const noturno=nh*pessoasPorVaga*sem*share*(sal/210*0.2)*(1+enc);
  return{cp,vt,folha,noturno,free,total:folha+noturno+free};
@@ -316,10 +317,11 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
  {const g=derive();$('postos').innerHTML='<div class="lab" style="margin:16px 0 6px">Quantas pessoas de cada função precisam estar trabalhando ao mesmo tempo?</div><div class="postos">'+g.map(o=>`<div class="pv"><span>${o.n} <small>(${o.p} cadastrado${o.p>1?'s':''})</small></span><select onchange="postoN['${o.k.replace(/'/g,'')}']=+this.value;calc()">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${o.N==n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')+'</div><div class="note" style="margin-top:6px">Se o seu cadastro tem menos gente do que a escala exige (por causa das folgas), o simulador sugere contratar. Cadastre mais colaboradores e a sugestão diminui.</div>'}
  vagas=derive();
  const hd=D.map((d,i)=>Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>$('h'+i).textContent=hd[i]?hd[i]+' h':'fechado');
- let hm=0;hd.forEach(h=>vagas.forEach(v=>hm+=h*(v.N||1)));hm*=sem;
-{const ab=D.map((_,i)=>hd[i]>0?+$('a'+i).value:99),a0=Math.min(...ab);if(a0<99){const I=+$('int').value,f=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('intef').innerHTML='<b>Efeito no horário:</b> na 5x2 e na híbrida, quem entra às '+f(a0)+' sai às <b>'+f(a0+8.4+I/60)+'</b> com intervalo de '+(I==60?'1 hora':'30 min')+(I==60?' (com 30 min a saída antecipa para '+f(a0+8.4+.5)+')':' (com 1 hora a saída vai para '+f(a0+8.4+1)+')')+'. Na 12x36 o horário não muda, porque o intervalo sai das 12 horas do turno. Use o intervalo que a convenção coletiva da sua cidade permite.'}}
- const todos={},cs={},par={};Object.keys(NOMES).forEach(k=>{const a=plano(k,hd,1),b=plano(k,hd,2),sel=(wk=='m'||wk%2==1)?a:b;par[k]={a,b};
-   todos[k]=Object.assign({},sel,{freeDiasSem:(a.freeDiasSem+b.freeDiasSem)/2,fixoDiasSem:(a.fixoDiasSem+b.fixoDiasSem)/2,fixos:a.fixos,vtDiasSem:(a.vtDias+b.vtDias)/2});cs[k]=custos(todos[k],hd);});
+ const ANT=(+$('ant').value||0)/60,hdT=hd.map(h=>h>0?h+ANT:0);{const ab0=Math.min(...D.map((_,i)=>hd[i]>0?+$('a'+i).value:99));const fh2=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('antf').innerHTML=ab0<99?(ANT?'A equipe chega às <b>'+fh2(ab0-ANT)+'</b> para preparar tudo e o cliente começa a comprar às <b>'+fh2(ab0)+'</b>. O tempo de preparação entra nas horas pagas e na escala.':'A equipe chega no mesmo horário em que o restaurante abre: <b>'+fh2(ab0)+'</b>.'):''}
+ let hm=0;hdT.forEach(h=>vagas.forEach(v=>hm+=h*(v.N||1)));hm*=sem;
+{const ab=D.map((_,i)=>hd[i]>0?+$('a'+i).value:99),a0=Math.min(...ab);if(a0<99){const I=+$('int').value,f=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('intef').innerHTML='<b>Efeito no horário:</b> na 5x2 e na híbrida, quem entra às '+f(a0-ANT)+' sai às <b>'+f(a0-ANT+8.4+I/60)+'</b> com intervalo de '+(I==60?'1 hora':'30 min')+(I==60?' (com 30 min a saída antecipa para '+f(a0-ANT+8.4+.5)+')':' (com 1 hora a saída vai para '+f(a0-ANT+8.4+1)+')')+'. Na 12x36 o horário não muda, porque o intervalo sai das 12 horas do turno. Use o intervalo que a convenção coletiva da sua cidade permite.'}}
+ const todos={},cs={},par={};Object.keys(NOMES).forEach(k=>{const a=plano(k,hdT,1),b=plano(k,hdT,2),sel=(wk=='m'||wk%2==1)?a:b;par[k]={a,b};
+   todos[k]=Object.assign({},sel,{freeDiasSem:(a.freeDiasSem+b.freeDiasSem)/2,fixoDiasSem:(a.fixoDiasSem+b.fixoDiasSem)/2,fixos:a.fixos,vtDiasSem:(a.vtDias+b.vtDias)/2});cs[k]=custos(todos[k],hdT);});
  hm+=todos[scale].hPicoSem*sem;
  // comparativo
  const ok=k=>k!='free';const min=Math.min(...Object.keys(cs).filter(ok).map(k=>cs[k].total));
@@ -346,7 +348,7 @@ function calc(){const _v=derive().map(v=>v.n),_pf=x=>x.toLowerCase().normalize('
     h=`<div class="jor"><div><b>${fmin(dia*5)}</b><span>5 dias de 8h24 por semana</span></div><div><b>${fmin(pres)}</b><span>tempo no restaurante por dia: 8h24 mais ${INT} min de intervalo${c5?', café de 15 min dentro da jornada':''}</span></div><div><b>${dia*5<=42*60?'42h':'passa'}</b><span>limite semanal de 42h. Como 8h24 passa de 8h por dia, a jornada diária maior exige convenção ou acordo coletivo.</span></div></div>`;}
   $('jor').innerHTML=h;}
  // avisos
- const av=[];const hmaxd=Math.max(...hd);
+ const av=[];const hmaxd=Math.max(...hdT);
  if(scale=='12x36'&&hmaxd>12)av.push('O restaurante abre mais de 12 h por dia. Quando sobram poucas horas além do turno de 12 h, elas são cobertas por freelancer; quando sobram 4 h ou mais, entra um 2º turno. Se quiser evitar isso, ajuste o horário de funcionamento.');
  if(scale=='12x36')av.push('Na 12x36 a semana seguinte inverte as equipes: quem trabalhou Seg, Qua, Sex e Dom passa a trabalhar Ter, Qui e Sáb.');
  if(scale=='5x2')av.push('5x2: jornada de 8h24 por dia, 42 h por semana. A folga de cada pessoa é distribuída para manter o posto coberto; confira o descanso semanal remunerado de domingo com o seu contador.');
@@ -357,6 +359,6 @@ const nm=vagas.reduce((s,v)=>s+(v.m||0),0);
  const sem_cob=pl.vs.some(o=>o.falta.some(x=>x>0));if(sem_cob)av.push('<b style="color:var(--red)">Há postos sem cobertura em alguns dias.</b> Veja os dias marcados em vermelho.');
  $('alerts').innerHTML=av.map(a=>`<div class="warn">${a}</div>`).join('');
 }
-['nome','cid','sal','enc','ben','pas','dia','int','cfc','cfl','cf5'].forEach(id=>$(id).oninput=$(id).onchange=calc);
+['nome','cid','sal','enc','ben','pas','ant','dia','int','cfc','cfl','cf5'].forEach(id=>$(id).oninput=$(id).onchange=calc);
 dias();vg();picos();$('pa4').value=19;$('pf4').value=23;$('pn4').value=2;$('pa5').value=19;$('pf5').value=23;$('pn5').value=2;rg();calc();
 </script></body></html>
