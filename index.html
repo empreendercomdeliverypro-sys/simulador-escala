@@ -936,7 +936,7 @@ function mascaraMoeda(el) {
     const i = bruto.indexOf(','), temVirg = i >= 0;
     const inteiro = (temVirg ? bruto.slice(0, i) : bruto).replace(/^0+(?=\d)/, '') || '0';
     const cents = temVirg ? bruto.slice(i + 1).replace(/,/g, '').slice(0, 2) : '';
-    const milhar = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const milhar = inteiro;
     el.value = 'R$ ' + milhar + ',' + (cents + '00').slice(0, 2);
     const pos = 3 + milhar.length + (cents.length ? 1 + cents.length : 0);
     try { el.setSelectionRange(pos, pos); } catch (e) {}
