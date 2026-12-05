@@ -504,6 +504,7 @@ function preencherEquipe() {
     document.getElementById('n2-' + a).value = team[a].n[1] || '';
   }
 }
+var MONEY = ['fc52', 'fa52', 'fc12', 'fa12', 'fdia'];
 const CAMPOS = [
   ['d52', 'Dias de VT por mês, 5x2', () => P.dias['5x2'], (v) => { P.dias['5x2'] = v; }],
   ['d12', 'Dias de VT por mês, 12x36', () => P.dias['12x36'], (v) => { P.dias['12x36'] = v; }],
@@ -527,6 +528,7 @@ function montarPremissas() {
     const l = document.createElement('label'); l.setAttribute('for', 'p-' + id); l.textContent = rot;
     const i = document.createElement('input'); i.type = 'text'; i.inputMode = 'decimal'; i.id = 'p-' + id; i.value = fmtNum(get());
     i.addEventListener('input', () => { set(parse(i.value)); atualizar(); });
+    if (MONEY.indexOf(id) >= 0) mascaraMoeda(i);
     l.appendChild(i); g.appendChild(l);
   }
 }
@@ -868,6 +870,7 @@ function montarPessoas() {
       if (k === 'dias') p.dias = Math.min(7, p.dias);
       atualizarHibrida(false);
     }));
+    d.querySelectorAll('input[data-k="sal"]').forEach(mascaraMoeda);
     d.querySelector('.rm').addEventListener('click', () => { eq.splice(i, 1); montarPessoas(); atualizarHibrida(false); });
     box.appendChild(d);
   });
