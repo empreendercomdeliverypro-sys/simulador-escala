@@ -157,10 +157,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <h3 class="gtit">Cozinha</h3>
       <div class="config">
         <div class="campo"><span class="rot">Turno almoço: quantos postos (mínimo 2)</span>
-          <div class="presets sel" id="chipsA" role="group" aria-label="Postos na cozinha no almoço"><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
+          <div class="presets sel" id="chipsA" role="group" aria-label="Postos na cozinha no almoço"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
           <input type="text" id="nA" inputmode="numeric" autocomplete="off" aria-label="Postos no almoço, digite outro número"></div>
         <div class="campo"><span class="rot">Turno jantar: quantos postos (mínimo 2)</span>
-          <div class="presets sel" id="chipsJ" role="group" aria-label="Postos na cozinha no jantar"><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
+          <div class="presets sel" id="chipsJ" role="group" aria-label="Postos na cozinha no jantar"><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
           <input type="text" id="nJ" inputmode="numeric" autocomplete="off" aria-label="Postos no jantar, digite outro número"></div>
       </div>
       <div id="entCoz"></div>
@@ -527,14 +527,14 @@ function marcarChips() {}
 function horasNoturnas() { return 0; }
 function notEquipe() {                                  // horas noturnas por mês: pessoas que terminam depois das 22h x horas depois das 22h x dias
   const ov = (s, e2) => Math.max(0, Math.min(e2, 29 * 60) - Math.max(s, 22 * 60)) / 60;
-  const f = P.fixos, p5 = f * (escJ + escKJ), p12 = f * (Math.max(escA, escJ) + Math.max(escKA, escKJ));
+  const f = P.fixos, p5 = f * escJ + escKJ, p12 = f * (escA + escJ) + escKA + escKJ;
   return { '5x2': p5 * ov(fecha - 564, fecha) * P.dias['5x2'], '12x36': p12 * ov(fecha - 720, fecha) * P.dias['12x36'] };
 }
-function equipes() {                                    // pessoas pagas em cada escala para a MESMA presença mínima definida na aba Simular
-  const f = P.fixos, cp = (n) => ({ n }), t5 = {}, t12 = {};
-  for (const a of AREAS) { t5[a] = cp(team[a].n.slice()); t12[a] = cp(team[a].n.slice()); }
-  t5.coz.n = [f * escA, f * escJ]; t5.atd.n = [f * escKA, f * escKJ];
-  t12.coz.n = [f * Math.max(escA, escJ), 0]; t12.atd.n = [f * Math.max(escKA, escKJ), 0];
+function equipes() {                                    // mesmas pessoas fixas nas duas escalas, a partir da presença mínima da aba Simular
+  const f = P.fixos, t5 = {}, t12 = {};
+  for (const a of AREAS) { t5[a] = { n: team[a].n.slice() }; t12[a] = { n: team[a].n.slice() }; }
+  t5.coz.n = [f * escA, f * escJ]; t12.coz.n = [f * escA, f * escJ];       // cozinha: f pessoas fixas por vaga e por turno
+  t5.atd.n = [escKA, escKJ]; t12.atd.n = [escKA, escKJ];                    // atendimento: 1 por vaga, freelancer cobre as folgas
   return { '5x2': t5, '12x36': t12 };
 }
 function atualizar() {
@@ -570,7 +570,7 @@ montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar()
 // ---------- Escala por posto ----------
 const DIAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 let diariasMes = { A: 0, J: 0, T: 0 };
-var abre = 600, fecha = 1380, escT = 720, escA = 3, escJ = 3, escKA = 1, escKJ = 1, escFix = [], posts = [];
+var abre = 600, fecha = 1380, escT = 720, escA = 2, escJ = 2, escKA = 1, escKJ = 1, escFix = [], posts = [];
 const hm = (m) => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mi = m % 60; return String(h).padStart(2, '0') + 'h' + (mi ? String(mi).padStart(2, '0') : ''); };
 const fh = (m) => { m = Math.round(m); const h = Math.floor(m / 60), mi = m % 60; return h + 'h' + (mi ? String(mi).padStart(2, '0') : ''); };
 const X0 = 6 * 60, XW = 18 * 60, pc = (m) => ((m - X0) / XW * 100).toFixed(3) + '%';
@@ -897,7 +897,7 @@ function abrirAba(qual) {
 document.getElementById('tabSim').addEventListener('click', () => abrirAba('sim'));
 document.getElementById('tabOrc').addEventListener('click', () => abrirAba('orc'));
 function equipeDaSimulacao() {
-  team.coz.n = [P.fixos * escA, P.fixos * escJ]; team.atd.n = [P.fixos * escKA, P.fixos * escKJ];
+  team.coz.n = [P.fixos * escA, P.fixos * escJ]; team.atd.n = [escKA, escKJ];
   preencherEquipe(); atualizar();
 }
 const _ae = atualizarEscala; atualizarEscala = function () { _ae(); equipeDaSimulacao(); };
@@ -906,12 +906,12 @@ equipeDaSimulacao();
 // ---------- Custo da escala simulada (soma os dias descobertos) ----------
 function cardSimulada() {
   const el = document.getElementById('cardSim'); if (!el || typeof escA === 'undefined') return;
-  const f = P.fixos, e5 = equipes(), n5 = e5['5x2'], n12 = e5['12x36'];
+  const f = P.fixos, fa = f * escA, fj = f * escJ, tot = fa + fj, r1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
   const lin = (nome, a, b, c) => '<tr><td>' + nome + '</td><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>';
-  el.innerHTML = '<div class="card" style="grid-column:1/-1"><table class="tb"><thead><tr><th></th><th>Presença mínima por dia</th><th>5x2: pessoas fixas</th><th>12x36: pessoas fixas</th></tr></thead><tbody>' +
-    lin('Cozinha almoço', escA, f * escA, '–') + lin('Cozinha jantar', escJ, f * escJ, '–') + lin('Cozinha total', '–', n5.coz.n[0] + n5.coz.n[1], n12.coz.n[0]) +
-    lin('Atendimento almoço', escKA, f * escKA, '–') + lin('Atendimento jantar', escKJ, f * escKJ, '–') + lin('Atendimento total', '–', n5.atd.n[0] + n5.atd.n[1], n12.atd.n[0]) +
-    '</tbody></table><p class="muted" style="margin:10px 0 0">Na 5x2 cada turno precisa de ' + f + ' pessoas fixas para cada vaga (uma cobre as folgas da outra). Na 12x36 o mesmo grupo de A e B cobre o almoço e o jantar no mesmo turno de 12h, então a mesma presença pede metade das pessoas. A conta usa ' + f + ' por vaga e pode ser ajustada em Premissas.</p></div>';
+  el.innerHTML = '<div class="card" style="grid-column:1/-1"><table class="tb"><thead><tr><th>Cozinha</th><th>Presença mínima</th><th>Pessoas fixas na 5x2</th><th>Pessoas fixas na 12x36</th></tr></thead><tbody>' +
+    lin('Turno almoço', escA + ' por dia', fa, '–') + lin('Turno jantar', escJ + ' por dia', fj, '–') + lin('Total', '', tot, tot) +
+    lin('Quem está na loja por dia', '', '≈ ' + r1(fa * 5 / 7) + ' no almoço e ≈ ' + r1(fj * 5 / 7) + ' no jantar', (tot / 2) + ' nos dois turnos (A e B se alternam)') +
+    '</tbody></table><p class="muted" style="margin:10px 0 0">Na 5x2, cada turno precisa de ' + f + ' pessoas fixas para cada vaga de presença: uma cobre as folgas da outra. Na 12x36, as mesmas pessoas cobrem almoço e jantar no turno de 12h, e metade delas trabalha em cada dia. As duas escalas usam o mesmo número de pessoas, e o atendimento segue com 1 pessoa por vaga e freelancer nas folgas. A conta usa ' + f + ' por vaga e pode ser ajustada em Premissas.</p></div>';
 }
 const _atCard = atualizar; atualizar = function () { _atCard(); cardSimulada(); };
 cardSimulada();
