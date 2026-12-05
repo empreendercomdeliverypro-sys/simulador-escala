@@ -91,6 +91,11 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .linhaCoz .bhor{flex:1 1 280px;max-width:380px;background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:14px 16px;align-content:start;gap:10px}
 .linhaCoz .bhor .rot{font-weight:800;font-size:18px;color:#f1ead7;text-transform:none;letter-spacing:0}
 .linhaCoz #addCoz{flex:2 1 460px;margin:0}
+.linhaAtd #sugFr{flex:2 1 440px;margin:0}
+.linhaAtd #addAtd{flex:1 1 300px;margin:0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.linhaCoz .bhor .presets{align-items:flex-start}
+.btnSug{display:inline-flex;flex-direction:column;align-items:flex-start;gap:5px}
+.btnSug em{font-style:normal;font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#1b1b1b;background:#ffd166;border-radius:6px;padding:2px 7px;line-height:1.3}
 #addCoz,#addAtd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:stretch;margin:18px 0 0}
 #addCoz .bcol,#addAtd .bcol{background:var(--superficie);border:1px solid #3d5a4c;border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
 #addCoz .bt,#addAtd .bt{margin:0;font-weight:800;font-size:18px;color:#f1ead7}#addCoz .bs,#addAtd .bs{margin:0 0 4px;font-size:14px;color:var(--cinza)}
@@ -206,13 +211,6 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
   <section class="bloco" aria-labelledby="t3">
     <h2 id="t3">1. Dados da sua loja</h2>
     <p class="muted">Cada posto (uma pessoa em cada turno) pode ser 5x2 ou 12x36. Na 12x36 duas pessoas se alternam e o posto fica sempre coberto, com 12h de turno, 1h de almoço e 2 cafés de 15 min na semana longa (1 na curta), para fechar 42h. Na 5x2 são 8h24 por dia mais 1h de almoço, e o posto fica descoberto nas 2 folgas da pessoa. Os horários vêm sugeridos: escolha os seus, se quiser.</p>
-    <div id="sugFr">
-      <p class="sugt">Sugestão da franqueadora</p>
-      <p>Cozinha, produção e atendimento na <b>12x36</b>. O horário do atendente é definido a partir do <b>fechamento das vendas nos aplicativos</b>: ele sai <b>15 minutos depois</b> do fechamento, para finalizar pedidos e encerrar o dia, e o turno de 12 horas é contado para trás. Exemplo: vendas fecham às <b>22h15</b>, o atendente sai às <b>22h30</b> e entra às <b>10h30</b>.</p>
-      <p class="sugq">QUER SIMULAR CONFORME A SUGESTÃO DA FRANQUEADORA?</p>
-      <div id="sugBtns" role="group" aria-label="Simular conforme a sugestão da franqueadora"><button type="button" data-s="1" aria-pressed="true">Sim, seguir a sugestão</button><button type="button" data-s="0" aria-pressed="false">Não, quero o atendimento na 5x2</button></div>
-      <p id="sugNota" class="muted" style="margin-top:10px"></p>
-    </div>
     <div class="painel">
       <div class="config">
         <div class="campo"><span class="rot">Horário que a loja começa a vender nos aplicativos</span>
@@ -252,7 +250,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       </div>
       <h3 class="gtit">Cozinha</h3>
       <div class="linhaCoz">
-        <div class="campo bhor"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div><span class="muted">Na híbrida você escolhe 12x36 ou 5x2 em cada cartão. Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
+        <div class="campo bhor"><span class="rot">Ver os horários da cozinha na</span><div class="presets sel" id="escDia" role="group" aria-label="Escala para ver os horários"><span class="btnSug"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><em>Sugestão da franqueadora</em></span><button type="button" data-e="5x2" aria-pressed="false">5x2</button><button type="button" data-e="hib" aria-pressed="false">Híbrida</button></div><span class="muted">Na híbrida você escolhe 12x36 ou 5x2 em cada cartão. Só muda a tela de horários abaixo. A comparação de custo mostra as duas escalas lado a lado.</span></div>
         <div id="addCoz" class="addbar"></div>
       </div>
       <div class="config">
@@ -268,13 +266,22 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <div id="entCoz"></div>
       <div id="tarjaCoz"></div>
       <h3 class="gtit" style="margin-top:26px">Atendimento</h3>
-      <div id="addAtd" class="addbar"></div>
+      <div class="linhaCoz linhaAtd">
+      <div id="sugFr">
+        <p class="sugt">Sugestão da franqueadora</p>
+        <p>Cozinha, produção e atendimento na <b>12x36</b>. O horário do atendente é definido a partir do <b>fechamento das vendas nos aplicativos</b>: ele sai <b>15 minutos depois</b> do fechamento, para finalizar pedidos e encerrar o dia, e o turno de 12 horas é contado para trás. Exemplo: vendas fecham às <b>22h15</b>, o atendente sai às <b>22h30</b> e entra às <b>10h30</b>.</p>
+        <p class="sugq">QUER SIMULAR CONFORME A SUGESTÃO DA FRANQUEADORA?</p>
+        <div id="sugBtns" role="group" aria-label="Simular conforme a sugestão da franqueadora"><button type="button" data-s="1" aria-pressed="true">Sim, seguir a sugestão</button><button type="button" data-s="0" aria-pressed="false">Não, quero o atendimento na 5x2</button></div>
+        <p id="sugNota" class="muted" style="margin-top:10px"></p>
+      </div>
+        <div id="addAtd" class="addbar"></div>
+      </div>
       <div class="config">
         <div class="campo"><span class="rot" id="rotKA">Turno almoço: quantos atendentes</span>
           <div class="presets sel" id="chipsKA" role="group" aria-label="Postos no atendimento no almoço"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
         <div class="campo"><span class="rot" id="rotKJ">Turno jantar: quantos atendentes</span>
           <div class="presets sel" id="chipsKJ" role="group" aria-label="Postos no atendimento no jantar"><button type="button" data-n="0" aria-pressed="false">0</button><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
-        <div class="campo"><span class="rot">Atendimento: qual escala?</span><div class="presets sel" id="escAtdSel" role="group" aria-label="Escala do atendimento"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button></div><span class="muted">Escolher aqui é o mesmo que responder à sugestão da franqueadora lá em cima.</span></div>
+        <div class="campo"><span class="rot">Atendimento: qual escala?</span><div class="presets sel" id="escAtdSel" role="group" aria-label="Escala do atendimento"><button type="button" data-e="12x36" aria-pressed="true">12x36</button><button type="button" data-e="5x2" aria-pressed="false">5x2</button></div><span class="muted">Escolher aqui é o mesmo que responder à pergunta da sugestão da franqueadora.</span></div>
       </div>
       <div id="entAtd"></div>
       <div id="tarjaAtd"></div>
