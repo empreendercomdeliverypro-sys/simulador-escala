@@ -644,9 +644,9 @@ function rotPost(i) {
   const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
   return n > 1 ? base + ' ' + k : base;
 }
-function opcoes(de, ate, passo, sel, outro) {
+function opcoes(de, ate, passo, sel, outro, sug) {
   let o = '', achou = false;
-  for (let m = de; m <= ate; m += passo) { if (m === sel) achou = true; o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + hm(m) + '</option>'; }
+  for (let m = de; m <= ate; m += passo) { if (m === sel) achou = true; o += '<option value="' + m + '"' + (m === sel ? ' selected' : '') + '>' + hm(m) + (m === sel && sug ? ' (horário sugerido)' : '') + '</option>'; }
   if (!achou && sel != null) o += '<option value="' + sel + '" selected>' + hm(sel) + ' (digitado)</option>';
   if (outro) o += '<option value="custom">Outro horário…</option>';
   return o;
@@ -674,14 +674,14 @@ function montarEntradas(pl) {
       '<label>Escala<select data-k="esc">' + op('5x2', '5x2', q.esc) + op('12x36', '12x36', q.esc) + '</select></label>' +
       '<label>Sexo (define o domingo na 5x2)<select data-k="sexo">' + op('F', 'Mulher', q.sexo) + op('M', 'Homem', q.sexo) + '</select></label>' +
       (travaEnt(i) ? '<label>Entrada (travada: turno de ' + (doze ? '12h' : '8h24 + almoço') + ' até ' + hm(fecha + POS) + ')<select data-k="ent" disabled><option>' + hm(q.ent) + '</option></select></label>' : '') +
-      (travaEnt(i) ? '' : '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha - 720) : Math.max(18 * 60, fecha - 564), 30, q.ent, !doze) + '</select></label>') +
+      (travaEnt(i) ? '' : '<label>Entrada (' + (doze ? 'turno de 12h' : '8h24 trabalhadas, passa de 8h, + almoço') + ')<select data-k="ent">' + opcoes(6 * 60, doze ? Math.max(12 * 60, fecha - 720) : Math.max(18 * 60, fecha - 564), 15, q.ent, !doze, !!q.auto) + '</select></label>') +
       (!doze && q.cu && q.cu.ent ? '<label>Escreva a entrada (ex.: 10:20)<input type="text" data-k="ent-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
-      (doze && p.caf ? '<label>Café 1<select data-k="caf">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf[0]) + '</select></label>' : '') +
-      (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 120, p.sai - 75, 15, p.caf ? p.caf[0] : null) + '</select></label>' : '') +
+      (doze && p.caf ? '<label>Café 1<select data-k="caf">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf[0], false, !(escFix[i] && escFix[i].caf != null)) + '</select></label>' : '') +
+      (!doze ? '<label>Café de 15 min (opcional, conta como trabalhado)<select data-k="caf"><option value="0"' + (p.caf ? '' : ' selected') + '>Sem café</option>' + opcoes(p.ent + 120, p.sai - 75, 15, p.caf ? p.caf[0] : null, false, !(escFix[i] && escFix[i].caf != null)) + '</select></label>' : '') +
       (!doze ? '<label>Intervalo de almoço<select data-k="almL"><option value="60"' + (q.almL === 30 ? '' : ' selected') + '>1 hora</option><option value="30"' + (q.almL === 30 ? ' selected' : '') + '>30 minutos (só com convenção coletiva)</option></select></label>' : '') +
-      '<label>Almoço (início)<select data-k="int">' + opcoes(p.ent + 180, p.ent + 360, 15, p.int[0], !doze) + '</select></label>' +
+      '<label>Almoço (início)<select data-k="int">' + opcoes(p.ent + 180, p.ent + 360, 15, p.int[0], !doze, !(escFix[i] && escFix[i].int != null)) + '</select></label>' +
       (!doze && q.cu && q.cu.int ? '<label>Escreva o início do almoço (ex.: 14:20)<input type="text" data-k="int-txt" autocomplete="off" placeholder="hh:mm"></label>' : '') +
-      (doze && p.caf2 ? '<label>Café 2 (só semana longa)<select data-k="caf2">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf2[0]) + '</select></label>' : '') + '</div>' +
+      (doze && p.caf2 ? '<label>Café 2 (só semana longa)<select data-k="caf2">' + opcoes(p.ent + 60, p.sai - 75, 15, p.caf2[0], false, !(escFix[i] && escFix[i].caf2 != null)) + '</select></label>' : '') + '</div>' +
       '<p class="av" style="margin:8px 0 0;font-size:15px" id="av-' + i + '"></p>';
     d.querySelectorAll('input[data-k$="-txt"]').forEach((inp) => {
       const k = inp.dataset.k.replace('-txt', ''); inp.focus();
@@ -820,8 +820,8 @@ document.getElementById('nDom').addEventListener('change', () => atualizarEscala
 
 (function () {
   const ab = document.getElementById('abre'), fe = document.getElementById('fecha');
-  for (let m = 6 * 60; m <= 14 * 60; m += 30) ab.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === abre ? ' selected' : '') + '>' + hm(m) + '</option>');
-  for (let m = 17 * 60; m <= 26 * 60; m += 30) fe.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === fecha ? ' selected' : '') + '>' + hm(m) + '</option>');
+  for (let m = 6 * 60; m <= 14 * 60; m += 15) ab.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === abre ? ' selected' : '') + '>' + hm(m) + '</option>');
+  for (let m = 17 * 60; m <= 26 * 60; m += 15) fe.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === fecha ? ' selected' : '') + '>' + hm(m) + '</option>');
   ab.addEventListener('change', () => { abre = +ab.value; refreshAuto(); atualizarEscala(); });
   fe.addEventListener('change', () => { fecha = +fe.value; refreshAuto(); atualizarEscala(); });
 })();
