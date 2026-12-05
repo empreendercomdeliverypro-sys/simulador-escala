@@ -17,25 +17,25 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--verde);color:var(--bege);font-family:var(--corpo);font-size:18px;line-height:1.45}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 56px}
-.top{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--dourado);padding-bottom:12px;margin-bottom:24px;font-family:var(--titulo);letter-spacing:.08em;font-size:15px;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--dourado);padding-bottom:8px;margin-bottom:14px;font-family:var(--titulo);letter-spacing:.08em;font-size:15px;text-transform:uppercase}
 .top span:last-child{color:var(--dourado)}
-h1{font-family:var(--titulo);font-weight:700;font-size:clamp(28px,6vw,46px);line-height:1.05;margin:0 0 10px;text-transform:uppercase;text-wrap:balance}
+h1{font-family:var(--titulo);font-weight:700;font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0 0 10px;text-transform:uppercase;text-wrap:balance}
 h1 em{font-style:normal;color:var(--dourado)}
 h2{font-family:var(--titulo);font-size:clamp(20px,4vw,26px);margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
 p{margin:0 0 10px}
 .lead{max-width:62ch;color:var(--bege)}
 .muted{color:var(--cinza);font-size:16px}
-section.bloco{margin-top:30px}
-.painel{background:var(--superficie);border:1px solid var(--linha);padding:18px}
+section.bloco{margin-top:18px}
+.painel{background:var(--superficie);border:1px solid var(--linha);padding:12px 14px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
-button{font:inherit;font-weight:600;color:var(--bege);background:transparent;border:2px solid var(--linha);padding:10px 14px;cursor:pointer;min-height:44px}
+button{font:inherit;font-weight:600;color:var(--bege);background:transparent;border:2px solid var(--linha);padding:5px 12px;cursor:pointer;min-height:36px}
 button[aria-pressed="true"]{background:var(--dourado);border-color:var(--dourado);color:var(--verde)}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--menta);outline-offset:2px}
 .tabela{width:100%;border-collapse:collapse}
 .tabela th{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--dourado);text-align:left;padding:6px 6px}
 .tabela td{padding:5px 6px;border-top:1px solid var(--linha)}
 .tabela td:first-child{font-weight:600}
-input[type=text]{width:100%;min-width:0;font:inherit;font-variant-numeric:tabular-nums;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:9px 8px;text-align:right;min-height:44px}
+input[type=text]{width:100%;min-width:0;font:inherit;font-variant-numeric:tabular-nums;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:5px 8px;text-align:right;min-height:36px}
 .resumo{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:12px;font-weight:600}
 .resumo b{color:var(--dourado);font-variant-numeric:tabular-nums}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:12px}
@@ -56,12 +56,12 @@ summary{cursor:pointer;font-family:var(--titulo);font-size:20px;text-transform:u
 .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
 label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinza)}
 .rodape{margin-top:32px;border-top:1px solid var(--linha);padding-top:14px;color:var(--cinza);font-size:15px}
-.config{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.campo{display:flex;flex-direction:column;gap:8px}
+.config{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 16px}
+.campo{display:flex;flex-direction:column;gap:4px}
 .rot{font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--dourado)}
 .campo .presets{margin:0}
-.campo input[type=text]{text-align:left;font-size:22px;font-weight:700}
-.sel button{flex:1;font-size:22px;font-family:var(--titulo)}
+.campo input[type=text]{text-align:left;font-size:18px;font-weight:700}
+.sel button{flex:0 0 auto;min-width:52px;font-size:18px;font-family:var(--titulo)}
 .ano{font-size:16px;color:var(--cinza);font-variant-numeric:tabular-nums}
 .card.foco{box-shadow:0 0 0 2px var(--dourado) inset}
 
@@ -78,8 +78,8 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .ax span{position:absolute;transform:translateX(-50%)}
 .lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--cinza);margin-top:8px}
 .lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
-.ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
-select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:9px 8px;min-height:44px;width:100%}
+.ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
+select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:5px 8px;min-height:36px;width:100%}
 .alerta{margin-top:12px;border-left:6px solid var(--alta);background:var(--superficie);padding:10px 14px}
 .ok{margin-top:12px;border-left:6px solid var(--baixa);background:var(--superficie);padding:10px 14px}
 .hh{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:6px 10px;font-variant-numeric:tabular-nums;margin-top:6px}
@@ -97,7 +97,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .cal td.sd{border-left:22px solid transparent;background-clip:padding-box;width:49px}
 .cal th.sd{padding-left:22px}
 .cal tr.ct td{border:0;color:var(--cinza);font-size:12px}
-.pess{background:var(--superficie);border:1px solid var(--linha);padding:14px;margin-top:12px}
+.pess{background:var(--superficie);border:1px solid var(--linha);padding:10px 12px;margin-top:8px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .pess input[type=text]{text-align:left}
 .pres{margin-top:10px;padding-top:8px;border-top:1px solid var(--linha);font-size:16px;font-variant-numeric:tabular-nums}
@@ -107,7 +107,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .chk{list-style:none;padding:0;margin:10px 0 0}
 .chk li{padding:2px 0}.chk li:before{content:"✓ ";color:var(--baixa);font-weight:700}.chk li.no:before{content:"✕ ";color:var(--alta)}
 
-.gtit{font-family:var(--titulo);font-size:20px;text-transform:uppercase;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--dourado);color:var(--dourado)}
+.gtit{font-family:var(--titulo);font-size:20px;text-transform:uppercase;margin:12px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--dourado);color:var(--dourado)}
 .sub{font-family:var(--titulo);font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 8px;color:var(--bege)}
 #tipG{position:fixed;z-index:50;background:#0f2019;border:1px solid var(--dourado);padding:10px 12px;font-size:14px;line-height:1.5;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.5);max-width:300px}
 #tipG b{display:block;margin-bottom:4px;color:var(--dourado);font-family:var(--titulo);text-transform:uppercase;font-size:13px}
@@ -117,6 +117,17 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .tb{border-collapse:collapse;width:100%;font-size:15px}.tb th,.tb td{padding:6px 10px;border-bottom:1px solid var(--linha);text-align:center}.tb th:first-child,.tb td:first-child{text-align:left}.tb th{color:var(--dourado);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.tb tr:nth-child(3) td,.tb tr:nth-child(6) td{font-weight:700}
 .abas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
 .abas button{flex:1;min-width:220px;font-family:var(--titulo);font-size:20px;text-transform:uppercase;letter-spacing:.04em;padding:14px 18px}
+
+.cmp{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{padding:7px 12px;border-bottom:1px solid rgba(90,128,116,.5);vertical-align:top}
+.cmp thead th{font-family:var(--titulo);font-size:28px;text-transform:uppercase;text-align:left;border-bottom:3px solid var(--linha)}
+.cmp .c5{background:rgba(163,213,197,.10);border-left:4px solid var(--menta)}
+.cmp .c12{background:rgba(195,124,44,.14);border-left:4px solid var(--dourado)}
+.cmp thead .c5{color:var(--menta)} .cmp thead .c12{color:var(--dourado)}
+.cmp td.c5,.cmp td.c12{text-align:right} .cmp th .etiqueta{font-size:11px;margin-left:8px;vertical-align:middle}
+.cmp .gp td{font-family:var(--titulo);text-transform:uppercase;font-size:14px;letter-spacing:.08em;color:var(--cinza);background:transparent!important;border-left:0!important;padding-top:12px}
+.cmp .tt td{font-weight:700;font-size:24px;border-top:2px solid var(--dourado)} .cmp .tt td.c5{color:var(--menta)} .cmp .tt td.c12{color:var(--dourado)}
+.cmp td:first-child{width:34%}
 [hidden]{display:none!important}
 @media (max-width:520px){html,body{font-size:17px}.tabela th,.tabela td{padding-left:3px;padding-right:3px}}
 </style>
@@ -125,16 +136,11 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 <div class="wrap">
   <div class="top"><span>Royal Parma</span><span>Simulador de escala</span></div>
   <h1>Qual escala funciona melhor <em>na sua loja?</em></h1>
-  <p class="lead">Primeiro simule os horários e as folgas da sua equipe. Depois veja o orçamento, que compara a 5x2 com a 12x36.</p>
+  <p class="lead">Preencha os dados da sua loja e veja, lado a lado, quanto custa a 5x2 e a 12x36. Mais abaixo estão os horários, as folgas e o calendário de cada escala.</p>
 
   <div class="aviso" style="margin:0 0 14px"><b>Importante.</b> Esta é uma calculadora de apoio e pode conter falhas. Ela não substitui orientação jurídica ou contábil. Cada cidade e cada categoria tem a sua convenção coletiva, que pode mudar jornada, intervalo, folgas e adicionais. Antes de aplicar qualquer escala, consulte o jurídico e o sindicato da sua cidade.</div>
-  <nav class="abas" aria-label="Escolha a etapa">
-    <button type="button" id="tabSim" aria-pressed="true">Simular minha escala</button>
-    <button type="button" id="tabOrc" aria-pressed="false">Orçar minha escala</button>
-  </nav>
-  <div id="aba-sim">
   <section class="bloco" aria-labelledby="t3">
-    <h2 id="t3">1. Sua escala por posto</h2>
+    <h2 id="t3">1. Dados da sua loja</h2>
     <p class="muted">Cada posto (uma pessoa em cada turno) pode ser 5x2 ou 12x36. Na 12x36 duas pessoas se alternam e o posto fica sempre coberto, com 12h de turno, 1h de almoço e 2 cafés de 15 min na semana longa (1 na curta), para fechar 42h. Na 5x2 são 8h24 por dia mais 1h de almoço, e o posto fica descoberto nas 2 folgas da pessoa. Os horários vêm sugeridos: escolha os seus, se quiser.</p>
     <div class="painel">
       <div class="config">
@@ -145,7 +151,19 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
           <select id="fecha" aria-label="Horário de fechamento da loja"></select>
           <span class="muted">Na 12x36, quem abriu não fecha: o simulador avisa se a loja ficar sem atendimento até o fechamento.</span></div>
       </div>
-      <div class="config" style="margin-top:14px">
+      <div class="config" style="margin-top:12px">
+      <div class="campo">
+        <label class="rot" for="media" style="flex-direction:row;font-size:15px">Média salarial da sua loja (R$)</label>
+        <input type="text" id="media" inputmode="decimal" autocomplete="off" aria-describedby="dicaMedia">
+        <span class="muted" id="dicaMedia">Média dos salários dos colaboradores que entram na conta. Todos os cálculos seguem esse valor.</span>
+      </div>
+      <div class="campo">
+        <label class="rot" for="passe" style="flex-direction:row;font-size:15px">Valor do bilhete na sua cidade, uma viagem (R$)</label>
+        <input type="text" id="passe" inputmode="decimal" autocomplete="off" aria-describedby="dicaPasse">
+        <span class="muted" id="dicaPasse">Na 5x2 são 2 bilhetes (ida e volta) em cada dia trabalhado, e na 12x36 1 bilhete por dia trabalhado (ajustável em Premissas). Dos 6% do salário que o colaborador paga, o simulador abate da conta: a empresa paga só o que passar disso.</span>
+      </div>
+      </div>
+      <div class="config" style="margin-top:12px">
         <div class="campo"><span class="rot">Limite semanal</span><span>42h de 16/12/2026 a 16/12/2027.</span></div>
         <div class="campo"><span class="rot">Domingo de folga dos homens na 5x2</span>
           <select id="nDom" aria-label="Domingo de folga a cada quantas semanas">
@@ -173,6 +191,12 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       </div>
       <div id="entAtd"></div>
     </div>
+    <div class="painel cmp-wrap" style="margin-top:12px">
+      <h2 id="t2" style="margin-bottom:4px">2. Comparação: 5x2 ao lado da 12x36</h2>
+      <p class="muted" style="margin:0 0 8px">Mesmas pessoas fixas e mesma presença nas duas escalas. O quadro muda sozinho quando você altera qualquer dado acima.</p>
+      <div id="cards" aria-live="polite"></div>
+      <div class="aviso" style="margin-top:12px"><b>Folgas respeitadas.</b> Na 5x2 cada pessoa folga 2 dias por semana e na 12x36 descansa 36 horas entre os turnos. Os freelancers cobrem essas folgas e os dias de maior movimento, e o custo deles já está na conta.</div>
+    </div>
     <div class="painel" style="margin-top:12px">
       <h3 style="font-family:var(--titulo);font-size:20px;margin:0 0 6px;text-transform:uppercase">Um dia com todos presentes</h3>
       <div class="gantt-wrap"><div class="gantt" id="gantt"></div></div>
@@ -194,8 +218,8 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
   </section>
 
   <section class="bloco" aria-labelledby="t4">
-    <h2 id="t4">2. Equipe por pessoa (opcional)</h2>
-    <p class="muted">Cada colaborador pode ficar em 5x2 ou em 12x36. Informe quanto ele trabalha hoje; o simulador refaz a jornada e monta 4 semanas de folgas. O custo dessa equipe aparece na aba Orçar minha escala.</p>
+    <h2 id="t4">3. Equipe por pessoa (opcional)</h2>
+    <p class="muted">Cada colaborador pode ficar em 5x2 ou em 12x36. Informe quanto ele trabalha hoje; o simulador refaz a jornada e monta 4 semanas de folgas. O custo dessa equipe aparece mais abaixo, em "Custo da equipe por pessoa".</p>
     <div class="painel">
       <div class="config">
         <div class="campo"><span class="rot">Mulheres</span><span>Domingo sim, domingo não (art. 386 da CLT), em qualquer escala.</span></div>
@@ -213,26 +237,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
     </div>
   </section>
 
-  </div>
-  <div id="aba-orc" hidden>
-    <p class="muted" style="margin-top:20px">O orçamento sai da escala simulada: a equipe vem dos postos da aba Simular e compara a 5x2 com a 12x36. Informe a média salarial e ajuste o que for diferente.</p>
-  <section class="bloco" aria-labelledby="t0">
-    <h2 id="t0">1. Média salarial</h2>
-    <div class="painel config">
-      <div class="campo">
-        <label class="rot" for="media" style="flex-direction:row;font-size:15px">Média salarial da sua loja (R$)</label>
-        <input type="text" id="media" inputmode="decimal" autocomplete="off" aria-describedby="dicaMedia">
-        <span class="muted" id="dicaMedia">Média dos salários dos colaboradores que entram na conta. Todos os cálculos seguem esse valor.</span>
-      </div>
-      <div class="campo">
-        <label class="rot" for="passe" style="flex-direction:row;font-size:15px">Valor do bilhete na sua cidade, uma viagem (R$)</label>
-        <input type="text" id="passe" inputmode="decimal" autocomplete="off" aria-describedby="dicaPasse">
-        <span class="muted" id="dicaPasse">Na 5x2 são 2 bilhetes (ida e volta) em cada dia trabalhado, e na 12x36 1 bilhete por dia trabalhado (ajustável em Premissas). Dos 6% do salário que o colaborador paga, o simulador abate da conta: a empresa paga só o que passar disso.</span>
-      </div>
-    </div>
-  </section>
 
-  <section class="bloco" aria-labelledby="t1">
+    <p class="muted" style="margin-top:20px">O orçamento sai da escala simulada: a equipe vem dos postos da aba Simular e compara a 5x2 com a 12x36. Informe a média salarial e ajuste o que for diferente.</p>
+
+  <section class="bloco" aria-labelledby="t1" hidden>
     <h2 id="t1">2. Sua equipe (vem da simulação)</h2>
     <p class="muted">Informe quantas pessoas pagas trabalham em cada turno na sua loja. O sócio operador não entra na conta.</p>
     <div class="painel">
@@ -244,15 +252,6 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
     </div>
   </section>
 
-  <section class="bloco" aria-labelledby="t2">
-    <h2 id="t2">3. Custo mensal por escala (5x2 e 12x36)</h2>
-    <p class="muted">Salários, vale-transporte, 1 feriado no mês, encargos e freelancers, tudo proporcional à equipe e à escala.</p>
-    <div class="cards" id="cards" aria-live="polite"></div>
-    <h3 style="font-family:var(--titulo);font-size:20px;margin:22px 0 4px;text-transform:uppercase">Pessoas necessárias para a presença que você definiu</h3>
-    <p class="muted" style="margin:0 0 8px">A presença mínima por turno vem da aba Simular. Cada escala conta as pessoas fixas de que precisa para manter essa presença todos os dias.</p>
-    <div class="cards" id="cardSim" aria-live="polite"></div>
-    <div class="aviso"><b>Folgas respeitadas.</b> Na 5x2 cada pessoa folga 2 dias por semana e na 12x36 descansa 36 horas entre os turnos. Os freelancers cobrem essas folgas e os dias de maior movimento (na 12x36 só sábado e domingo), e o custo deles já está incluído.</div>
-  </section>
 
 
     <h3 style="font-family:var(--titulo);font-size:20px;margin:18px 0 0;text-transform:uppercase">Custo da equipe por pessoa: tudo 5x2, sua híbrida e tudo 12x36 (equipe da aba Simular)</h3>
@@ -265,7 +264,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       <p class="muted" style="margin-top:12px">Valores de referência da rede. O vale-transporte fica fora da base de encargos.</p>
       <div class="presets"><button type="button" id="restaurar" aria-pressed="false">Restaurar padrões</button></div>
     </div>
-  </details>  </div>
+  </details>
 
 
   <div class="rodape">Calculadora de apoio, sujeita a falhas, com valores de referência da rede e da nossa convenção. Cada cidade pode ter a sua, e o resultado não substitui a orientação do jurídico. O jurídico está à disposição para ajudar na formatação dos novos contratos de trabalho e esclarecer orientações.</div>
@@ -492,7 +491,7 @@ function montarEquipe() {
       '<td><input type="text" inputmode="numeric" id="n1-' + a + '" aria-label="' + NOMES[a] + ', almoço, pessoas"></td>' +
       '<td><input type="text" inputmode="numeric" id="n2-' + a + '" aria-label="' + NOMES[a] + ', jantar, pessoas"></td>';
     tb.appendChild(tr);
-    if (a === 'coz' || a === 'atd') { tr.querySelectorAll('input').forEach((x) => { x.disabled = true; x.title = 'Vem da aba Simular minha escala'; }); }
+    if (a === 'coz' || a === 'atd') { tr.querySelectorAll('input').forEach((x) => { x.disabled = true; x.title = 'Vem dos postos definidos acima'; }); }
     tr.querySelector('#n1-' + a).addEventListener('input', (e) => { team[a].n[0] = Math.floor(parse(e.target.value)); atualizar(); });
     tr.querySelector('#n2-' + a).addEventListener('input', (e) => { team[a].n[1] = Math.floor(parse(e.target.value)); atualizar(); });
   }
@@ -554,20 +553,27 @@ function atualizar() {
   const cards = document.getElementById('cards');
   if (!r.paid || !media || typeof escA === 'undefined') { cards.innerHTML = '<div class="card"><p>Informe a média salarial e ao menos 1 colaborador para ver o custo.</p></div>'; return; }
   const menor = r['12x36'].total < r['5x2'].total ? '12x36' : '5x2';
-  cards.innerHTML = ['5x2', '12x36'].map((e) => {
-    const c = r[e]; let dif = '';
-    if (e === '12x36') {
-      const d = c.total - r['5x2'].total; const p = d / r['5x2'].total * 100; const alta = d > 0;
-      dif = '<p class="dif ' + (alta ? 'alta' : 'baixa') + '">' + (alta ? '▲ ' : '▼ ') + BRL.format(Math.abs(d)) + ' (' + PCT.format(p).replace('-', '−') + '%) em relação à 5x2</p>' +
-        '<p class="ano">Em 12 meses: ' + (alta ? '+ ' : '− ') + BRL.format(Math.abs(d) * 12) + '</p>';
-    }
-    const melhor = e === menor ? '<span class="etiqueta ouro">Menor custo</span>' : '';
-    const fer = e === '12x36' ? '<dt>1 feriado no mês</dt><dd style="color:var(--dourado);font-weight:700">✕ não pagamos</dd>' : linha('1 feriado no mês', c.fer);
-    return '<div class="card' + (e === menor ? ' melhor' : '') + '"><div style="display:flex;gap:8px;flex-wrap:wrap;min-height:26px">' + melhor + '</div><h3>' + e.toUpperCase() + '</h3>' +
-      '<dl>' + linha('Salários', c.sal) + linha('Vale-transporte (' + fmtNum(P.dias[e]) + ' dias)', c.vt) + fer +
-      linha('Adicional noturno (depois das 22h)', c.not) + linha('Encargos e provisões', c.enc) + linha('Freelancers' + (e === '12x36' ? ' (sábado e domingo)' : ' (folgas e fins de semana)'), c.free) + '</dl>' +
-      '<div class="total"><div class="muted">Total mensal</div><div class="valor">' + BRL.format(c.total) + '</div>' + dif + '</div></div>';
-  }).join('');
+  const c5 = r['5x2'], c12 = r['12x36'], d = c12.total - c5.total, p = d / c5.total * 100, alta = d > 0;
+  const L = (nome, x, y, extra) => '<tr><td>' + nome + '</td><td class="c5">' + x + '</td><td class="c12">' + y + '</td></tr>';
+  const M = (nome, x, y) => L(nome, BRL.format(x), BRL.format(y));
+  const sub = (nome) => '<tr class="gp"><td colspan="3">' + nome + '</td></tr>';
+  const f2 = P.fixos * (escA + escJ);
+  const horas5 = fmtNum(Math.round(P.dias['5x2'] === 22 ? 42 : 42)) + 'h';
+  cards.innerHTML = '<table class="cmp"><thead><tr><th></th><th class="c5">5x2' + (c5.total <= c12.total ? ' <span class="etiqueta ouro">menor custo</span>' : '') + '</th><th class="c12">12x36' + (c12.total < c5.total ? ' <span class="etiqueta ouro">menor custo</span>' : '') + '</th></tr></thead><tbody>' +
+    sub('Equipe e jornada') +
+    L('Pessoas pagas', a5.paid, a12.paid) +
+    L('Jornada', '5 dias de 8h24, 2 folgas na semana', 'Turno de 12h, 36h de descanso') +
+    L('Horas por semana', '42h', '42h na semana longa, 32h15 na curta (média 37h08)') +
+    sub('Custo mensal') +
+    M('Salários', c5.sal, c12.sal) +
+    M('Vale-transporte', c5.vt, c12.vt) +
+    L('1 feriado no mês', BRL.format(c5.fer), '<span style="color:var(--dourado);font-weight:700">não pagamos</span>') +
+    M('Adicional noturno (depois das 22h)', c5.not, c12.not) +
+    M('Encargos e provisões', c5.enc, c12.enc) +
+    M('Freelancers', c5.free, c12.free) +
+    '<tr class="tt"><td>Total mensal</td><td class="c5">' + BRL.format(c5.total) + '</td><td class="c12">' + BRL.format(c12.total) + '</td></tr>' +
+    '<tr><td>Diferença da 12x36 para a 5x2</td><td class="c5"></td><td class="c12"><span class="dif ' + (alta ? 'alta' : 'baixa') + '">' + (alta ? '▲ ' : '▼ ') + BRL.format(Math.abs(d)) + ' (' + PCT.format(p).replace('-', '−') + '%)</span><br><span class="ano">Em 12 meses: ' + (alta ? '+ ' : '− ') + BRL.format(Math.abs(d) * 12) + '</span></td></tr>' +
+    '</tbody></table>';
 }
 document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
 document.getElementById('passe').value = fmtNum(P.passe);
@@ -901,13 +907,6 @@ const _at = atualizar; atualizar = function () { _at(); if (typeof atualizarHibr
 montarPessoas(); atualizarHibrida();
 
 // ---------- Abas e ligação simulação -> orçamento ----------
-function abrirAba(qual) {
-  document.getElementById('aba-sim').hidden = qual !== 'sim'; document.getElementById('aba-orc').hidden = qual !== 'orc';
-  document.getElementById('tabSim').setAttribute('aria-pressed', qual === 'sim' ? 'true' : 'false'); document.getElementById('tabOrc').setAttribute('aria-pressed', qual === 'orc' ? 'true' : 'false');
-  window.scrollTo(0, 0);
-}
-document.getElementById('tabSim').addEventListener('click', () => abrirAba('sim'));
-document.getElementById('tabOrc').addEventListener('click', () => abrirAba('orc'));
 function equipeDaSimulacao() {
   team.coz.n = [P.fixos * escA, P.fixos * escJ]; team.atd.n = [escKA, escKJ];
   preencherEquipe(); atualizar();
@@ -917,7 +916,7 @@ equipeDaSimulacao();
 
 // ---------- Custo da escala simulada (soma os dias descobertos) ----------
 function cardSimulada() {
-  const el = document.getElementById('cardSim'); if (!el || typeof escA === 'undefined') return;
+  const el = document.getElementById('cardSim'); if (!el) return;
   const f = P.fixos, fa = f * escA, fj = f * escJ, tot = fa + fj, r1 = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
   const lin = (nome, a, b, c) => '<tr><td>' + nome + '</td><td>' + a + '</td><td>' + b + '</td><td>' + c + '</td></tr>';
   el.innerHTML = '<div class="card" style="grid-column:1/-1"><table class="tb"><thead><tr><th>Cozinha</th><th>Presença mínima</th><th>Pessoas fixas na 5x2</th><th>Pessoas fixas na 12x36</th></tr></thead><tbody>' +
