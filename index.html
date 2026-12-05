@@ -736,7 +736,7 @@ function entradaAuto(q, k, n) {                       // entrada sugerida a part
     if (idx === 3) return 8 * 60;
     return fecha + POS - 720;
   }
-  if (!doze && q.tipo === 'A' && k === 0) return 8 * 60;                                  // cozinha 5x2, turno do almoço: entra 8h
+  if (!doze && q.tipo === 'A') return 8 * 60;                                  // cozinha 5x2, turno do almoço: todos entram às 8h
   if (!doze && q.tipo === 'J') return fecha + POS - 504 - (q.almL != null ? q.almL : 60);    // jantar: sai 15 min após o encerramento (horário exato)
   if (q.tipo === 'TA') return doze ? fecha + POS - 720 : (q.almL === 30 ? 9 * 60 : 8 * 60 + 30);                    // atendimento 5x2 do almoço: entra 8h30
   if (q.tipo === 'TJ' && !doze) return Math.max(abre, fecha + POS - 504 - (q.almL != null ? q.almL : 60));   // atendimento 5x2 do jantar: sai 15 min após o fechamento, 8h24 + intervalo
@@ -876,13 +876,26 @@ function montarEntradas(pl) {
 function botoesCoz() {
   const ac = document.getElementById('addCoz'); if (!ac) return;
   const b = (act, tx, cls, dis) => '<button type="button" data-act="' + act + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '>' + tx + '</button>';
-  if (escGlobal !== '5x2') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + '<span class="muted">' + (escGlobal === 'hib' ? 'Mínimo de 2 cartões. Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.' : 'Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.') + '</span>';
-  else ac.innerHTML = b('addA', '+ Adicionar pessoa no almoço', 'mais') + b('remA', 'Remover do almoço', '', pA <= 1) + b('addJ', '+ Adicionar pessoa no jantar', 'mais') + b('remJ', 'Remover do jantar', '', pJ <= 1);
+  const t5 = (tp) => posts.filter((q) => q.tipo === tp && q.esc === '5x2').length, nT = (tp) => posts.filter((q) => q.tipo === tp).length;
+  const b5 = () => b('addA5', '+ Adicionar colaborador cozinha 5x2 turno almoço', 'mais') + b('remA5', 'Remover cozinha 5x2 turno almoço', '', !t5('A') || nT('A') <= 1) + b('addJ5', '+ Adicionar colaborador cozinha 5x2 turno noite', 'mais') + b('remJ5', 'Remover cozinha 5x2 turno noite', '', !t5('J') || nT('J') <= 1);
+  if (escGlobal === '12x36') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
+  else if (escGlobal === 'hib') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + b5() + '<span class="muted">Mínimo de 2 cartões. Cada colaborador 5x2 adicionado entra com a folga coberta por outra pessoa (cartão de 2 pessoas que se revezam). Em cada cartão você escolhe 12x36 ou 5x2 e o horário que quiser; o aviso de cobertura da loja aparece abaixo.</span>';
+  else ac.innerHTML = b('addA', '+ Adicionar colaborador cozinha 5x2 turno almoço', 'mais') + b('remA', 'Remover cozinha 5x2 turno almoço', '', pA <= 1) + b('addJ', '+ Adicionar colaborador cozinha 5x2 turno noite', 'mais') + b('remJ', 'Remover cozinha 5x2 turno noite', '', pJ <= 1);
 }
 document.getElementById('addCoz').addEventListener('click', (e) => {
   const bt = e.target.closest('button'); if (!bt || bt.disabled) return;
   let a = pA, j = pJ; const act = bt.dataset.act;
   if (act === 'add12' || act === 'rem12') { a = ev(a); j = ev(j); if (act === 'add12') { if (a <= j) a += 2; else j += 2; } else { if (a + j <= 4) return; if (a >= j) a -= 2; else j -= 2; } }
+  else if (act === 'addA5' || act === 'addJ5') {                // híbrida: acrescenta um cartão 5x2 (2 pessoas que se revezam) no turno
+    const tp = act === 'addA5' ? 'A' : 'J'; if (tp === 'A') a += P.fixos; else j += P.fixos;
+    setTurnos(a, j, escKA, escKJ);
+    const u = posts.map((q, i) => (q.tipo === tp ? i : -1)).filter((i) => i >= 0).pop(); if (u != null) { posts[u].esc = '5x2'; posts[u].auto = true; delete escFix[u]; refreshAuto(); atualizarEscala(); }
+    return;
+  } else if (act === 'remA5' || act === 'remJ5') {
+    const tp = act === 'remA5' ? 'A' : 'J', u = posts.map((q, i) => (q.tipo === tp && q.esc === '5x2' ? i : -1)).filter((i) => i >= 0).pop(); if (u == null) return;
+    posts.splice(u, 1); if (tp === 'A') a -= P.fixos; else j -= P.fixos; escFix = [];
+    setTurnos(a, j, escKA, escKJ); return;
+  }
   else if (act === 'addA') a++; else if (act === 'remA') a--; else if (act === 'addJ') j++; else if (act === 'remJ') j--;
   setTurnos(a, j, escKA, escKJ);
 });
