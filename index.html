@@ -134,7 +134,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 #tipG .tl{display:flex;align-items:center;gap:8px}#tipG .tl span{flex:1}#tipG .tl em{font-style:normal;font-weight:700;white-space:nowrap}
 #tipG .sw{display:inline-block;width:12px;height:12px;flex:none}.sw.op{background:var(--dourado)}.sw.pa{background:var(--menta)}.sw.cf{background:var(--bege)}.sw.cf2{background:repeating-linear-gradient(45deg,var(--bege) 0 3px,var(--verde) 3px 6px)}.sw.pt{background:transparent;border:1px solid var(--bege)}
 .gr{cursor:default}.gr:hover .trk{outline:1px solid var(--dourado)}
-.tb{border-collapse:collapse;width:100%;font-size:15px}.tb th,.tb td{padding:6px 10px;border-bottom:1px solid var(--linha);text-align:center}.tb th:first-child,.tb td:first-child{text-align:left}.tb th{color:var(--dourado);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.tb tr:nth-child(3) td,.tb tr:nth-child(6) td{font-weight:700}
+.tb{border-collapse:collapse;width:100%;font-size:15px}.tb th,.tb td{padding:6px 10px;border-bottom:1px solid var(--linha);text-align:center}.tb th:first-child,.tb td:first-child{text-align:left}.tb th{color:var(--dourado);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.tb tr:nth-child(3) td,.tb tr:nth-child(6) td{font-weight:700}.tb.fl tr td{font-weight:400}.tb.fl tr.tt td{font-weight:700;font-size:15px;border-top:2px solid var(--dourado)}
 .abas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
 .abas button{flex:1;min-width:220px;font-family:var(--titulo);font-size:20px;text-transform:uppercase;letter-spacing:.04em;padding:14px 18px}
 
@@ -583,7 +583,7 @@ const fmtNum = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 let team = {}; for (const a of AREAS) team[a] = { n: [0, 0] };
 let P = JSON.parse(JSON.stringify(DEFAULTS));
 let media = 0;
-var free12 = { C: null, A: null }, diariasMesInit = null, diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '12x36';
+var freeLista = { c5: [], c12: [] }, free12 = { C: null, A: null }, diariasMesInit = null, diasFree5 = null, pA = 2, pJ = 2, escGlobal = '12x36', escAtd = '12x36';
 const escPad = () => (escGlobal === 'hib' ? '12x36' : escGlobal);
 const ev = (n) => n + (n % 2);
 function cozPes() { const mA = nMan('A'), mJ = nMan('J'); const wm = escGlobal === '12x36' ? P.fixos : 1; let a = Math.max(0, pA - mA * wm), j = Math.max(0, pJ - mJ * wm); const t12 = ev(a + j); if (escGlobal === '12x36') { const T = a + j; a = Math.min(T, Math.ceil(T / (2 * P.fixos)) * P.fixos); j = T - a; } return { a, j, mA, mJ, t12 }; }   // na 5x2 e na híbrida, 1 cartão = 1 pessoa; na 12x36 o cartão é um posto (A e B) e a manipulação ocupa o lugar dele
@@ -664,6 +664,11 @@ function equipes() {                                    // mesmas pessoas fixas 
   t5.atd.n = [escKA, escKJ]; t12.atd.n = [escKA, escKJ];                    // atendimento: 1 por vaga, freelancer cobre as folgas
   return { '5x2': t5, '12x36': t12 };
 }
+function freeDetHtml() {                                // cada freelancer sugerido, com o turno e o dia que ele cobre
+  const un = P.diaria + 2 * P.passe, r1 = (x) => fmtNum(Math.round(x * 10) / 10);
+  const tb = (arr) => arr.length ? '<table class="tb fl"><thead><tr><th>Freelancer (turno e dia)</th><th>Em quais semanas</th><th>Diárias por mês</th><th>Custo por mês</th></tr></thead><tbody>' + arr.map((x) => '<tr><td>Freelancer ' + x.r + ' (' + x.l + ')</td><td>' + x.q + '</td><td>' + r1(x.n * 13 / 12) + '</td><td>' + BRL.format(x.n * 13 / 12 * un) + '</td></tr>').join('') + '<tr class="tt"><td colspan="2">Total</td><td>' + r1(arr.reduce((a, x) => a + x.n, 0) * 13 / 12) + '</td><td>' + BRL.format(arr.reduce((a, x) => a + x.n, 0) * 13 / 12 * un) + '</td></tr></tbody></table>' : '<p class="muted" style="margin:6px 0">Nenhum freelancer sugerido.</p>';
+  return '<details open style="margin:14px 0 0"><summary style="cursor:pointer;font-weight:700">Quem são os freelancers, um por um</summary><h4 style="margin:12px 0 4px;color:var(--menta)">Na escala 5x2</h4>' + tb(freeLista.c5) + '<h4 style="margin:12px 0 4px;color:var(--dourado)">Na escala 12x36</h4>' + tb(freeLista.c12) + '<p class="muted" style="margin:8px 0 0">Cada linha é uma diária de R$ ' + fmtNum(P.diaria) + ' mais 2 bilhetes (R$ ' + fmtNum(un) + '), contada em 4 semanas e levada ao mês (x 13/12).</p></details>';
+}
 function atualizar() {
   let xf;
   const eq2 = equipes(), nh = notEquipe();
@@ -697,7 +702,7 @@ function atualizar() {
     '<tr class="tt"><td>Total mensal</td><td class="c5">' + BRL.format(c5.total) + '</td><td class="c12">' + BRL.format(c12.total) + '</td></tr>' +
     '<tr><td>Diferença da 12x36 para a 5x2</td><td class="c5"></td><td class="c12"><span class="dif ' + (alta ? 'alta' : 'baixa') + '">' + (alta ? '▲ ' : '▼ ') + BRL.format(Math.abs(d)) + ' (' + PCT.format(p).replace('-', '−') + '%)</span><br><span class="ano">Em 12 meses: ' + (alta ? '+ ' : '− ') + BRL.format(Math.abs(d) * 12) + '</span></td></tr>' +
     '</tbody></table>' +
-    '<p class="muted" style="margin:10px 0 0"><b>Como os freelancers foram sugeridos.</b> Cada diária custa R$ ' + fmtNum(P.diaria) + ' mais 2 bilhetes. Na 5x2 eles cobrem as folgas das pessoas fixas (segunda a domingo, conforme o desenho da escala), com piso no fim de semana. Na 12x36, pela quantidade de pessoas em cada time: 2 em cada time = 1 no sábado e 1 no domingo; 3 = 1 e 2; 4 = 2 e 3. Todos aparecem no desenho da escala, linhas azuis com F.</p>';
+    freeDetHtml() + '<p class="muted" style="margin:10px 0 0"><b>Como os freelancers foram sugeridos.</b> Cada diária custa R$ ' + fmtNum(P.diaria) + ' mais 2 bilhetes. Na 5x2 eles cobrem as folgas das pessoas fixas (segunda a domingo, conforme o desenho da escala), com piso no fim de semana. Na 12x36, pela quantidade de pessoas em cada time: 2 em cada time = 1 no sábado e 1 no domingo; 3 = 1 e 2; 4 = 2 e 3. Todos aparecem no desenho da escala, linhas azuis com F.</p>';
 }
 document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); aplicarRegime(); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
 document.getElementById('passe').value = fmtNum(P.passe);
@@ -1011,6 +1016,12 @@ function atualizarEscala() {
     r5 += tp === 'M' ? ('<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', de segunda a sexta (não trabalha sábado nem domingo). Sem freelancer.</li>') : '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', entre ' + Math.min.apply(null, cnt) + ' e ' + Math.max.apply(null, cnt) + ' presentes por dia (presença mínima ' + mp + ')' + (falta ? '. ' + falta + ' diárias de freelancer em 4 semanas (folgas e fim de semana).' : '. Sempre coberto.') + '</li>';
   });
   r5 += '</ul>';
+  { const DN = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'], sem = (ws) => (ws.length === 4 ? 'toda semana' : (ws.length === 1 ? 'semana ' : 'semanas ') + ws.join(' e '));
+    const c5 = [], c12 = [];
+    grupos.forEach(([nome, n, tp], g) => { if (tp === 'M') return; const fr = frNeed[g] || [], mx = Math.max(0, ...fr), turno = tp === 'T' ? nome.replace('Atendimento ', 'Atendimento · ') : nome.replace('Cozinha ', 'Cozinha · ');
+      for (let d = 0; d < 7; d++) for (let r = 1; r <= mx; r++) { const ws = [0, 1, 2, 3].filter((w) => fr[w * 7 + d] >= r).map((w) => w + 1); if (ws.length) c5.push({ r, l: turno + ' · ' + DN[d], q: sem(ws), n: ws.length }); } });
+    if (free12.fC) [['Cozinha', free12.fC], ['Atendimento', free12.fA]].forEach(([nm, f]) => { [['sab', 'sábado'], ['dom', 'domingo']].forEach(([k, dn]) => { for (let r = 1; r <= (f[k] || 0); r++) c12.push({ r, l: nm + ' · ' + dn + ' · turno de 12h', q: 'toda semana', n: 4 }); }); });
+    freeLista = { c5, c12 }; }
   { const base = l5; l5 = [];   // 5x2: cozinha separada em turno do almoço e do jantar, em pares; freelancers desenhados abaixo de cada grupo
     grupos.forEach(([nome, n, tp], gi) => {
       l5.push({ hdr: tp === 'A' ? 'Turno do almoço · cozinha' : tp === 'J' ? 'Turno do jantar · cozinha' : tp === 'M' ? 'Manipulação' : 'Turno do ' + nome.split(' ')[1] + ' · atendimento' });
