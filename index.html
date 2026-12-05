@@ -713,7 +713,7 @@ function rotPost(i) {
   const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
   return n > 1 ? base + ' ' + k : base;
 }
-function sugMan(q) { return q.fn === 'man' && q.esc === '5x2' ? { caf: 15 * 60 } : {}; }   // manipulação: café sugerido 15h às 15h15
+function sugMan(q) { return q.fn === 'man' && q.esc === '5x2' ? { caf: 15 * 60, int: q.almL === 30 ? 12 * 60 + 30 : 12 * 60 } : {}; }   // manipulação: café sugerido 15h às 15h15
 function sugAtd(q) {                                   // atendimento 5x2: café e intervalo sugeridos
   if (!(q.tipo === 'TA' || q.tipo === 'TJ') || q.esc !== '5x2') return {};
   const L = q.almL === 30 ? 30 : 60;
