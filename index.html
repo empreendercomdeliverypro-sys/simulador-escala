@@ -79,6 +79,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 .lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--cinza);margin-top:8px}
 .lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 .ent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
+#addCoz{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 0}
+#addCoz button{font:inherit;font-weight:700;padding:9px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--linha);background:var(--verde);color:var(--bege)}
+#addCoz button.mais{background:#b87328;color:#fff;border-color:#b87328}
+#addCoz button:disabled{opacity:.45;cursor:default}
 select.sug{background:#e8a317;color:#1b1b1b;border-color:#e8a317}
 .conv{display:block;margin-top:4px;padding:6px 10px;border-left:4px solid #e8a317;background:rgba(232,163,23,.18);font-size:15px;font-weight:600}
 select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:5px 8px;min-height:36px;width:100%}
@@ -188,10 +192,10 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       </div>
       <h3 class="gtit">Cozinha</h3>
       <div class="config">
-        <div class="campo"><span class="rot">Almoço: quantas pessoas?</span>
+        <div class="campo" style="display:none"><span class="rot">Almoço: quantas pessoas?</span>
           <div class="presets sel" id="chipsA" role="group" aria-label="Pessoas na cozinha no almoço"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
           <input type="text" id="nA" inputmode="numeric" autocomplete="off" aria-label="Pessoas no almoço, digite outro número"></div>
-        <div class="campo"><span class="rot">Jantar: quantas pessoas?</span>
+        <div class="campo" style="display:none"><span class="rot">Jantar: quantas pessoas?</span>
           <div class="presets sel" id="chipsJ" role="group" aria-label="Pessoas na cozinha no jantar"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="true">2</button><button type="button" data-n="3" aria-pressed="false">3</button><button type="button" data-n="4" aria-pressed="false">4</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="6" aria-pressed="false">6</button></div>
           <input type="text" id="nJ" inputmode="numeric" autocomplete="off" aria-label="Pessoas no jantar, digite outro número"></div>
         <div class="campo"><span class="rot">O que isso significa em cada escala</span><span id="resumoCoz" class="muted"></span></div>
@@ -199,6 +203,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
       </div>
       <p class="muted" style="margin:6px 0 10px"><b>Obs.:</b> na 12x36 não é preciso escolher almoço ou jantar. Cada pessoa faz um turno único de 12h, e o sistema usa o total de pessoas da cozinha.</p>
       <div id="entCoz"></div>
+      <div id="addCoz" class="addbar"></div>
       <h3 class="gtit" style="margin-top:26px">Atendimento</h3>
       <div class="config">
         <div class="campo"><span class="rot">Turno almoço: quantos atendentes</span>
@@ -782,6 +787,19 @@ function montarEntradas(pl) {
     }
   });
 }
+function botoesCoz() {
+  const ac = document.getElementById('addCoz'); if (!ac) return;
+  const b = (act, tx, cls, dis) => '<button type="button" data-act="' + act + '"' + (cls ? ' class="' + cls + '"' : '') + (dis ? ' disabled' : '') + '>' + tx + '</button>';
+  if (escGlobal === '12x36') ac.innerHTML = b('add12', '+ Adicionar pessoa', 'mais') + b('rem12', 'Remover a última', '', ev(pA) + ev(pJ) <= 4) + '<span class="muted">Mínimo de 2 pessoas. Cada pessoa adicionada entra com o horário da nossa regra.</span>';
+  else ac.innerHTML = b('addA', '+ Adicionar pessoa no almoço', 'mais') + b('remA', 'Remover do almoço', '', pA <= 1) + b('addJ', '+ Adicionar pessoa no jantar', 'mais') + b('remJ', 'Remover do jantar', '', pJ <= 1);
+}
+document.getElementById('addCoz').addEventListener('click', (e) => {
+  const bt = e.target.closest('button'); if (!bt || bt.disabled) return;
+  let a = pA, j = pJ; const act = bt.dataset.act;
+  if (act === 'add12' || act === 'rem12') { a = ev(a); j = ev(j); if (act === 'add12') { if (a <= j) a += 2; else j += 2; } else { if (a + j <= 4) return; if (a >= j) a -= 2; else j -= 2; } }
+  else if (act === 'addA') a++; else if (act === 'remA') a--; else if (act === 'addJ') j++; else if (act === 'remJ') j--;
+  setTurnos(a, j, escKA, escKJ);
+});
 function etapasDia(p) {                                 // linhas do tooltip: cor, nome e horário de cada etapa do dia
   const pausas = [['almoço', 'pa', p.int, nomeInt(p.int[0]) + ' de ' + fh(p.int[1] - p.int[0])], ['café', 'cf', p.caf, 'Café 1'], ['café', 'cf2', p.caf2, 'Café 2']].filter((x) => x[2]).sort((a, b) => a[2][0] - b[2][0]);
   const L = [['pt', 'Entrada', hm(p.ent)]]; let cur = p.ent;
@@ -832,7 +850,7 @@ function atualizarEscala() {
   const fxs = posts.map((q, i) => Object.assign({}, sugAtd(q), escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
   const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), fxs, posts.map((p) => p.esc));
   const coz = pl.slice(0, nCozP()).filter((p, i) => posts[i].fn !== 'man');
-  montarEntradas(pl);
+  montarEntradas(pl); botoesCoz();
   pl.forEach((p, i) => {
     const av = document.getElementById('av-' + i); if (!av) return;
     av.textContent = sobrepoe(p.caf, p.int) || sobrepoe(p.caf2, p.int) || sobrepoe(p.caf, p.caf2) ? 'Esses horários se sobrepõem. Separe o café do almoço.' : (posts[i].esc === '5x2' && posts[i].almL === 30 ? 'Almoço de 30 min: só vale com convenção ou acordo coletivo da categoria, nunca por acordo individual (CLT, art. 71 e art. 611-A, III). Consulte o sindicato.' : '');
