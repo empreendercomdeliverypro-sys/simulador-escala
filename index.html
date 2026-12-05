@@ -109,11 +109,11 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .cal{border-collapse:separate;border-spacing:3px 4px;font-size:13px}
 .cal th{font-weight:600;color:var(--cinza);padding:2px 0;text-align:center}
 .cal th.sm{color:var(--dourado);text-transform:uppercase;letter-spacing:.06em;border-left:22px solid transparent;background-clip:padding-box;box-shadow:inset 0 -3px 0 var(--dourado);padding:0 0 4px 6px;text-align:left;font-size:13px}
-.cal td{width:27px;height:30px;text-align:center;border:0;border-radius:3px;padding:0;background-clip:padding-box}
+.cal td{width:31px;height:30px;text-align:center;border:0;border-radius:3px;padding:0;background-clip:padding-box}
 .cal td.nm{width:auto;min-width:230px;text-align:left;padding:0 14px 0 4px;font-weight:600;font-size:15px;white-space:nowrap;position:sticky;left:0;z-index:3;background:var(--superficie);border-radius:0}
 .cal td.w{background:var(--dourado)} .cal td.f{background:rgba(255,255,255,.06);color:var(--cinza)} .cal td.dm{background:var(--menta);color:var(--verde);font-weight:700} .cal td.dv{background:rgba(90,169,230,.16)} .fq{display:inline-block;min-width:18px;height:18px;line-height:18px;background:#5aa9e6;color:#0f2019;font-weight:800;font-size:12px;text-align:center;border-radius:2px} .cal td.w{color:var(--verde);font-weight:700}
 .cmp tr.det td{font-size:15px}
-.cal td.fr{background:#5aa9e6;color:#0e1d17;font-weight:700} .cal tr.gh td.nm{color:var(--dourado);text-transform:uppercase;font-size:13px;letter-spacing:.06em;padding-top:8px}
+.cal td.fr,.cal td.frs{background:#5aa9e6;color:#0e1d17;font-weight:800;font-size:8px;line-height:9px;letter-spacing:-.2px;height:34px}.cal td.frs{background:#2e9e57;color:#fff}.lg{display:inline-block;padding:1px 6px;border-radius:3px;font-weight:800;font-size:12px}.lge{background:#5aa9e6;color:#0e1d17}.lgs{background:#2e9e57;color:#fff} .cal tr.gh td.nm{color:var(--dourado);text-transform:uppercase;font-size:13px;letter-spacing:.06em;padding-top:8px}
 .cal td.sd{border-left:22px solid transparent;background-clip:padding-box;width:49px}
 .cal th.sd{padding-left:22px}
 .cal tr.ct td{border:0;color:var(--cinza);font-size:12px}
@@ -171,7 +171,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .tarja .tq{display:inline-block;margin:0 16px 10px 0;vertical-align:top}.tarja .tq table{border-collapse:separate;border-spacing:2px}
 .tarja .tq td,.tarja .tq th{width:26px;height:22px;text-align:center;font-size:12px;border-radius:2px;color:#fff;padding:0}.tarja .tq th{background:none;color:#9a9378;font-size:10px;font-weight:400}
 .tarja .tq .sw{width:40px;color:#9a9378;font-size:11px;background:none}.tarja .tq .cp{font-size:13px;color:#ffd166;margin:0 0 2px;font-weight:700}.tarja .tq .cp span{font-weight:400;color:#cfc7ae;font-size:12px}
-.tarja .tq .gf{background:#5aa9e6;color:#0e1d17;font-weight:700}.tarja .tq .g1{background:#2f6b57}.tarja .tq .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tq .gz{background:#e5534b}.tarja .tq .go{background:#33382b;color:#7d7a66}
+.tarja .tq .gs{background:#2e9e57;color:#fff;font-weight:700}.tarja .tq .gf{background:#5aa9e6;color:#0e1d17;font-weight:700}.tarja .tq .g1{background:#2f6b57}.tarja .tq .ga{background:#e8a317;color:#2a1c00;font-weight:700}.tarja .tq .gz{background:#e5534b}.tarja .tq .go{background:#33382b;color:#7d7a66}
 </style>
 </head>
 <body>
@@ -666,7 +666,7 @@ function equipes() {                                    // mesmas pessoas fixas 
 }
 function freeDetHtml() {                                // cada freelancer sugerido, com o turno e o dia que ele cobre
   const un = P.diaria + 2 * P.passe, r1 = (x) => fmtNum(Math.round(x * 10) / 10);
-  const tb = (arr) => arr.length ? '<table class="tb fl"><thead><tr><th>Freelancer (turno e dia)</th><th>Em quais semanas</th><th>Diárias por mês</th><th>Custo por mês</th></tr></thead><tbody>' + arr.map((x) => '<tr><td>Freelancer ' + x.r + ' (' + x.l + ')</td><td>' + x.q + '</td><td>' + r1(x.n * 13 / 12) + '</td><td>' + BRL.format(x.n * 13 / 12 * un) + '</td></tr>').join('') + '<tr class="tt"><td colspan="2">Total</td><td>' + r1(arr.reduce((a, x) => a + x.n, 0) * 13 / 12) + '</td><td>' + BRL.format(arr.reduce((a, x) => a + x.n, 0) * 13 / 12 * un) + '</td></tr></tbody></table>' : '<p class="muted" style="margin:6px 0">Nenhum freelancer sugerido.</p>';
+  const tb = (arr) => arr.length ? '<table class="tb fl"><thead><tr><th>Freelancer (turno e dia)</th><th>Em quais semanas</th><th>Diárias por mês</th><th>Custo por mês</th></tr></thead><tbody>' + arr.map((x) => '<tr><td>Freelancer ' + x.r + ' · FREE ' + x.t + ' (' + x.l + ')</td><td>' + x.q + '</td><td>' + r1(x.n * 13 / 12) + '</td><td>' + BRL.format(x.n * 13 / 12 * un) + '</td></tr>').join('') + '<tr class="tt"><td colspan="2">Total</td><td>' + r1(arr.reduce((a, x) => a + x.n, 0) * 13 / 12) + '</td><td>' + BRL.format(arr.reduce((a, x) => a + x.n, 0) * 13 / 12 * un) + '</td></tr></tbody></table>' : '<p class="muted" style="margin:6px 0">Nenhum freelancer sugerido.</p>';
   return '<details open style="margin:14px 0 0"><summary style="cursor:pointer;font-weight:700">Quem são os freelancers, um por um</summary><h4 style="margin:12px 0 4px;color:var(--menta)">Na escala 5x2</h4>' + tb(freeLista.c5) + '<h4 style="margin:12px 0 4px;color:var(--dourado)">Na escala 12x36</h4>' + tb(freeLista.c12) + '<p class="muted" style="margin:8px 0 0">Cada linha é uma diária de R$ ' + fmtNum(P.diaria) + ' mais 2 bilhetes (R$ ' + fmtNum(un) + '), contada em 4 semanas e levada ao mês (x 13/12).</p></details>';
 }
 function atualizar() {
@@ -983,35 +983,37 @@ function atualizarEscala() {
   let l5 = pess.map((p, i) => ({ nome: p.nome + ' · 5x2', dias: cal5[i], desc: false }));
   const g12 = [['Cozinha', cozPes().t12], ['Manipulação', nMan('A') + nMan('J')], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
   g12.forEach(([nome, n]) => { const man = nome === 'Manipulação'; for (let k = 0; k < n; k++) l12.push(man ? { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 5x2', dias: AB.map((x, d) => d % 7 < 5) } : { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 12x36', dias: AB.map((x, d) => (d + k) % 2 === 0), letras: AB.map((x, d) => ((d + k) % 2 === 0 ? 'A' : 'B')) }); if (man) { r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', sempre 5x2, de segunda a sexta (não trabalha sábado nem domingo).</li>'; return; } r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' fixas em A e B, ' + (n === 1 ? 'a loja fica sem ela em dias alternados' : Math.floor(n / 2) + ' a ' + Math.ceil(n / 2) + ' presentes por dia, cobrindo almoço e jantar no turno de 12h') + '.</li>'; });
+  const k5 = cozPes().a + cozPes().j >= 4, k12 = cozPes().t12 >= 4;      // com 4 pessoas ou mais na cozinha, entra +1 freelancer extra no atendimento no domingo
   { const rf = (m) => ({ sab: m >= 2 ? Math.floor(m / 2) : 0, dom: m >= 2 ? m - 1 : 0 });   // sugestão: 2+2 → 1 sáb/1 dom; 3+3 → 1/2; 4+4 → 2/3
-    const fC = rf(Math.round(cozPes().t12 / 2)), fA = rf(Math.floor((escKA + escKJ) / 2));
-    const linhasF = (nome, f) => { const out = [], mx = Math.max(f.sab, f.dom); for (let r = 1; r <= mx; r++) out.push({ fr: true, nome: 'Freelancer ' + r + ' · ' + nome, dias: AB.map((x, d) => (d % 7 === 5 && f.sab >= r) || (d % 7 === 6 && f.dom >= r)) }); return out; };
+    const fC = rf(Math.round(cozPes().t12 / 2)), fA = rf(Math.floor((escKA + escKJ) / 2)); if (k12) fA.dom += 1;
+    const linhasF = (nome, f) => { const out = [], mx = Math.max(f.sab, f.dom); for (let r = 1; r <= mx; r++) out.push({ fr: true, nome: 'Freelancer ' + r + ' · ' + nome + ' almoço 08h', dias: AB.map((x, d) => ((d % 7 === 5 && f.sab >= r) || (d % 7 === 6 && f.dom >= r) ? 2 : 0)) }); return out; };
     const nl = [];
     l12.forEach((l, i) => { nl.push(l); const prox = (l12[i + 1] || {}).nome || '';
       if (/^Cozinha/.test(l.nome) && !/^Cozinha/.test(prox)) nl.push(...linhasF('cozinha', fC));
       if (/^Atendimento/.test(l.nome) && !/^Atendimento/.test(prox)) nl.push(...linhasF('atendimento', fA)); });
     l12.length = 0; l12.push(...nl);
     free12 = { C: (fC.sab + fC.dom) * 4 * 13 / 12, A: (fA.sab + fA.dom) * 4 * 13 / 12, fC, fA };
-    if (fC.sab + fC.dom) r12 += '<li>Freelancers sugeridos na cozinha (' + Math.round(cozPes().t12 / 2) + ' em cada time): <b>' + fC.sab + ' no sábado e ' + fC.dom + ' no domingo</b>.</li>';
-    if (fA.sab + fA.dom) r12 += '<li>Freelancers sugeridos no atendimento: <b>' + fA.sab + ' no sábado e ' + fA.dom + ' no domingo</b>.</li>';
+    if (fC.sab + fC.dom) r12 += '<li>FREE EXTRA na cozinha (' + Math.round(cozPes().t12 / 2) + ' em cada time): <b>' + fC.sab + ' no sábado e ' + fC.dom + ' no domingo</b>, turno de 8h a partir das 08h (almoço).</li>';
+    if (fA.sab + fA.dom) r12 += '<li>FREE EXTRA no atendimento: <b>' + fA.sab + ' no sábado e ' + fA.dom + ' no domingo</b>, turno de 8h a partir das 08h (almoço).</li>';
     r12 += '</ul>'; }
   const presDia = (cal, g) => { const r = []; for (let k = 0; k < 28; k++) r.push(pess.reduce((s, p, i) => s + (p.g === g && cal[i][k] ? 1 : 0), 0)); return r; };
   const minPres = (g) => (grupos[g][2] === 'T' || grupos[g][2] === 'M' ? 1 : (grupos[g][2] === 'A' ? Math.max(1, Math.floor(cozPes().a / P.fixos)) : Math.max(1, Math.floor(cozPes().j / P.fixos))));
   let ds = '', total = { A: 0, J: 0, T: 0 }, h12 = '';
   const calMapa = {};
   pess.forEach((p, i) => { (calMapa[p.g] = calMapa[p.g] || []).push(cal5[i]); });
-  let r5 = '<ul style="margin:8px 0 0;padding-left:20px">', kitchenFree = 0; const frNeed = [];
+  let r5 = '<ul style="margin:8px 0 0;padding-left:20px">', kitchenFree = 0; const frNeed = [], frSub = [], frExt = [];
+  const gAtdDom = (() => { let i = grupos.findIndex((g) => g[0] === 'Atendimento almoço'); if (i < 0) i = grupos.findIndex((g) => g[2] === 'T'); return i; })();
   grupos.forEach(([nome, n, tp], g) => {
     const cnt = presDia(cal5, g), mp = minPres(g); let falta = 0, diasF = 0;
     if (tp !== 'M') cnt.forEach((c) => { if (c < mp) { falta += mp - c; diasF++; } });
-    let frd = cnt.map(() => 0);
-    if (tp === 'T') frd = cnt.map((c) => Math.max(0, mp - c));
+    let frd = cnt.map(() => 0), fsub = cnt.map(() => 0), fext = cnt.map(() => 0);
+    if (tp === 'T') { fsub = cnt.map((c) => Math.max(0, mp - c)); if (k5 && g === gAtdDom) fext = cnt.map((c, d) => (d % 7 === 6 ? 1 : 0)); frd = fsub.map((v, d) => v + fext[d]); falta = frd.reduce((x, y) => x + y, 0); }
     if (tp === 'A' || tp === 'J') {                       // cozinha 5x2: 1 freelancer por folga (seg a sáb); domingo com piso e 1 de reserva; sábado com piso de 1
       falta = 0;
-      cnt.forEach((c, d) => { const off = n - c, dia = d % 7, piso = dia === 5 ? 1 : dia === 6 ? (tp === 'A' ? 3 : 2) : 0; const v = dia === 6 ? Math.max(off + (off > 0 ? 1 : 0), piso) : Math.max(off, piso); frd[d] = v; falta += v; });
+      cnt.forEach((c, d) => { const off = n - c, dia = d % 7, piso = dia === 5 ? 1 : dia === 6 ? (tp === 'A' ? 3 : 2) : 0; const v = dia === 6 ? Math.max(off + (off > 0 ? 1 : 0), piso) : Math.max(off, piso); frd[d] = v; fsub[d] = off; fext[d] = v - off; falta += v; });
       kitchenFree += falta;
     }
-    frNeed[g] = frd;
+    frNeed[g] = frd; frSub[g] = fsub; frExt[g] = fext;
     total[tp === 'M' ? 'A' : tp] += falta;
     r5 += tp === 'M' ? ('<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', de segunda a sexta (não trabalha sábado nem domingo). Sem freelancer.</li>') : '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', entre ' + Math.min.apply(null, cnt) + ' e ' + Math.max.apply(null, cnt) + ' presentes por dia (presença mínima ' + mp + ')' + (falta ? '. ' + falta + ' diárias de freelancer em 4 semanas (folgas e fim de semana).' : '. Sempre coberto.') + '</li>';
   });
@@ -1019,31 +1021,31 @@ function atualizarEscala() {
   { const DN = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'], sem = (ws) => (ws.length === 4 ? 'toda semana' : (ws.length === 1 ? 'semana ' : 'semanas ') + ws.join(' e '));
     const c5 = [], c12 = [];
     grupos.forEach(([nome, n, tp], g) => { if (tp === 'M') return; const fr = frNeed[g] || [], mx = Math.max(0, ...fr), turno = tp === 'T' ? nome.replace('Atendimento ', 'Atendimento · ') : nome.replace('Cozinha ', 'Cozinha · ');
-      for (let d = 0; d < 7; d++) for (let r = 1; r <= mx; r++) { const ws = [0, 1, 2, 3].filter((w) => fr[w * 7 + d] >= r).map((w) => w + 1); if (ws.length) c5.push({ r, l: turno + ' · ' + DN[d], q: sem(ws), n: ws.length }); } });
-    if (free12.fC) [['Cozinha', free12.fC], ['Atendimento', free12.fA]].forEach(([nm, f]) => { [['sab', 'sábado'], ['dom', 'domingo']].forEach(([k, dn]) => { for (let r = 1; r <= (f[k] || 0); r++) c12.push({ r, l: nm + ' · ' + dn + ' · turno de 12h', q: 'toda semana', n: 4 }); }); });
+      for (let d = 0; d < 7; d++) for (let r = 1; r <= mx; r++) { const wS = [0, 1, 2, 3].filter((w) => frSub[g][w * 7 + d] >= r).map((w) => w + 1), wE = [0, 1, 2, 3].filter((w) => frSub[g][w * 7 + d] < r && fr[w * 7 + d] >= r).map((w) => w + 1); if (wS.length) c5.push({ r, t: 'Sub Fixo', l: turno + ' · ' + DN[d], q: sem(wS), n: wS.length }); if (wE.length) c5.push({ r, t: 'Extra', l: turno + ' · ' + DN[d], q: sem(wE), n: wE.length }); } });
+    if (free12.fC) [['Cozinha', free12.fC], ['Atendimento', free12.fA]].forEach(([nm, f]) => { [['sab', 'sábado'], ['dom', 'domingo']].forEach(([k, dn]) => { for (let r = 1; r <= (f[k] || 0); r++) c12.push({ r, t: 'Extra', l: nm + ' · almoço · ' + dn + ' · 08h às 16h', q: 'toda semana', n: 4 }); }); });
     freeLista = { c5, c12 }; }
   { const base = l5; l5 = [];   // 5x2: cozinha separada em turno do almoço e do jantar, em pares; freelancers desenhados abaixo de cada grupo
     grupos.forEach(([nome, n, tp], gi) => {
       l5.push({ hdr: tp === 'A' ? 'Turno do almoço · cozinha' : tp === 'J' ? 'Turno do jantar · cozinha' : tp === 'M' ? 'Manipulação' : 'Turno do ' + nome.split(' ')[1] + ' · atendimento' });
       let k = 0; pess.forEach((p, i) => { if (p.g !== gi) return; if ((tp === 'A' || tp === 'J') && k > 0 && k % 2 === 0) l5.push({ gap: true }); l5.push(base[i]); k++; });
       const fr = frNeed[gi] || [], mx = Math.max(0, ...fr);
-      for (let r = 1; r <= mx; r++) l5.push({ fr: true, nome: 'Freelancer ' + r + ' · ' + nome.toLowerCase(), dias: fr.map((v) => v >= r) });
+      for (let r = 1; r <= mx; r++) l5.push({ fr: true, nome: 'Freelancer ' + r + ' · ' + nome.toLowerCase(), dias: fr.map((v, d) => (frSub[gi][d] >= r ? 1 : v >= r ? 2 : 0)) });
     }); }
   const DLt = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], DNt = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
-  const clsT = (r, v) => (r.f ? (v ? 'gf' : 'go') : r.t ? (v ? 'g1' : 'go') : (v === 0 ? 'gz' : v < r.n ? 'ga' : 'g1'));
+  const clsT = (r, v) => (r.fs ? (v ? 'gs' : 'go') : r.f ? (v ? 'gf' : 'go') : r.t ? (v ? 'g1' : 'go') : (v === 0 ? 'gz' : v < r.n ? 'ga' : 'g1'));
   const tabelas = (blocos) => blocos.map((r) => '<div class="tq"><p class="cp">' + r.l + (r.n ? ' <span>(' + r.n + (r.n === 1 ? ' fixo' : ' fixos') + ')</span>' : '') + '</p><table><tr><th></th>' + DLt.map((x) => '<th>' + x + '</th>').join('') + '</tr>' +
-    [0, 1, 2, 3].map((w) => '<tr><td class="sw">sem ' + (w + 1) + '</td>' + [0, 1, 2, 3, 4, 5, 6].map((d) => { const v = r.v[w * 7 + d]; return '<td class="' + clsT(r, v) + '" title="' + DNt[d] + ', semana ' + (w + 1) + ': ' + v + (v === 1 ? ' fixo' : ' fixos') + '">' + ((r.t || r.f) && !v ? '·' : v) + '</td>'; }).join('') + '</tr>').join('') + '</table></div>').join('');
+    [0, 1, 2, 3].map((w) => '<tr><td class="sw">sem ' + (w + 1) + '</td>' + [0, 1, 2, 3, 4, 5, 6].map((d) => { const v = r.v[w * 7 + d]; return '<td class="' + clsT(r, v) + '" title="' + DNt[d] + ', semana ' + (w + 1) + ': ' + v + (v === 1 ? ' fixo' : ' fixos') + '">' + ((r.t || r.f || r.fs) && !v ? '·' : v) + '</td>'; }).join('') + '</tr>').join('') + '</table></div>').join('');
   const kPar = (f) => { const v = []; for (let k = 0; k < 28; k++) v.push(f(k)); return v; };
   (function tarjaCoz() {
     const el = document.getElementById('tarjaCoz'); if (!el) return;
     const c = cozPes(); if (c.a + c.j <= 0) { el.innerHTML = ''; return; }
     let bl = [], nota = '';
     if (escGlobal === '5x2') {
-      ['A', 'J'].forEach((tp) => { const gi = grupos.findIndex((g) => g[2] === tp); if (gi >= 0) { bl.push({ l: tp === 'A' ? 'Cozinha almoço' : 'Cozinha jantar', n: grupos[gi][1], v: presDia(cal5, gi) }); if ((frNeed[gi] || []).some((x) => x)) bl.push({ l: 'Freelancers · ' + (tp === 'A' ? 'almoço' : 'jantar'), f: 1, v: frNeed[gi] }); } });
+      ['A', 'J'].forEach((tp) => { const gi = grupos.findIndex((g) => g[2] === tp); if (gi >= 0) { bl.push({ l: tp === 'A' ? 'Cozinha almoço' : 'Cozinha jantar', n: grupos[gi][1], v: presDia(cal5, gi) }); const tn = tp === 'A' ? 'almoço' : 'jantar'; if ((frSub[gi] || []).some((x) => x)) bl.push({ l: 'FREE Sub Fixo · ' + tn, fs: 1, v: frSub[gi] }); if ((frExt[gi] || []).some((x) => x)) bl.push({ l: 'FREE EXTRA · ' + tn, f: 1, v: frExt[gi] }); } });
       nota = 'Âmbar: só parte dos fixos trabalha no dia, e o restante é coberto por freelancer ou pelo dono.';
     } else if (escGlobal === '12x36') {
       const m = c.t12 / 2;
-      bl = [{ l: 'Time A', n: m, t: 1, v: kPar((k) => (k % 2 === 0 ? m : 0)) }, { l: 'Time B', n: m, t: 1, v: kPar((k) => (k % 2 === 1 ? m : 0)) }]; if (free12.fC && (free12.fC.sab || free12.fC.dom)) bl.push({ l: 'Freelancers sugeridos', f: 1, v: kPar((k) => (k % 7 === 5 ? free12.fC.sab : k % 7 === 6 ? free12.fC.dom : 0)) }); bl.push({ l: 'Total do dia', n: m, v: kPar(() => m) });
+      bl = [{ l: 'Time A', n: m, t: 1, v: kPar((k) => (k % 2 === 0 ? m : 0)) }, { l: 'Time B', n: m, t: 1, v: kPar((k) => (k % 2 === 1 ? m : 0)) }]; if (free12.fC && (free12.fC.sab || free12.fC.dom)) bl.push({ l: 'FREE EXTRA (almoço 08h)', f: 1, v: kPar((k) => (k % 7 === 5 ? free12.fC.sab : k % 7 === 6 ? free12.fC.dom : 0)) }); bl.push({ l: 'Total do dia', n: m, v: kPar(() => m) });
       nota = 'Time A e Time B se revezam: um time trabalha um dia (12h) e o outro no dia seguinte, com 36h de descanso.';
     } else {
       const ck = posts.filter((q) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man'), c12 = ck.filter((q) => q.esc === '12x36').length, c5 = ck.filter((q) => q.esc !== '12x36').length;
@@ -1080,7 +1082,7 @@ function atualizarEscala() {
     const ob = doze ? 'Na 12x36 não existe a regra de domingo, para mulher ou homem.' : (sx ? 'Atendente mulher: domingo de folga em semanas alternadas.' : '') + (sx && sm ? ' ' : '') + (sm ? 'Atendente homem: domingo de folga a cada ' + nDom + ' semanas, conforme a regra escolhida acima.' : '');
     let h = '<div class="tarja"><p class="th">Atendimento descoberto em alguns dias · pessoas fixas</p>';
     if (!lista.length) { el.innerHTML = h + '<p style="margin:0">Todos os dias da semana têm atendente em cada turno. Sem necessidade de dono, freelancer ou novo atendente.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>'; return; }
-    h += '<div class="tg">' + tabelas(turnos.reduce((a, t) => { a.push({ l: 'Atendimento ' + t.rot.toLowerCase(), n: t.n, v: t.cnt }); const gi = grupos.findIndex((g) => g[0] === 'Atendimento ' + t.rot.toLowerCase()), fr = frNeed[gi] || []; if (fr.some((x) => x)) a.push({ l: 'Freelancer · ' + t.rot.toLowerCase(), f: 1, v: fr }); return a; }, [])) + '</div>';
+    h += '<div class="tg">' + tabelas(turnos.reduce((a, t) => { a.push({ l: 'Atendimento ' + t.rot.toLowerCase(), n: t.n, v: t.cnt }); const gi = grupos.findIndex((g) => g[0] === 'Atendimento ' + t.rot.toLowerCase()), fs2 = frSub[gi] || [], fe2 = frExt[gi] || []; if (fs2.some((x) => x)) a.push({ l: 'FREE Sub Fixo · ' + t.rot.toLowerCase(), fs: 1, v: fs2 }); if (fe2.some((x) => x)) a.push({ l: 'FREE EXTRA · ' + t.rot.toLowerCase(), f: 1, v: fe2 }); return a; }, [])) + '</div>';
     h += '<ul class="tlist">' + lista.map((x) => '<li><b>' + DNt[x.d].charAt(0).toUpperCase() + DNt[x.d].slice(1) + ':</b> ' + x.partes.map((q) => q.rot + (q.ws.length === 4 ? ' (toda semana)' : ' (' + (q.ws.length === 1 ? 'semana ' : 'semanas ') + q.ws.join(' e ') + ')')).join('; ') + '</li>').join('') + '</ul>';
     h += '<p style="margin:8px 0 0">Vermelho = turno sem atendente. Nesses dias precisa do <b>dono no atendimento</b>, de <b>freelancer</b> ou de <b>novo atendente</b>.</p>' + (ob ? '<p class="tob">' + ob + '</p>' : '') + '</div>';
     el.innerHTML = h;
@@ -1089,7 +1091,7 @@ function atualizarEscala() {
     '<div class="duas"><div class="c5x"><div class="sub" style="color:var(--menta)">Escala 5x2</div><div class="gantt-wrap">' + calHtml(l5, 4, false) + '</div>' + r5 + '</div>' +
     '<div class="c12x"><div class="sub" style="color:var(--dourado)">Escala 12x36</div><div class="gantt-wrap">' + calHtml(l12, 4, false) + '</div>' + r12 + '</div></div>' : '';
   const t4 = total.A + total.J + total.T;
-  ds = '<div class="aviso">Cada linha é uma pessoa fixa. Na 5x2, quadrado escuro = folga e dourado = trabalha; na 12x36, A e B se alternam. ' + (t4 ? 'Na 5x2 são ' + t4 + ' diárias de freelancer em 4 semanas para cobrir as folgas.' : 'Na 5x2 as folgas ficam todas cobertas pelas pessoas fixas.') + '</div>';
+  ds = '<div class="aviso"><b>Legenda dos freelancers:</b> <span class="lg lge">FREE EXTRA</span> reforço de fim de semana (e domingo no atendimento); <span class="lg lgs">FREE Sub Fixo</span> cobre a folga de uma pessoa fixa.</div><div class="aviso">Cada linha é uma pessoa fixa. Na 5x2, quadrado escuro = folga e dourado = trabalha; na 12x36, A e B se alternam. ' + (t4 ? 'Na 5x2 são ' + t4 + ' diárias de freelancer em 4 semanas para cobrir as folgas.' : 'Na 5x2 as folgas ficam todas cobertas pelas pessoas fixas.') + '</div>';
   document.getElementById('desc4').innerHTML = ds;
   diasFree5 = kitchenFree * 13 / 12;
   diariasMes = { A: total.A * 13 / 12, J: total.J * 13 / 12, T: total.T * 13 / 12 };
@@ -1166,7 +1168,7 @@ function calHtml(linhas, semanas, contar) {
   linhas.forEach((l) => {
     if (l.hdr) { h += '<tr class="gh"><td class="nm">' + l.hdr + '</td><td colspan="' + (7 * semanas) + '"></td></tr>'; return; }
     if (l.gap) { h += '<tr class="cgap"><td colspan="' + (7 * semanas + 1) + '" style="height:9px;padding:0"></td></tr>'; return; }
-    if (l.fr) { h += '<tr><td class="nm" title="' + l.nome + '">' + l.nome + '</td>' + l.dias.map((t, k) => '<td class="' + (t ? 'fr' : 'f') + (k % 7 === 0 ? ' sd' : '') + '" title="' + (t ? 'Freelancer trabalha' : 'Sem freelancer') + '">' + (t ? 'F' : '·') + '</td>').join('') + '</tr>'; return; }
+    if (l.fr) { h += '<tr><td class="nm" title="' + l.nome + '">' + l.nome + '</td>' + l.dias.map((t, k) => { const sub = t === 1; return '<td class="' + (t ? (sub ? 'frs' : 'fr') : 'f') + (k % 7 === 0 ? ' sd' : '') + '" title="' + (t ? (sub ? 'FREE Sub Fixo: cobre a folga de uma pessoa fixa' : 'FREE EXTRA: reforço') : 'Sem freelancer') + '">' + (t ? (sub ? 'FREE<br>SUB<br>FIXO' : 'FREE<br>EXTRA') : '·') + '</td>'; }).join('') + '</tr>'; return; }
     h += '<tr><td class="nm" title="' + l.nome + '">' + l.nome + '</td>';
     l.dias.forEach((t, k) => { const dom = k % 7 === 6; h += '<td class="' + (t ? 'w' : l.desc ? 'dv' : dom ? 'dm' : 'f') + (k % 7 === 0 ? ' sd' : '') + '" title="' + (t ? 'Trabalha' : l.desc ? 'Descoberto' : 'Folga') + '">' + (t ? (l.letras ? l.letras[k] : '') : l.desc ? '<span class="fq" title="Freelancer cobre este dia">F</span>' : dom ? 'D' : '·') + '</td>'; });
     h += '</tr>';
