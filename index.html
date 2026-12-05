@@ -25,6 +25,7 @@ h2{font-family:var(--titulo);font-size:clamp(20px,4vw,26px);margin:0 0 6px;text-
 p{margin:0 0 10px}
 .lead{max-width:62ch;color:var(--bege)}
 .muted{color:var(--cinza);font-size:16px}
+.selo15{display:inline-block;background:#e8a317;color:#1b2a22;font-weight:700;border-radius:999px;padding:4px 12px;font-size:15px;margin-bottom:4px}
 section.bloco{margin-top:18px}
 .painel{background:var(--superficie);border:1px solid var(--linha);padding:12px 14px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
@@ -690,7 +691,8 @@ montarEquipe(); preencherEquipe(); montarPremissas(); marcarChips(); atualizar()
 // ---------- Escala por posto ----------
 const DIAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 let diariasMes = { A: 0, J: 0, T: 0 };
-var abre = 645, fecha = 1335, escT = 720, escA = 1, escJ = 1, escKA = 1, escKJ = 1, escFix = [], posts = [];
+var JAN12 = 705;   // 12x36: 11h45 de vendas + 15 min = turno de 12h
+var abre = 630, fecha = 1335, escT = 720, escA = 1, escJ = 1, escKA = 1, escKJ = 1, escFix = [], posts = [];
 const hm = (m) => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mi = m % 60; return String(h).padStart(2, '0') + 'h' + (mi ? String(mi).padStart(2, '0') : ''); };
 const fh = (m) => { m = Math.round(m); const h = Math.floor(m / 60), mi = m % 60; return h + 'h' + (mi ? String(mi).padStart(2, '0') : ''); };
 const X0 = 6 * 60, XW = 18 * 60, pc = (m) => ((m - X0) / XW * 100).toFixed(3) + '%';
@@ -894,7 +896,7 @@ function atualizarEscala() {
   { const e = document.getElementById('precisa'); if (e) { const jan = fecha + POS - abre, h = Math.floor(jan / 60) + 'h' + (jan % 60 ? String(jan % 60).padStart(2, '0') : ''), n12 = Math.max(2, Math.ceil(jan / 720)), n5 = Math.max(2, Math.ceil(jan / 564));
     e.innerHTML = 'Das ' + hm(abre) + ' às ' + hm(fecha + POS) + ' (' + h + ' com a loja aberta e o fechamento) o mínimo por dia é <b>' + n12 + ' pessoas na cozinha e ' + n12 + ' no atendimento</b> na 12x36 (turno de 12h) e <b>' + n5 + ' e ' + n5 + '</b> na 5x2 (turno de 8h24 + almoço). Sempre com 1 pessoa na cozinha, no mínimo.'; } }
   { const e = document.getElementById('notaFecha'), n = document.getElementById('sugNota'), base = 'O atendente e a cozinha do fechamento ficam até 15 min depois que a loja encerra as vendas (últimos pedidos da noite e organização e fechamento do setor). ';
-    if (escAtd === '12x36') { if (e) e.innerHTML = base + 'Com o atendimento na 12x36, o horário do atendente é contado a partir do <b>fechamento das vendas</b>: ele sai 15 minutos depois do fechamento e o turno de 12 horas é contado para trás. Fechando às ' + hm(fecha) + ', ele sai às ' + hm(fecha + POS) + ' e entra às ' + hm(fecha + POS - 720) + '.'; if (n) n.innerHTML = '<b>Simulando pela sugestão:</b> atendimento na 12x36. Vendas fecham às ' + hm(fecha) + ', o atendente sai às ' + hm(fecha + POS) + ' (15 min após o fechamento) e entra às ' + hm(fecha + POS - 720) + '.'; }
+    if (escAtd === '12x36') { if (e) e.innerHTML = '<span class="selo15">🔒 11h45 de vendas <b>+ 15 min</b> = turno de 12h</span><br>' + base + 'Com o atendimento na 12x36, a janela de vendas fica travada em <b>11h45</b>: se você mudar o início, o fechamento acompanha (e vice-versa). Vendas das ' + hm(abre) + ' às ' + hm(fecha) + ', e o atendente fica das ' + hm(abre) + ' às <b>' + hm(fecha + POS) + '</b> (+15 min após o fechamento).'; if (n) n.innerHTML = '<b>Simulando pela sugestão:</b> atendimento na 12x36. Vendas fecham às ' + hm(fecha) + ', o atendente sai às ' + hm(fecha + POS) + ' (15 min após o fechamento) e entra às ' + hm(fecha + POS - 720) + '.'; }
     else { if (e) e.innerHTML = base + 'Com o atendimento na 5x2 você escolhe a abertura e o encerramento das vendas no horário que quiser.'; if (n) n.innerHTML = '<b>Atendimento na 5x2:</b> escolha abaixo a abertura e o encerramento das vendas nos aplicativos no horário que quiser.'; } }
   posts.forEach((q, i) => { if (travaEnt(i)) { q.auto = true; q.ent = entradaAuto(q, 0, 1); } });
   const nDom = +document.getElementById('nDom').value;
@@ -1041,8 +1043,8 @@ document.getElementById('nDom').addEventListener('change', () => atualizarEscala
   const ab = document.getElementById('abre'), fe = document.getElementById('fecha');
   for (let m = 6 * 60; m <= 14 * 60; m += 15) ab.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === abre ? ' selected' : '') + '>' + hm(m) + '</option>');
   for (let m = 17 * 60; m <= 26 * 60; m += 15) fe.insertAdjacentHTML('beforeend', '<option value="' + m + '"' + (m === fecha ? ' selected' : '') + '>' + hm(m) + '</option>');
-  ab.addEventListener('change', () => { abre = +ab.value; refreshAuto(); atualizarEscala(); });
-  fe.addEventListener('change', () => { fecha = +fe.value; refreshAuto(); atualizarEscala(); });   // com o atendimento 12x36 a entrada é contada do fechamento das vendas: fecha + 15 min, menos 12h
+  ab.addEventListener('change', () => { abre = +ab.value; if (escAtd === '12x36') { fecha = abre + JAN12; fe.value = String(fecha); } refreshAuto(); atualizarEscala(); });
+  fe.addEventListener('change', () => { fecha = +fe.value; if (escAtd === '12x36') { abre = Math.min(14 * 60, Math.max(6 * 60, fecha - JAN12)); fecha = abre + JAN12; ab.value = String(abre); fe.value = String(fecha); } refreshAuto(); atualizarEscala(); });   // com o atendimento 12x36 a entrada é contada do fechamento das vendas: fecha + 15 min, menos 12h
 })();
 
 // ---------- Tooltip do gráfico: hora de cada etapa ----------
@@ -1253,7 +1255,7 @@ function setSug(sim) {
   document.querySelectorAll('#escAtdSel button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.e === escAtd ? 'true' : 'false'));
   document.querySelectorAll('#sugBtns button').forEach((x) => x.setAttribute('aria-pressed', (x.dataset.s === '1') === sim ? 'true' : 'false'));
   posts.forEach((q, i) => { if (q.tipo[0] !== 'T') return; q.esc = escAtd; q.auto = true; delete escFix[i]; });
-  if (sim) { abre = 645; fecha = abre + 690; document.getElementById('abre').value = String(abre); document.getElementById('fecha').value = String(fecha); }
+  if (sim) { abre = 630; fecha = abre + JAN12; document.getElementById('abre').value = String(abre); document.getElementById('fecha').value = String(fecha); }
   refreshAuto(); atualizarEscala();
 }
 document.getElementById('escAtdSel').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setSug(b.dataset.e === '12x36'); });
