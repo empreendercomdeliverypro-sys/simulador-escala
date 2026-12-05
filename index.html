@@ -721,7 +721,7 @@ function atualizar() {
 }
 document.getElementById('restaurar').addEventListener('click', () => { P = JSON.parse(JSON.stringify(DEFAULTS)); aplicarRegime(); document.getElementById('passe').value = fmtNum(P.passe); montarPremissas(); atualizar(); });
 document.getElementById('passe').value = fmtNum(P.passe);
-var regime = 'lucro';
+var regime = 'simples';
 function aplicarRegime() {
   P.enc = regime === 'simples' ? P.encSimples : P.encLucro;
   document.querySelectorAll('#chipsReg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === regime)));
