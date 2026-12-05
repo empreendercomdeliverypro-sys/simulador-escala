@@ -109,6 +109,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
 .tag.no{border-color:var(--alta);color:var(--alta)}
 
 .cal{border-collapse:separate;border-spacing:3px 4px;font-size:13px}
+.cal .tm{font-weight:800;padding:1px 6px;border-radius:6px;margin:0 2px}.cal .tmA{background:#e8a317;color:#1b1b1b}.cal .tmB{background:#a3d5c5;color:#12332a}
 .cal th{font-weight:600;color:var(--cinza);padding:2px 0;text-align:center}
 .cal th.sm{color:var(--dourado);text-transform:uppercase;letter-spacing:.06em;border-left:22px solid transparent;background-clip:padding-box;box-shadow:inset 0 -3px 0 var(--dourado);padding:0 0 4px 6px;text-align:left;font-size:13px}
 .cal td{width:31px;height:30px;text-align:center;border:0;border-radius:3px;padding:0;background-clip:padding-box}
@@ -999,7 +1000,7 @@ function atualizarEscala() {
   const AB = []; for (let k = 0; k < 28; k++) AB.push(k % 2 === 0 ? 'A' : 'B');
   let l5 = pess.map((p, i) => ({ nome: p.nome + ' · 5x2', dias: cal5[i], desc: false }));
   const g12 = [['Cozinha', cozPes().t12], ['Manipulação', nMan('A') + nMan('J')], ['Atendimento', escKA + escKJ]].filter((g) => g[1] > 0), l12 = []; let r12 = '<ul style="margin:8px 0 0;padding-left:20px">';
-  g12.forEach(([nome, n]) => { const man = nome === 'Manipulação'; for (let k = 0; k < n; k++) l12.push(man ? { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 5x2', dias: AB.map((x, d) => d % 7 < 5) } : { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 12x36', dias: AB.map((x, d) => (d + k) % 2 === 0), letras: AB.map((x, d) => ((d + k) % 2 === 0 ? 'A' : 'B')) }); if (man) { r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', sempre 5x2, de segunda a sexta (não trabalha sábado nem domingo).</li>'; return; } r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' fixas em A e B, ' + (n === 1 ? 'a loja fica sem ela em dias alternados' : Math.floor(n / 2) + ' a ' + Math.ceil(n / 2) + ' presentes por dia, cobrindo almoço e jantar no turno de 12h') + '.</li>'; });
+  g12.forEach(([nome, n]) => { const man = nome === 'Manipulação'; for (let k = 0; k < n; k++) l12.push(man ? { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 5x2', dias: AB.map((x, d) => d % 7 < 5) } : { nome: nome + (n > 1 ? ' ' + (k + 1) : '') + ' · 12x36', time: k % 2 === 0 ? 'A' : 'B', dias: AB.map((x, d) => (d + k) % 2 === 0), letras: AB.map((x, d) => ((d + k) % 2 === 0 ? 'A' : 'B')) }); if (man) { r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa fixa' : ' pessoas fixas') + ', sempre 5x2, de segunda a sexta (não trabalha sábado nem domingo).</li>'; return; } r12 += '<li>' + nome + ': ' + n + (n === 1 ? ' pessoa' : ' pessoas') + ' fixas em A e B, ' + (n === 1 ? 'a loja fica sem ela em dias alternados' : Math.floor(n / 2) + ' a ' + Math.ceil(n / 2) + ' presentes por dia, cobrindo almoço e jantar no turno de 12h') + '.</li>'; });
   const k5 = cozPes().a + cozPes().j >= 4, k12 = cozPes().t12 >= 4;      // com 4 pessoas ou mais na cozinha, entra +1 freelancer extra no atendimento no domingo
   { const rf = (m) => ({ sab: m >= 2 ? Math.floor(m / 2) : 0, dom: m >= 2 ? m - 1 : 0 });   // sugestão: 2+2 → 1 sáb/1 dom; 3+3 → 1/2; 4+4 → 2/3
     const fC = rf(Math.round(cozPes().t12 / 2)), fA = rf(Math.floor((escKA + escKJ) / 2)); if (k12) fA.dom += 1;
@@ -1192,7 +1193,8 @@ function calHtml(linhas, semanas, contar) {
     if (l.hdr) { if (nHdr++ > 0) h += '<tr class="cgap"><td colspan="' + (7 * semanas + 1) + '" style="height:14px;padding:0"></td></tr>' + hdRep; h += '<tr class="gh"><td class="nm">' + l.hdr + '</td><td colspan="' + (7 * semanas) + '"></td></tr>'; return; }
     if (l.gap) { h += '<tr class="cgap"><td colspan="' + (7 * semanas + 1) + '" style="height:14px;padding:0"></td></tr>' + hdRep; return; }
     if (l.fr) { h += '<tr><td class="nm" title="' + l.nome + '">' + l.nome + '</td>' + l.dias.map((t, k) => { const sub = t === 1; return '<td class="' + (t ? (sub ? 'frs' : 'fr') : 'f') + (k % 7 === 0 ? ' sd' : '') + '" title="' + (t ? (sub ? 'FREE Sub Fixo: cobre a folga de uma pessoa fixa' : 'FREE EXTRA: reforço') : 'Sem freelancer') + '">' + (t ? (sub ? 'FREE<br>SUB<br>FIXO' : 'FREE<br>EXTRA') : '·') + '</td>'; }).join('') + '</tr>'; return; }
-    h += '<tr><td class="nm" title="' + l.nome + '">' + l.nome + '</td>';
+    const rot = l.time ? l.nome.replace(/ · 12x36$/, '') + ' <b class="tm tm' + l.time + '">(Time ' + l.time + ')</b> - 12x36' : l.nome, tit = l.time ? l.nome.replace(/ · 12x36$/, '') + ' (Time ' + l.time + ') - 12x36' : l.nome;
+    h += '<tr><td class="nm" title="' + tit + '">' + rot + '</td>';
     l.dias.forEach((t, k) => { const dom = k % 7 === 6; h += '<td class="' + (t ? 'w' : l.desc ? 'dv' : dom ? 'dm' : 'f') + (k % 7 === 0 ? ' sd' : '') + '" title="' + (t ? 'Trabalha' : l.desc ? 'Descoberto' : 'Folga') + '">' + (t ? (l.letras ? l.letras[k] : '') : l.desc ? '<span class="fq" title="Freelancer cobre este dia">F</span>' : dom ? 'D' : '·') + '</td>'; });
     h += '</tr>';
   });
@@ -1267,7 +1269,7 @@ function atualizarHibridaCore() {
     el.innerHTML = t;
   });
   const sem = 4, cal = gerarCalendario(eq, sem, nDom);
-  document.getElementById('cal5').innerHTML = eq.length ? calHtml(eq.map((p, i) => ({ nome: (p.nome || 'Pessoa') + ' · ' + p.esc, dias: cal[i] })), sem, true) : '<p class="muted">Adicione colaboradores para montar a escala.</p>';
+  document.getElementById('cal5').innerHTML = eq.length ? calHtml((() => { let i12 = 0; return eq.map((p, i) => ({ nome: (p.nome || 'Pessoa') + ' · ' + p.esc, time: p.esc === '12x36' ? (i12++ % 2 === 0 ? 'A' : 'B') : null, dias: cal[i] })); })(), sem, true) : '<p class="muted">Adicione colaboradores para montar a escala.</p>';
   const v = validarCalendario(eq, cal, sem, nDom);
   const li = (ok, tx) => '<li class="' + (ok ? '' : 'no') + '">' + tx + '</li>';
   document.getElementById('chk').innerHTML = eq.length ? li(v.folgas, 'Cada pessoa folga pelo menos 2 dias por semana (na 12x36, 36h de descanso entre turnos).') +
