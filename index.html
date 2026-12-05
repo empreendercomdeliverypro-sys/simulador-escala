@@ -155,7 +155,7 @@ select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);bo
   html,body{background:#fff;color:#102b22;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   button,.presets,#exportar,.rm,.noprint{display:none!important}
   details>*:not(summary){display:block!important}
-  .painel,.card,table,.pess{break-inside:avoid}
+  .painel,.card,table,.pess,.tarja,.tb,.alerta,.ok{break-inside:avoid}
   .wrap{max-width:none;padding:0}
 }
 .tarja{margin-top:14px;background:#242a1e;border:1px solid #4a4a24;border-left:5px solid #e8a317;padding:12px 14px;color:#f1ead7;font-size:14px;line-height:1.5}
@@ -456,7 +456,8 @@ function planejar(entradas, T, nCoz, fixos, escs) {
 function naCozinha(pl, t) {
   return pl.filter((p) => p.ent <= t && t < p.sai && !(p.int[0] <= t && t < p.int[1]) && !(p.caf && p.caf[0] <= t && t < p.caf[1]) && !(p.caf2 && p.caf2[0] <= t && t < p.caf2[1])).length;
 }
-function cobertura(pl) {
+function cobertura(pl, fim) {
+  const lim23 = fim == null ? 23 * 60 : fim;
   const picos = PICOS.map(([a, b, nome]) => {
     let min = Infinity;
     for (let t = a; t < b; t += 15) min = Math.min(min, naCozinha(pl, t));
@@ -465,8 +466,8 @@ function cobertura(pl) {
   const lacunas = [];                                // faixas entre 11h e 23h com 0 ou 1 pessoa
   for (const lim of [0, 1]) {
     let ini = null;
-    for (let t = 11 * 60; t <= 23 * 60; t += 15) {
-      const ok = t < 23 * 60 && naCozinha(pl, t) === lim;
+    for (let t = 11 * 60; t <= lim23; t += 15) {
+      const ok = t < lim23 && naCozinha(pl, t) === lim;
       if (ok && ini === null) ini = t;
       if (!ok && ini !== null) { lacunas.push({ n: lim, a: ini, b: t }); ini = null; }
     }
@@ -872,7 +873,7 @@ function linhaGantt(rot, p, idx) {
 function sobrepoe(a, b) { return a && b && a[0] < b[1] && b[0] < a[1]; }
 function avisosLoja(pl) {
   const av = [], at = pl.map((p, i) => i).filter((i) => posts[i].tipo[0] === 'T');
-  posts.forEach((q, i) => { if (q.tipo[0] !== 'T' && pl[i].ent < abre) av.push(rotPost(i) + ' entra às ' + hm(pl[i].ent) + ', antes da abertura (' + hm(abre) + '). Quem abre a loja é o atendimento; a cozinha entra depois.'); });
+  posts.forEach((q, i) => { if (q.tipo[0] !== 'T' && q.fn !== 'man' && pl[i].ent < abre) av.push(rotPost(i) + ' entra às ' + hm(pl[i].ent) + ', antes da abertura (' + hm(abre) + '). Quem abre a loja é o atendimento; a cozinha entra depois.'); });
   if (posts.some((q) => q.esc === '5x2' && q.almL === 30)) av.push('Há posto com almoço de 30 min: só vale com convenção ou acordo coletivo da categoria, não por acordo individual. Confirme com o sindicato da sua cidade.');
   if (!posts.some((q, i) => (q.tipo === 'A' || q.tipo === 'J') && q.fn !== 'man' && pl[i].sai >= fecha + POS)) av.push('Nenhuma pessoa da cozinha sai 15 min depois do encerramento das vendas (' + hm(fecha + POS) + '). Pelo menos uma pessoa da cozinha precisa fechar nesse horário: ajuste a entrada de uma delas.');
   if (!at.length) av.push('Nenhum posto de atendimento: ninguém para abrir a loja às ' + hm(abre) + '.');
@@ -908,7 +909,7 @@ function atualizarEscala() {
   let ax = '<div class="ax">'; for (let m = 6 * 60; m <= 24 * 60; m += 120) ax += '<span style="left:' + pc(m) + '">' + String(m / 60 % 24).padStart(2, '0') + 'h</span>'; ax += '</div>';
   tipsG = []; let g = ax; pl.forEach((p, i) => { g += linhaGantt(posts[i].tipo[0] === 'T' ? rotPost(i) + ' · ' + posts[i].esc : tituloPost(i).replace(/<[^>]+>/g, ''), p, i); });
   document.getElementById('gantt').innerHTML = g;
-  const cv = cobertura(coz);
+  const cv = cobertura(coz, fecha + POS);
   let msg = '<ul style="margin:12px 0 0;padding-left:20px">' + cv.picos.map((q) => '<li>' + q.nome + ' (' + hm(q.a) + ' às ' + hm(q.b) + '): no mínimo <b>' + q.min + '</b> ' + (q.min === 1 ? 'pessoa' : 'pessoas') + ' na cozinha, com todos presentes.</li>').join('') + '</ul>';
   const faixas = cv.lacunas.sort((a, b) => a.a - b.a).map((l) => (l.n === 0 ? 'ninguém na cozinha' : 'só 1 pessoa na cozinha') + ' das ' + hm(l.a) + ' às ' + hm(l.b));
   const fraco = cv.picos.some((q) => q.min < 2) || cv.lacunas.some((l) => l.n === 0);
@@ -974,6 +975,15 @@ function atualizarEscala() {
     const T = pess.map((p, i) => ({ p, i })).filter((x) => x.p.tp === 'T');
     if (!T.length) { el.innerHTML = ''; return; }
     const doze = escAtd === '12x36';
+    if (doze) {                                              // 12x36: todos têm o mesmo turno de 12h, então são Time A e Time B (não há almoço e jantar)
+      const nA = T.filter((x, o) => o % 2 === 0).length, nB = T.length - nA;
+      const vA = kPar((k) => (k % 2 === 0 ? nA : 0)), vB = kPar((k) => (k % 2 === 1 ? nB : 0)), vT = kPar((k) => (k % 2 === 0 ? nA : nB));
+      const bl = [{ l: 'Time A', n: nA, t: 1, v: vA }]; if (nB) bl.push({ l: 'Time B', n: nB, t: 1, v: vB }); bl.push({ l: 'Total do dia', n: Math.max(nA, nB), v: vT });
+      const sem = vT.some((x) => x === 0), um = vT.some((x) => x === 1);
+      let h2 = '<div class="tarja"><p class="th">Atendimento na 12x36 · pessoas fixas</p><div class="tg">' + tabelas(bl) + '</div>';
+      h2 += '<p style="margin:6px 0 0">' + (sem ? 'Há dias sem atendente fixo (vermelho): precisa do <b>dono no atendimento</b>, de <b>freelancer</b> ou de <b>novo atendente</b>.' : 'Todos os dias têm atendente fixo: o turno de 12h cobre o horário inteiro da loja, e o Time A e o Time B se revezam.') + (!sem && um ? ' Com 1 atendente por dia, durante o almoço e os cafés dele o balcão fica sem ninguém: o dono ou um freelancer cobre essas pausas.' : '') + '</p><p class="tob">Na 12x36 não existe a regra de domingo, para mulher ou homem.</p></div>';
+      el.innerHTML = h2; return;
+    }
     const turnos = [['Almoço', 'Atendimento almoço'], ['Jantar', 'Atendimento jantar']].map(([rot, gn]) => {
       const m = T.filter((x) => x.p.nome.indexOf(gn) === 0); if (!m.length) return null;
       const ord = (x) => T.indexOf(x);
@@ -1081,8 +1091,10 @@ let eqManual = false, uidP = 0;
 function preencherSugerida() {
   const f = P.fixos, nomes = [], sal = media || 0;
   const add = (nome, fn2) => nomes.push({ nome, sexo: 'F', fn: fn2, esc: '', sal, dias: 5, hdia: 8.4 });
-  for (let k = 0; k < pA; k++) add('Cozinha almoço ' + (k + 1), 'coz');
-  for (let k = 0; k < pJ; k++) add('Cozinha jantar ' + (k + 1), 'coz');
+  const cz = cozPes(), nm = cz.mA + cz.mJ;
+  for (let k = 0; k < cz.a; k++) add('Cozinha almoço ' + (k + 1), 'coz');
+  for (let k = 0; k < cz.j; k++) add('Cozinha jantar ' + (k + 1), 'coz');
+  for (let k = 0; k < nm; k++) { add('Manipulação e porcionamento' + (nm > 1 ? ' ' + (k + 1) : ''), 'man'); nomes[nomes.length - 1].esc = '5x2'; }
   for (let k = 0; k < escKA + escKJ; k++) add('Atendimento ' + (k + 1), 'atd');
   eq = nomes; eqManual = false; montarPessoas(); atualizarHibrida();
 }
@@ -1170,6 +1182,9 @@ document.getElementById('sugP').addEventListener('click', preencherSugerida);
 // o limite e as premissas também alteram a conta híbrida
 const _at = atualizar; atualizar = function () { _at(); if (typeof atualizarHibrida === 'function' && document.getElementById('cardsH')) atualizarHibrida(); };
 preencherSugerida();
+let _sigEq = '';
+function sincronizarEquipe() { const c = cozPes(), sg = [c.a, c.j, c.mA + c.mJ, escKA + escKJ, media].join(); if (sg !== _sigEq) { _sigEq = sg; if (!eqManual) preencherSugerida(); } }
+const _atEsc = atualizarEscala; atualizarEscala = function () { _atEsc.apply(this, arguments); sincronizarEquipe(); };
 
 // ---------- Abas e ligação simulação -> orçamento ----------
 
