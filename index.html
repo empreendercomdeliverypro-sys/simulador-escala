@@ -93,6 +93,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--cinz
 #addCoz button:not(.mais):hover{background:rgba(179,64,46,.25)}
 #addCoz button:disabled{opacity:.4;cursor:default;box-shadow:none}
 #addCoz .muted{flex:1 1 100%}
+#entCoz .dias,#entAtd .dias{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#ffe14d;color:#1b1b1b;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:14px}
 select.sug{background:#ffe14d;color:#1b1b1b;border:2px solid #fff3a3;font-weight:800;box-shadow:0 0 0 3px rgba(255,225,77,.35)}
 .conv{display:block;margin-top:4px;padding:6px 10px;border-left:4px solid #e8a317;background:rgba(232,163,23,.18);font-size:15px;font-weight:600}
 select{font:inherit;font-weight:600;color:var(--bege);background:var(--verde);border:1px solid var(--linha);padding:5px 8px;min-height:36px;width:100%}
@@ -712,6 +713,7 @@ function rotPost(i) {
   const n = p.tipo === 'A' ? escA : p.tipo === 'J' ? escJ : p.tipo === 'TA' ? escKA : escKJ, base = (p.tipo[0] === 'T' ? 'Atendimento ' : 'Cozinha ') + (p.tipo === 'A' || p.tipo === 'TA' ? 'almoço' : 'jantar');
   return n > 1 ? base + ' ' + k : base;
 }
+function sugMan(q) { return q.fn === 'man' && q.esc === '5x2' ? { caf: 15 * 60 } : {}; }   // manipulação: café sugerido 15h às 15h15
 function sugAtd(q) {                                   // atendimento 5x2: café e intervalo sugeridos
   if (!(q.tipo === 'TA' || q.tipo === 'TJ') || q.esc !== '5x2') return {};
   const L = q.almL === 30 ? 30 : 60;
@@ -723,7 +725,7 @@ function tituloPost(i, hora) {                          // título curto da vaga
   const doze = p.esc === '12x36';
   const h = hora ? '<br><span style="font-weight:400;letter-spacing:0;text-transform:none;color:var(--bege)">' + hm(p.ent) + ' às ' + hm(p.ent + (doze ? 720 : 504 + (p.almL != null ? p.almL : 60))) + (p.auto ? ' (horário sugerido)' : '') + '</span>' : '';
   if (p.tipo[0] === 'T') return rotPost(i) + h;
-  if (p.fn === 'man') return 'Manipulação, tempo integral' + h;
+  if (p.fn === 'man') return 'Manipulação, tempo integral' + h + (hora ? '<br><span class="dias">Segunda a sexta (padrão)</span>' : '');
   if (!doze && escGlobal === 'hib') { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length + 1; return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · posto ' + k + ' · 5x2 (' + P.fixos + ' pessoas se revezam)' + h; }
   if (!doze) { const k = posts.slice(0, i).filter((x) => x.tipo === p.tipo).length, tot = p.tipo === 'A' ? pA : pJ, a = k * P.fixos + 1, b = Math.min(tot, a + P.fixos - 1); return (p.tipo === 'A' ? 'Almoço' : 'Jantar') + ' · ' + (b > a ? 'pessoas ' + a + ' e ' + b : 'pessoa ' + a) + h; }
   const idx = posts.filter((x) => x.tipo !== 'TA' && x.tipo !== 'TJ' && x.esc === '12x36').indexOf(p);
@@ -869,7 +871,7 @@ function atualizarEscala() {
     else { if (e) e.innerHTML = base + 'Com o atendimento na 5x2 você escolhe a abertura e o encerramento das vendas no horário que quiser.'; if (n) n.innerHTML = '<b>Simulando pela sugestão:</b> escolha abaixo a abertura e o encerramento das vendas nos aplicativos no horário que quiser.'; } }
   posts.forEach((q, i) => { if (travaEnt(i)) { q.auto = true; q.ent = entradaAuto(q, 0, 1); } });
   const nDom = +document.getElementById('nDom').value;
-  const fxs = posts.map((q, i) => Object.assign({}, sugAtd(q), escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
+  const fxs = posts.map((q, i) => Object.assign({}, sugAtd(q), sugMan(q), escFix[i], q.esc === '5x2' && q.almL === 30 ? { almL: 30 } : {}));
   const pl = planejar(posts.map((p) => p.ent), escT, nCozP(), fxs, posts.map((p) => p.esc));
   const coz = pl.slice(0, nCozP()).filter((p, i) => posts[i].fn !== 'man');
   montarEntradas(pl); botoesCoz();
