@@ -64,7 +64,7 @@ td:first-child{font-weight:700}
 .gr .hd{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;font-weight:600}
 .gr .who{font-size:13px;font-weight:600;line-height:1.2}
 .gr .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}
-.hire{display:inline-block;background:var(--yellow);color:var(--navy-800);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;animation:pisca 1s ease-in-out infinite}.pq{margin:-2px 0 12px;font-size:13px}.pq summary{cursor:pointer;color:var(--lime);font-weight:700;list-style:none}.pq summary::-webkit-details-marker{display:none}.pq summary:after{content:' ▾'}.pq[open] summary:after{content:' ▴'}.pq div{margin-top:6px;line-height:1.55;color:var(--ink);opacity:.92;border-left:3px solid var(--lime);padding:4px 0 4px 12px}.sug{border:1.5px solid var(--yellow);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:10px;animation:pisca 1s ease-in-out infinite}.sugT{border:2px solid var(--yellow);background:rgba(235,231,52,.10);color:var(--yellow);border-radius:16px;padding:14px 18px;font-size:15px;font-weight:700;margin:0 0 14px;animation:pisca 1s ease-in-out infinite}@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.hire,.sug,.sugT{animation:none}}.c{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.hire{display:inline-block;background:var(--yellow);color:var(--navy-800);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;animation:pisca 1s ease-in-out infinite}.sug.calmo{animation:none;border-style:dashed}.via{font-size:13px;margin:-4px 0 10px;color:var(--ink);opacity:.9}.pq{margin:-2px 0 12px;font-size:13px}.pq summary{cursor:pointer;color:var(--lime);font-weight:700;list-style:none}.pq summary::-webkit-details-marker{display:none}.pq summary:after{content:' ▾'}.pq[open] summary:after{content:' ▴'}.pq div{margin-top:6px;line-height:1.55;color:var(--ink);opacity:.92;border-left:3px solid var(--lime);padding:4px 0 4px 12px}.sug{border:1.5px solid var(--yellow);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:10px;animation:pisca 1s ease-in-out infinite}.sugT{border:2px solid var(--yellow);background:rgba(235,231,52,.10);color:var(--yellow);border-radius:16px;padding:14px 18px;font-size:15px;font-weight:700;margin:0 0 14px;animation:pisca 1s ease-in-out infinite}@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.hire,.sug,.sugT{animation:none}}.c{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .vtbox{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin:0;cursor:pointer;border:1px solid var(--div);border-radius:14px;background:rgba(255,255,255,.04);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--ink)}.vtbox input{width:20px;height:20px;margin:0;accent-color:#d5e022;flex:none}.vtbox:has(input:checked){border-color:var(--lime)}.postos{display:flex;flex-wrap:wrap;gap:10px}.pv{display:flex;align-items:center;gap:10px;border:1px solid var(--div);border-radius:999px;padding:6px 8px 6px 16px;font-size:13px;font-weight:600}.pv small{color:var(--muted);font-weight:400}.pv select{width:auto;padding:4px 10px;border-radius:999px}.c small{display:block;font-size:10px;font-weight:600;opacity:.75;line-height:1}.c.l,.c.p{flex-direction:column;line-height:1.1;font-weight:800;letter-spacing:.04em}.gm{display:grid;grid-template-columns:230px repeat(28,1fr);gap:2px;align-items:center;margin-bottom:3px}.gm .wh{grid-column:span 7;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700;text-align:center;border-bottom:1.5px solid var(--div);padding-bottom:3px}.gm .hd{font-size:10px;color:var(--muted);text-align:center;font-weight:600}.gm .who{font-size:13px;font-weight:600;line-height:1.2}.gm .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}.gm .c{height:30px;font-size:8px;border-radius:4px;letter-spacing:.02em}.gm .c.f{font-size:0}.c.t{background:var(--lime);color:var(--navy-800)}
 .c.b{background:var(--yellow);color:var(--navy-800)}
 .c.l{background:var(--ink);color:var(--navy-800)}
@@ -261,9 +261,10 @@ function pausas(ini,esc){
  else if(+$('cf5').value)s+=` · café 15 min ${fh(ini+6.25)}`;
  return s;}
 function plano(esc,hd,wk){
- const open=hd.map(h=>h>0),hmax=Math.max(...hd,0),vs=[];let fixos=0,freeDias=0,fixoDias=0,vtDias=0;
+ const open=hd.map(h=>h>0),od=hd.filter(h=>h>0).length||7,fx=od/Math.min(5,od),hmax=Math.max(...hd,0),vs=[];let fixos=0,freeDias=0,fixoDias=0,vtDias=0;
  vagas.forEach(v=>{
-  const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,Nn=Math.max(1,Math.floor(v.p/(esc=='12x36'?2*s:esc=='5x2'?1.4*s:s)+1e-9)),need=Nn*s,req=esc=='12x36'?2*need:esc=='5x2'?Math.ceil(1.4*need):esc=='hib'?need:0,rows=[];
+  const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,rows=[];
+  const cnt=x=>esc=='12x36'?2*x*s:esc=='5x2'?s*Math.ceil(fx*x-1e-9):s*x;let Nn=1;while(esc!='free'&&cnt(Nn+1)<=v.p)Nn++;const need=Nn*s,req=esc=='free'?0:cnt(Nn);const SL=sl=>{rows[rows.length-1].slot=sl;};
   const abre=Math.min(...D.map((_,i)=>open[i]?+$('a'+i).value:99))-antH();
   const jan=k=>{if(s>1&&k==s-1&&!sobra){const fim=abre+hmax,ini=fim-len;return[Math.max(abre,ini),fim];}return[abre+k*len,Math.min(abre+hmax,abre+(k+1)*len)];};
   const cob=Array(7).fill(0),exig=D.map((_,i)=>open[i]?need:0);
@@ -272,29 +273,33 @@ function plano(esc,hd,wk){
   for(let q=0;q<Nn;q++)for(let k=0;k<s;k++){
    const j=jan(k),w=fh(j[0])+'–'+fh(j[1]),sub=w+pausas(j[0],esc),tn=s>1?` · turno ${k+1}`:'';
    if(esc=='12x36'){const ia=2*(q*s+k),ib=ia+1,la=(v.nm[ia]?`${v.nm[ia]}`:`${v.n} · pessoa ${ia+1}`)+tn,lb=(v.nm[ib]?`${v.nm[ib]}`:`${v.n} · pessoa ${ib+1}`)+tn;
-                    push(la,sub+' · A','t',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?0:1)?'T':'F')),true,false,ia>=v.p,ia<v.p?v.vt[ia]:true);
-                    push(lb,sub+' · B','b',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?1:0)?'B':'F')),true,false,ib>=v.p,ib<v.p?v.vt[ib]:true);}
-   else if(esc=='free'){push(`${v.n} · freelancer ${q+1}`+tn,sub+' · freelancer','l',D.map((_,i)=>open[i]?'L':'X'),false);}
+                    push(la,sub+' · A','t',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?0:1)?'T':'F')),true,false,ia>=v.p,ia<v.p?v.vt[ia]:true);SL(k);
+                    push(lb,sub+' · B','b',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?1:0)?'B':'F')),true,false,ib>=v.p,ib<v.p?v.vt[ib]:true);SL(k);}
+   else if(esc=='free'){push(`${v.n} · freelancer ${q+1}`+tn,sub+' · freelancer','l',D.map((_,i)=>open[i]?'L':'X'),false);SL(k);}
   }
-  if(esc=='12x36')for(let e=req;e<v.p;e++){const k=Math.floor((e-req)/2)%s,j=jan(k),A=(e-req)%2==0;push((v.nm[e]?`${v.nm[e]}`:`${v.n} · pessoa ${e+1}`),fh(j[0])+'–'+fh(j[1])+pausas(j[0],esc)+(A?' · A':' · B')+' · reforço',A?'t':'b',D.map((_,i)=>!open[i]?'X':(i%2==((wk==1)==A?0:1)?(A?'T':'B'):'F')),true,false,false,v.vt[e]);}
+  if(esc=='12x36')for(let e=req;e<v.p;e++){const k=Math.floor((e-req)/2)%s,j=jan(k),A=(e-req)%2==0;push((v.nm[e]?`${v.nm[e]}`:`${v.n} · pessoa ${e+1}`),fh(j[0])+'–'+fh(j[1])+pausas(j[0],esc)+(A?' · A':' · B')+' · reforço',A?'t':'b',D.map((_,i)=>!open[i]?'X':(i%2==((wk==1)==A?0:1)?(A?'T':'B'):'F')),true,false,false,v.vt[e]);SL(k);}
   if(esc=='5x2'||esc=='hib'){
    const n=Math.max(req,v.p),ts=[];
-   for(let k=0;k<n;k++){const mulher=k<(v.m||0);let st=(k*2)%7,fo=[st,(st+1)%7];
-     if(mulher){const domFolga=((k%2==0)==(wk==1));if(domFolga)fo=[5,6];else{const st2=k%4;fo=[st2,st2+1];}}
+   const cl=D.map((_,i)=>i).filter(i=>!open[i]),op=D.map((_,i)=>i).filter(i=>open[i]),ex=Math.max(0,2-cl.length);
+   for(let k=0;k<n;k++){const mulher=k<(v.m||0),slot=k%s,kk=Math.floor(k/s),dF=((kk%2==0)==(wk==1));let st=(kk*2)%7,fo=[st,(st+1)%7];
+     if(mulher){if(dF)fo=[5,6];else{const st2=kk%4;fo=[st2,st2+1];}}
+     if(cl.length){const lv=op.filter(i=>!(mulher&&dF&&i==6));const s0=(kk*Math.max(1,ex))%Math.max(1,lv.length);fo=[];for(let z=0;z<ex&&lv.length;z++)fo.push(lv[(s0+z)%lv.length]);
+       if(mulher&&open[6]&&dF){if(ex>0)fo[fo.length-1]=6;else fo.push(6);}}
      const cells=D.map((_,i)=>!open[i]?'X':(fo.includes(i)?'F':'T'));
-     const slot=k%s,j=jan(slot);push((v.nm[k]?`${v.nm[k]}`:`${v.n} · pessoa ${k+1}`)+(mulher?' ♀':''),fh(j[0])+'–'+fh(j[1])+' · 5x2'+(mulher?' · domingo alternado':''),'t',cells,true,false,k>=v.p,k<v.p?v.vt[k]:true);}
-   const gap=D.map((_,i)=>Math.max(0,exig[i]-cob[i])),mg=Math.max(...gap);
-   for(let g=0;g<mg;g++)push(`${v.n} · freelancer cobre folga ${g+1}`,'diária 8 h','l',D.map((_,i)=>!open[i]?'X':(gap[i]>g?'L':'F')),false);
+     const j=jan(slot);push((v.nm[k]?`${v.nm[k]}`:`${v.n} · pessoa ${k+1}`)+(mulher?' ♀':''),fh(j[0])+'–'+fh(j[1])+' · 5x2'+(mulher?' · domingo alternado':''),'t',cells,true,false,k>=v.p,k<v.p?v.vt[k]:true);SL(slot);}
+   for(let sl=0;sl<s;sl++){const cs=Array(7).fill(0);rows.forEach(r=>{if(r.slot===sl)r.cells.forEach((c,i)=>{if(c=='T'||c=='B'||c=='L')cs[i]++;});});
+     const gap=D.map((_,i)=>open[i]?Math.max(0,Nn-cs[i]):0),mg=Math.max(...gap),jw=jan(sl);
+     for(let g=0;g<mg;g++){push(`${v.n} · freelancer cobre folga`+(s>1?` · turno ${sl+1}`:'')+(mg>1?` (${g+1})`:''),fh(jw[0])+'–'+fh(jw[1])+' · diária','l',D.map((_,i)=>!open[i]?'X':(gap[i]>g?'L':'F')),false);SL(sl);}}
   }
-  if(sobra){const lim=full*len;for(let q=0;q<Nn;q++)push(`${v.n} · freelancer cobre as últimas horas`,`${fh(abre+lim)}–${fh(abre+hmax)} · sobra do turno de ${fmin(len*60)}`,'l',D.map((_,i)=>hd[i]>lim?'L':(open[i]?'F':'X')),false,true);}
-  const falta=D.map((_,i)=>Math.max(0,exig[i]-cob[i]));
-  vs.push({v,N:Nn,req,esc,len,hmax,abre,tot:rows.filter(r=>r.tipo=='t'||r.tipo=='b').length,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
+  if(sobra){const lim=full*len;for(let q=0;q<Nn;q++)push(`${v.n} · freelancer cobre as últimas horas`,`${fh(abre+lim)}–${fh(abre+hmax)} · sobra do turno de ${fmin(len*60)}`,'l',D.map((_,i)=>hd[i]>lim?'L':(open[i]?'F':'X')),false,true);rows[rows.length-1].hh=hd.map(h=>Math.max(0,h-lim));}
+  const falta=D.map((_,i)=>{if(!open[i]||esc=='free')return 0;let f=0;for(let sl=0;sl<s;sl++){let c=0;rows.forEach(r=>{if(r.slot===sl&&['T','B','L'].includes(r.cells[i]))c++;});f+=Math.max(0,Nn-c);}return f;});
+  vs.push({v,N:Nn,req,od,esc,len,hmax,abre,tot:rows.filter(r=>r.tipo=='t'||r.tipo=='b').length,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
  });
  // picos
  const pr=[];let diasPico=0,hPico=0;
- for(let g=0;g<20;g++){const cells=D.map((_,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(hd[i]>0&&a&&f&&f>a&&n>g)?'P':'X';});
-   if(cells.some(c=>c=='P')){pr.push({lab:'Freelancer de pico '+(g+1),sub:D.map((_,i)=>cells[i]=='P'?DC[i]+' '+fh(+$('pa'+i).value)+'–'+fh(+$('pf'+i).value):'').filter(Boolean).join(' · '),cells});
-     cells.forEach((c,i)=>{if(c=='P'){diasPico+=Math.ceil((+$('pf'+i).value-+$('pa'+i).value)/8);hPico+=(+$('pf'+i).value-+$('pa'+i).value);}});}}
+ for(let g=0;g<20;g++){const cells=D.map((_,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;const oa=+$('a'+i).value,of=+$('f'+i).value,ia=Math.max(a,oa),ff=Math.min(f,of);return(hd[i]>0&&a&&f&&ff>ia&&n>g)?'P':'X';});const jp=i=>[Math.max(+$('pa'+i).value,+$('a'+i).value),Math.min(+$('pf'+i).value,+$('f'+i).value)];
+   if(cells.some(c=>c=='P')){pr.push({lab:'Freelancer de pico '+(g+1),sub:D.map((_,i)=>cells[i]=='P'?DC[i]+' '+fh(jp(i)[0])+'–'+fh(jp(i)[1]):'').filter(Boolean).join(' · '),cells});
+     cells.forEach((c,i)=>{if(c=='P'){diasPico+=Math.ceil((jp(i)[1]-jp(i)[0])/8);hPico+=(jp(i)[1]-jp(i)[0]);}});}}
  return{vtDias,vs,pr,hires:vs.reduce((a,o)=>a+o.hires,0),fixos,freeDiasSem:freeDias+diasPico,fixoDiasSem:fixoDias,hPicoSem:hPico};
 }
 function custos(pl,hd){
@@ -306,10 +311,17 @@ function custos(pl,hd){
  const noturno=nh*pessoasPorVaga*sem*share*(sal/210*0.2)*(1+enc);
  return{cp,vt,folha,noturno,free,total:folha+noturno+free};
 }
+function via(o){const sal=+$('sal').value||0,enc=(+$('enc').value||0)/100,ben=+$('ben').value||0,pas=+$('pas').value||0,dia=+$('dia').value||0;
+ const hr=o.rows.filter(r=>r.hire);if(!hr.length)return '';const tb=c=>c=='T'||c=='B';
+ const diasH=o.esc=='12x36'?3.5*hr.length:hr.reduce((a,r)=>a+r.cells.filter(tb).length,0);
+ let gap=0;if(o.esc=='12x36')gap=3.5*hr.length;else for(let sl=0;sl<o.s;sl++)o.exig.forEach((ex,i)=>{if(!ex)return;const c=o.rows.filter(r=>r.slot===sl&&!r.hire&&(r.tipo=='t'||r.tipo=='b')&&tb(r.cells[i])).length;gap+=Math.max(0,o.N-c);});
+ const X=hr.length*(sal*(1+enc)+ben)+diasH*sem*2*pas,Y=gap*sem*dia;if(!X)return '';o.viavel=X<=Y;
+ const gd=Math.round(gap*10)/10;
+ return `<div class="via">Contratar ${hr.length}: <b>≈ ${brl(X)}/mês</b> · Sem contratar, cobrir as folgas com freelancer (${String(gd).replace('.',',')} diária${gd==1?'':'s'} por semana): <b>≈ ${brl(Y)}/mês</b> · ${X<=Y?'<span style="color:var(--lime)">contratar sai mais barato</span>':'o freelancer custa menos, mas cobrir folga toda semana com a mesma pessoa pode gerar vínculo de emprego'}</div>`;}
 function porque(o){const T=o.N*o.s,p=o.v.p,turnos=o.s>1?`O restaurante funciona ${fmin(o.hmax*60)} por dia (${fh(o.abre)} às ${fh(o.abre+o.hmax)}) e uma jornada cobre ${fmin(o.len*60)}, então são <b>${o.s} turnos</b>. `:'';
  const base=`Você cadastrou <b>${p}</b> no setor ${o.v.n}. ${turnos}A escala mantém <b>${o.N} por turno</b>${o.s>1?' × '+o.s+' turnos = '+T+' trabalhando todo dia':', todos os dias'}. `;
  let r='';if(o.esc=='12x36')r=`Na 12x36 cada pessoa trabalha dia sim, dia não, então são precisas <b>${o.req} pessoas</b> (equipe A e equipe B).`;
- else if(o.esc=='5x2')r=`Na 5x2 cada pessoa folga 2 dias por semana, então são precisas <b>${o.req} pessoas</b> (${T} × 7 dias ÷ 5 dias de trabalho, arredondado para cima).`;
+ else if(o.esc=='5x2')r=`Na 5x2 cada pessoa folga 2 dias por semana e fica sempre no mesmo turno (assim respeita o descanso mínimo de 11 h entre um dia e outro). Cada turno precisa de <b>${o.req/o.s} pessoa(s)</b> (${o.N} × ${o.od} dias abertos ÷ ${Math.min(5,o.od)} dias de trabalho de cada um, arredondado para cima)${o.s>1?`; com ${o.s} turnos, são <b>${o.req} pessoas</b>`:''}.`;
  else if(o.esc=='hib')r=`Na híbrida as folgas são cobertas por freelancer, então <b>${o.req} pessoa(s) fixa(s)</b> bastam.`;
  else return '';
  const ex=p-o.req;return base+r+(o.hires?` ${o.hires>1?'Faltam':'Falta'} <b>${o.hires}</b> para fechar as folgas.`:ex>0?(ex>1?` As outras ${ex} ficam como <b>reforço</b>`:' A pessoa a mais fica como <b>reforço</b>')+' (aparece a mais em "Trabalhando no dia").':' Não falta ninguém.')+' Para ter mais gente trabalhando junto, cadastre mais colaboradores desse setor.';}
@@ -346,9 +358,9 @@ function calc(){
  let g='';
  if(wk=='m'){g=mesGrade(par[scale]);}else{
  pl.vs.forEach(o=>{
-  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno${o.s>1?' · '+o.s+' turnos por dia':''} · ${o.tot} pessoa(s) na escala</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para esta função</div>`:''}${porque(o)?`<details class="pq"><summary>Como esta escala foi montada?</summary><div>${porque(o)}</div></details>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
-  o.rows.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,x=='L'?'FREE<small>8h</small>':'trab.')).join('')}</div>`;});
-  g+=`<div class="cov"><div class="lb">Trabalhando no dia</div>${o.cob.map((n,i)=>o.exig[i]?`<div class="${n>=o.exig[i]?'ok':'no'}">${n>=o.exig[i]?'✓ '+n+' de '+o.exig[i]:'faltam '+(o.exig[i]-n)}</div>`:'<div>—</div>').join('')}</div></div>`;});
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno${o.s>1?' · '+o.s+' turnos por dia':''} · ${o.tot} pessoa(s) na escala</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para fechar as folgas</div>${via(o)}`:''}${porque(o)?`<details class="pq"><summary>Como esta escala foi montada?</summary><div>${porque(o)}</div></details>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
+  o.rows.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${r.cells.map((x,i)=>cell(x,x=='L'?'FREE<small>'+(r.hh?fmin(r.hh[i]*60):'8h')+'</small>':'trab.')).join('')}</div>`;});
+  g+=`<div class="cov"><div class="lb">Trabalhando no dia</div>${o.cob.map((n,i)=>o.exig[i]?`<div class="${!o.falta[i]?'ok':'no'}">${!o.falta[i]?'✓ '+n+' de '+o.exig[i]:'faltam '+o.falta[i]}</div>`:'<div>—</div>').join('')}</div></div>`;});
  if(pl.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>`;pl.pr.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,'FREE<small>pico</small>')).join('')}</div>`;});g+='</div>';}}
  $('grade').innerHTML=g;
 
