@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de Escala de Trabalho para Restaurantes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+:root{--navy-900:#000d1e;--navy-800:#001327;--navy-700:#001b3c;--glow:#203c38;--lime:#d5e022;--yellow:#ebe734;--ink:#f6f4f1;--muted:#9a9da2;--div:#3d4753;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;color:var(--ink);min-height:100vh;
+background:radial-gradient(ellipse 70% 80% at 100% 0%,var(--navy-700),transparent 60%),radial-gradient(ellipse 60% 70% at 0% 100%,var(--glow),transparent 60%),var(--navy-800);background-attachment:fixed}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 90px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.5em;text-transform:uppercase}
+.proto{background:var(--yellow);color:var(--navy-800);font-weight:700;font-size:11px;letter-spacing:.15em;padding:6px 14px;border-radius:999px;text-transform:uppercase}
+h1{font-size:44px;line-height:1.02;letter-spacing:-.02em;color:var(--yellow);margin:18px 0 10px;font-weight:700}
+.lead{font-size:18px;line-height:1.5;max-width:720px;margin:0 0 26px}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,0) 40%),var(--navy-900);border:1px solid var(--div);border-radius:24px;box-shadow:0 24px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);padding:28px;margin-bottom:22px}
+.lab{font-size:12px;font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+h2{font-size:26px;margin:0 0 4px;color:var(--yellow);letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.hl{color:var(--yellow)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}h1{font-size:32px}}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;height:44px;border-radius:12px;border:1px solid var(--div);background:rgba(255,255,255,.04);color:var(--ink);font:600 16px Montserrat,Arial,sans-serif;padding:0 14px}
+input:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
+option{background:var(--navy-900)}
+.days{display:grid;grid-template-columns:110px 1fr 1fr 90px;gap:10px;align-items:center;margin-bottom:8px}
+.days b{font-size:15px}
+.days .h{font-size:12px;color:var(--muted);text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:10px}.dtog{background:none;border:1px solid var(--div);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 12px Montserrat,sans-serif;cursor:pointer;white-space:nowrap}.dtog:hover{border-color:var(--red);color:var(--red)}.dia.off .dtog{border-color:var(--lime);color:var(--lime)}.dia.off .dtog:hover{color:var(--lime)}.dia.off b{opacity:.45;text-decoration:line-through}.dia.off select{opacity:.25;pointer-events:none}#dias .days{grid-template-columns:110px 1fr 1fr 150px}.ds{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--div);background:transparent;color:var(--ink);border-radius:999px;height:36px;padding:0 16px;font:600 13px Montserrat,Arial,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lime);color:var(--navy-800);border-color:var(--lime)}
+.btn{display:inline-flex;align-items:center;height:36px;padding:0 24px;border-radius:999px;background:var(--lime);color:var(--navy-800);font:700 11px Montserrat,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--lime);box-shadow:inset 0 0 0 1.5px var(--lime)}
+.vaga.lin{grid-template-columns:34px 1.1fr 1.1fr 1.2fr .8fr 96px 32px}.vaga{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 40px;gap:10px;align-items:end;padding:14px 0;border-top:1px solid var(--div)}
+.vaga:first-of-type{border-top:0}
+@media(max-width:560px){#dias .days{grid-template-columns:38px 1fr 1fr 36px;gap:6px}#dias .h>span{display:none}#dias select{padding-left:10px;padding-right:4px;font-size:14px}.dl{display:none}.ds{display:inline}.dtog{width:32px;height:32px;padding:0;font-size:16px;line-height:1}.antg{grid-template-columns:1fr!important}#picos .days{grid-template-columns:62px 1fr 1fr 56px!important;gap:6px}#picos .lab{letter-spacing:.04em!important;font-size:9px}.gr,.cov{grid-template-columns:78px repeat(7,minmax(0,1fr))!important;gap:2px}.gr .hd{letter-spacing:0;font-size:9px}.gr .who{font-size:10px;overflow-wrap:anywhere}.c{font-size:8px!important;min-width:0}.c small{font-size:7px}.cov div{font-size:9px}}
+@media(max-width:760px){.vaga,.vaga.lin{grid-template-columns:1fr 1fr}.vaga.lin .num{display:none}.vaga.lin .x{justify-self:end}}
+.x{height:44px;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right;padding:8px 10px}
+th:first-child,td:first-child{text-align:left}
+td{padding:14px 10px;text-align:right;border-top:1px solid var(--div);font-weight:600}
+td:first-child{font-weight:700}
+.best{background:rgba(213,224,34,.09)}
+.big{font-size:30px;font-weight:700;color:var(--yellow);letter-spacing:-.02em}
+.tag{display:inline-block;background:var(--lime);color:var(--navy-800);font-size:10px;font-weight:700;letter-spacing:.15em;padding:3px 9px;border-radius:999px;text-transform:uppercase;margin-left:8px;vertical-align:middle}
+.warn{border-left:6px solid var(--yellow);background:rgba(255,255,255,.04);padding:12px 18px;border-radius:0 12px 12px 0;font-size:14px;line-height:1.5;margin-top:14px}
+.foot{position:relative;height:50px;margin-top:30px}
+.foot i{position:absolute;left:0;bottom:20px;width:70%;height:2px;background:var(--lime)}
+.foot span{position:absolute;right:0;bottom:6px;font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
+.pass{display:flex;gap:10px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
+.pass span{font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.pass b{width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--navy-800);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 14px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.vg{margin-bottom:24px}
+.vg h3{font-size:18px;margin:0 0 4px;color:var(--ink)}
+.vg .meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+.gr{display:grid;grid-template-columns:230px repeat(7,1fr);gap:4px;align-items:center;margin-bottom:4px}
+.gr .hd{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;font-weight:600}
+.gr .who{font-size:13px;font-weight:600;line-height:1.2}
+.gr .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.hire{display:inline-block;background:var(--yellow);color:var(--navy-800);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border-radius:999px;vertical-align:middle;animation:pisca 1s ease-in-out infinite}.sug.calmo{animation:none;border-style:dashed}.via{font-size:13px;margin:-4px 0 10px;color:var(--ink);opacity:.9}.pq{margin:-2px 0 12px;font-size:13px}.pq summary{cursor:pointer;color:var(--lime);font-weight:700;list-style:none}.pq summary::-webkit-details-marker{display:none}.pq summary:after{content:' ▾'}.pq[open] summary:after{content:' ▴'}.pq div{margin-top:6px;line-height:1.55;color:var(--ink);opacity:.92;border-left:3px solid var(--lime);padding:4px 0 4px 12px}.sug{border:1.5px solid var(--yellow);color:var(--yellow);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;margin-bottom:10px;animation:pisca 1s ease-in-out infinite}.sugT{border:2px solid var(--yellow);background:rgba(235,231,52,.10);color:var(--yellow);border-radius:16px;padding:14px 18px;font-size:15px;font-weight:700;margin:0 0 14px;animation:pisca 1s ease-in-out infinite}@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.hire,.sug,.sugT{animation:none}}.c{height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.vtbox{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin:0;cursor:pointer;border:1px solid var(--div);border-radius:14px;background:rgba(255,255,255,.04);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--ink)}.vtbox input{width:20px;height:20px;margin:0;accent-color:#d5e022;flex:none}.vtbox:has(input:checked){border-color:var(--lime)}.postos{display:flex;flex-wrap:wrap;gap:10px}.pv{display:flex;align-items:center;gap:10px;border:1px solid var(--div);border-radius:999px;padding:6px 8px 6px 16px;font-size:13px;font-weight:600}.pv small{color:var(--muted);font-weight:400}.pv select{width:auto;padding:4px 10px;border-radius:999px}.c small{display:block;font-size:10px;font-weight:600;opacity:.75;line-height:1}.c.l,.c.p{flex-direction:column;line-height:1.1;font-weight:800;letter-spacing:.04em}.gm{display:grid;grid-template-columns:230px repeat(28,1fr);gap:2px;align-items:center;margin-bottom:3px}.gm .wh{grid-column:span 7;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);font-weight:700;text-align:center;border-bottom:1.5px solid var(--div);padding-bottom:3px}.gm .hd{font-size:10px;color:var(--muted);text-align:center;font-weight:600}.gm .who{font-size:13px;font-weight:600;line-height:1.2}.gm .who small{display:block;font-size:11px;color:var(--muted);font-weight:400}.gm .c{height:30px;font-size:8px;border-radius:4px;letter-spacing:.02em}.gm .c.f{font-size:0}.c.t{background:var(--lime);color:var(--navy-800)}
+.c.b{background:var(--yellow);color:var(--navy-800)}
+.c.l{background:var(--ink);color:var(--navy-800)}
+.c.p{background:#8fd3c4;color:var(--navy-800)}
+.c.f{border:1.5px dashed var(--div);color:var(--muted);font-weight:600}
+.c.x{background:rgba(255,255,255,.04);color:var(--muted);font-weight:600}
+.cov{display:grid;grid-template-columns:230px repeat(7,1fr);gap:4px;margin-top:6px}
+.cov div{font-size:12px;text-align:center;font-weight:700;padding:4px 0;border-radius:6px}
+.cov .ok{color:var(--lime)}.cov .no{color:var(--red);background:rgba(255,107,107,.12)}
+.cov .lb{text-align:left;color:var(--muted);font-weight:600;padding-left:0}
+.alerts{margin-top:14px}.alerts div{margin-bottom:8px}
+@media(max-width:860px){.gr,.cov{grid-template-columns:120px repeat(7,1fr)}.c{font-size:10px;height:34px}.gr .who small{display:none}}
+.regras{margin:-10px 0 22px;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:0 20px}.regras summary{cursor:pointer;padding:12px 0;font-size:14px;font-weight:600;list-style:none}.regras summary::-webkit-details-marker{display:none}.regras summary:after{content:' ▾';color:var(--yellow)}.regras[open] summary:after{content:' ▴'}.regras .it{font-size:13.5px;line-height:1.55;padding:0 0 12px;opacity:.92}.regras .it b{color:var(--yellow)}.aviso{border:1.5px solid var(--yellow);background:rgba(235,231,52,.07);border-radius:16px;padding:16px 20px;font-size:14px;line-height:1.55;margin-bottom:22px}.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.jor{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 16px}.jor div{border:1px solid var(--div);border-radius:16px;padding:14px 16px}.jor b{display:block;font-size:22px;color:var(--yellow);letter-spacing:-.02em}.jor span{font-size:12px;color:var(--muted)}@media(max-width:760px){.jor{grid-template-columns:1fr}}
+#pdfResumo{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ html,body{background:#fff!important;color:#111!important}
+ body{min-height:0;background-image:none!important}
+ .wrap{max-width:none;padding:0}
+ .top,.noprint,.pre,.tabs,#wk,.foot,.chip,.btn,.x,.leg,.note,.sub,.pass{display:none!important}
+ h1{color:#1b4f9c!important;font-size:24px;margin:0 0 6px}
+ .lead{display:none}
+ .aviso{border:1px solid #1b4f9c!important;background:#f3f7fd!important;color:#111!important;font-size:10px;padding:8px 10px;margin-bottom:10px;border-radius:6px}
+ section.glass{background:#fff!important;border:1px solid #c7d4ea!important;box-shadow:none!important;border-radius:8px;padding:12px 14px;margin-bottom:10px;display:none;break-inside:auto}
+ section.glass#res,section.glass#cmp{display:block}
+ .lab{color:#1b4f9c!important}
+ h2{color:#1b4f9c!important;font-size:16px}
+ .big{color:#1b4f9c!important;font-size:18px}
+ label,th{color:#555!important}
+ table{font-size:11px}td{border-top:1px solid #d5deee!important;padding:6px 8px}
+ .best{background:#eef4fd!important}
+ .tag{background:#1b4f9c!important;color:#fff!important}
+ .warn{background:#f3f7fd!important;border-left:4px solid #1b4f9c!important;color:#111!important;font-size:10px;padding:8px 10px}
+ .jor div{border:1px solid #c7d4ea!important}.jor b{color:#1b4f9c!important}.jor span{color:#444!important}
+ .vg{break-inside:avoid}.vg h3{color:#111!important;font-size:13px}.vg .meta{color:#555!important}
+ .gr .hd{color:#555!important}.gr .who{color:#111!important;font-size:10px}.gr .who small{color:#555!important}
+ .c{height:24px;font-size:9px;border-radius:4px}
+ .c small{font-size:7px}.gm{grid-template-columns:120px repeat(28,1fr)}.gm .c{height:16px;font-size:6px}.gm .who{font-size:9px!important;color:#111!important}.gm .who small{display:none}.gm .wh{color:#1b4f9c!important;font-size:8px}.gm .hd{color:#555!important}
+ .c.t{background:#cfe0f7!important;color:#0d2f66!important}
+ .c.b{background:#e9eef6!important;color:#0d2f66!important;border:1px solid #b8c7e0}
+ .c.l{background:#fff!important;color:#0d2f66!important;border:1px solid #1b4f9c}
+ .c.p{background:#fff!important;color:#1b4f9c!important;border:1.5px solid #1b4f9c}
+ .c.f{border:1px dashed #9aa7bd!important;color:#777!important}
+ .c.x{background:#f1f3f6!important;color:#999!important}
+ .cov .ok{color:#1b4f9c!important}.cov .no{color:#b3261e!important;background:#fdeceb!important}.cov .lb{color:#555!important}
+ .hire,.sug,.sugT{animation:none!important;background:#fff!important;color:#1b4f9c!important;border:1.5px solid #1b4f9c!important}
+ .hire{padding:1px 6px}
+ #pdfResumo{display:block;border:1px solid #c7d4ea;border-radius:8px;padding:12px 14px;margin-bottom:10px;color:#111;break-inside:avoid}
+ #pdfResumo h2{margin:0 0 8px}#pdfResumo h3{font-size:12px;color:#1b4f9c;margin:0 0 4px}
+ .pgrid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+ .pt{font-size:10px}.pt th,.pt td{padding:3px 6px;text-align:left;border-top:1px solid #e3e9f4}.pn{font-size:10px;color:#333;margin:8px 0 0}
+ .alerts .warn{margin-top:6px}
+}
+</style></head><body><div class="wrap">
+
+<div class="top"><span class="proto">Exemplo preenchido · troque pelos seus dados</span><span class="eyebrow">Ecossistema ECD</span></div>
+<h1>Simule a escala do seu restaurante</h1>
+<p class="lead">Diga <span class="hl">quando você abre</span>, quem trabalha com você, as funções e quanto paga. O simulador compara <b>12x36, 5x2, híbrida e 100% freelancer</b>.</p>
+
+
+
+<div class="aviso"><b>Importante.</b> Esta é apenas uma <b>calculadora de simulação</b>, de apoio, e pode conter falhas. Ela não substitui a <b>convenção coletiva</b> da sua categoria e da sua cidade, nem o seu <b>contador</b> ou o seu <b>jurídico</b>. Cada cidade pode mudar jornada, intervalos, folgas e adicionais. Antes de aplicar qualquer escala, consulte o sindicato e o contador da sua cidade.</div>
+<details class="regras noprint"><summary>Regras que mudam a conta (toque para ler)</summary>
+<div class="it"><b>Fim da escala 6x1.</b> A Emenda Constitucional 141/2026 foi promulgada em 16/10/2026. A partir de 16/12/2026 o limite semanal cai de 44h para 42h e a escala 6x1 deixa de valer, com dois dias de descanso por semana. Em 16/12/2027 o limite cai para 40h, sem redução de salário. Por isso a 5x2 deste simulador (8h24 por dia) já fica no limite de 42h e precisará ser reduzida em 2027. Confirme com o seu contador como a nova regra se aplica à sua convenção.</div>
+<div class="it"><b>Mulheres aos domingos.</b> O art. 386 da CLT segue em vigor: quem trabalha num domingo precisa folgar no domingo seguinte (escala quinzenal). Se a empresa não cumprir, algumas decisões da Justiça do Trabalho mandam pagar o domingo em dobro. Por isso o simulador alterna os domingos das mulheres. Confirme com o seu contador ou advogado.</div>
+<div class="it"><b>Freelancer não é empregado fixo disfarçado.</b> Quem trabalha com frequência, em dias combinados e seguindo ordens do restaurante pode ter vínculo de emprego reconhecido, mesmo com poucos dias por semana (há decisões recentes sobre garçons e atendentes). Freelancer de verdade é eventual: aparece em picos pontuais, sem dia fixo, sem exclusividade e sem receber ordens como um funcionário. Para ter a mesma pessoa com frequência, o caminho legal é o contrato intermitente ou o registro em carteira.</div>
+</details>
+
+<section class="glass">
+  <div class="lab">Passo 1</div><h2>Seu restaurante</h2><p class="sub">Os horários de funcionamento definem quantas horas precisam ser cobertas.</p>
+  <div class="grid g2" style="margin-bottom:18px">
+    <div><label>Nome do restaurante</label><input id="nome" value="Meu Restaurante"></div>
+    <div><label>Cidade</label><input id="cid" value="Sua cidade"></div>
+  </div>
+  <div class="pre"><span class="lab" style="margin:0;align-self:center">Sugestões em um clique:</span>
+    <button class="chip" onclick="preset(11,23)">Todos os dias 11h–23h</button>
+    <button class="chip" onclick="preset(18,24)">Só jantar 18h–00h</button>
+    <button class="chip" onclick="preset(11,15)">Só almoço 11h–15h</button>
+    <button class="chip" onclick="preset(11,23,24)">11h–23h, sexta e sábado até 00h</button>
+    <button class="chip" onclick="copiaSeg()">Copiar a segunda para todos os dias</button></div>
+  <div class="note" style="margin:0 0 12px">Se o seu horário é diferente, mude o horário de cada dia abaixo. Você pode ajustar tudo.</div>
+  <div id="dias"></div>
+  <div class="antg" style="display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:16px;align-items:end;margin:18px 0 6px"><div><label>A equipe chega antes de abrir para o cliente</label><select id="ant"><option value="0">No mesmo horário que abre</option><option value="30">30 min antes</option><option value="60" selected>1 hora antes</option><option value="90">1h30 antes</option><option value="120">2 horas antes</option><option value="180">3 horas antes</option><option value="x">Informar o horário de chegada</option></select><input id="antt" type="time" value="10:00" style="display:none;margin-top:8px"></div><div class="warn" id="antf" style="margin:0"></div></div>
+  <div class="note">Não abre em algum dia? Clique em <b>Remover</b>; para voltar, clique em <b>+ Adicionar</b>. Fecha depois da meia-noite? Escolha 00:00 (+1), 01:00 (+1) e assim por diante.</div>
+</section>
+
+<section class="glass">
+  <div class="lab">Passo 2</div><h2>Colaboradores do restaurante</h2><p class="sub">Cadastre cada pessoa da sua equipe, uma por linha, quantas quiser. A escala é montada com quem você cadastrou; se faltar gente para cobrir as folgas, o simulador avisa. <b>Pela CLT (art. 386), mulher que trabalha um domingo folga o seguinte.</b> Escolha o <b>setor</b> de cada pessoa: quem é do mesmo setor se reveza para manter o setor coberto em todo o horário de funcionamento. O cargo é só para identificar.</p>
+  <div id="vagas"></div>
+  <button class="btn ghost" onclick="add()" style="margin-top:14px">+ Adicionar colaborador</button>
+  </section>
+
+<section class="glass">
+  <div class="lab">Passo 2b</div><h2>Movimento forte e freelancers</h2><p class="sub">Marque o horário em que o movimento aperta em cada dia e quantos freelancers você precisa nesse horário. Deixe em branco o dia sem pico.</p>
+  <div id="picos"></div>
+  <div class="note">O pico é coberto por freelancers, por diária. Eles somam ao custo de qualquer escala escolhida. Freelancer precisa ser eventual (sem dia fixo, sem exclusividade, sem ordens de funcionário); se for sempre a mesma pessoa com frequência, use contrato intermitente.</div>
+</section>
+
+<section class="glass">
+  <div class="lab">Passo 2c</div><h2>Intervalos e cafés</h2><p class="sub">Já vêm preenchidos com o padrão. Se a convenção coletiva da sua cidade for diferente, ajuste.</p>
+  <div class="grid g4">
+    <div><label>Intervalo de almoço ou jantar</label><select id="int"><option value="60">1 hora (padrão)</option><option value="30">30 min (negociado em convenção coletiva)</option></select></div>
+    <div><label>Café na semana curta (12x36)</label><select id="cfc"><option value="15">15 min (1 café)</option><option value="0">Sem café</option><option value="30">30 min</option></select></div>
+    <div><label>Café na semana longa (12x36)</label><select id="cfl"><option value="30">30 min (2 de 15)</option><option value="15">15 min</option><option value="0">Sem café</option></select></div>
+    <div><label>Café na 5x2</label><select id="cf5"><option value="15">15 min (dentro da jornada)</option><option value="0">Sem café</option></select></div>
+  </div>
+  <div class="warn" id="intef" style="margin:10px 0 0"></div>
+  <div class="note">Na 12x36, o colaborador alterna uma semana de 4 turnos (longa) e outra de 3 (curta). O intervalo e o café saem das 12 horas do turno. O café costuma contar como tempo trabalhado: tirá-lo da conta só vale com convenção ou acordo coletivo.</div>
+</section>
+
+<section class="glass">
+  <div class="lab">Passo 3</div><h2>Valores do seu restaurante</h2><p class="sub">Escolha o regime da sua empresa: os encargos já vêm preenchidos, e você pode ajustar.</p>
+  <div class="warn" style="margin:0 0 16px"><b>Valores estimados.</b> Salário, encargos, vale-refeição, passagem e diária vêm preenchidos como <b>estimativa de exemplo</b>. Troque pelos valores reais do seu restaurante e <b>consulte o seu contador</b> para confirmar encargos, adicional noturno e benefícios.</div>
+  <div class="lab">Regime tributário da empresa</div>
+  <div class="chips" id="reg" style="margin-bottom:18px"></div>
+  <div class="grid g4">
+    <div><label>Salário base (R$) · estimativa</label><input id="sal" type="number" value="1800"></div>
+    <div><label>Encargos e provisões (%) · estimativa</label><input id="enc" type="number" step="0.1" value="29"></div>
+    <div><label>Vale-refeição ou alimentação por mês (R$) · estimativa</label><input id="ben" type="number" value="300"></div>
+    <div><label>Passe de transporte: 1 passagem (R$) · estimativa</label><input id="pas" type="number" step="0.01" value="5"></div>
+    <div><label>Diária do freelancer (R$) · estimativa</label><input id="dia" type="number" value="110"></div>
+  </div>
+  <div class="warn" id="regtxt"></div>
+</section>
+
+<div id="pdfResumo"></div>
+<section class="glass" id="res">
+  <div class="lab">Passo 4</div><h2>Resultado</h2><p class="sub" id="resumo"></p>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid g4" style="margin-bottom:6px">
+    <div><div class="lab">Pessoas fixas</div><div class="big" id="kp">—</div><div id="kps" style="font-size:12px;color:var(--muted);margin-top:4px"></div></div>
+    <div><div class="lab">Diárias de freelancer/mês</div><div class="big" id="kf">—</div></div>
+    <div><div class="lab">Custo mensal</div><div class="big" id="kc">—</div></div>
+    <div><div class="lab">Custo por hora coberta</div><div class="big" id="kh">—</div></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:10px" class="noprint"><button class="btn" onclick="exportar()">Exportar PDF</button></div>
+  <div id="sugT"></div>
+  <div class="tabs" id="wk" style="margin-top:6px"></div>
+  <div id="jor"></div>
+  <div class="leg" id="leg"></div>
+  <div id="grade"></div>
+  <div class="alerts" id="alerts"></div>
+</section>
+<section class="glass" id="cmp">
+  <div class="lab">Comparativo</div><h2>As quatro escalas lado a lado</h2><p class="sub">Mesmo restaurante, mesmos horários, mesmos colaboradores.</p>
+  <div style="overflow-x:auto"><table><thead><tr><th>Escala</th><th>Pessoas fixas</th><th>Diárias de freelancer/mês</th><th>Folha e encargos</th><th>Freelancers</th><th>Custo mensal</th><th>Custo por hora</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="warn"><b>Como lemos:</b> 12x36 = turnos de 12 h, equipes A e B se revezando (a semana seguinte inverte A e B). 5x2 = 8h24 por dia, 5 dias de trabalho e 2 de folga, com as folgas distribuídas para cobrir o posto. Híbrida = equipe 5x2 nos postos e freelancers nas folgas e nos picos. 100% freelancer = diárias de 8 h, só para fins de comparação: não concorre ao menor custo, porque freelancer precisa ser eventual (sem dia fixo, sem exclusividade, sem subordinação) para não gerar vínculo trabalhista. É apenas uma calculadora de simulação: consulte a convenção coletiva da sua categoria e da sua cidade e o seu contador antes de aplicar qualquer escala.</div>
+</section>
+<div style="display:flex;justify-content:center;margin:8px 0 26px" class="noprint"><button class="btn" onclick="exportar()">Exportar PDF</button></div>
+<div class="foot"><i></i><span>Ecossistema ECD</span></div>
+</div>
+<script>
+const D=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],DC=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const HR={0:[11,23],1:[11,23],2:[11,23],3:[11,23],4:[11,24],5:[11,24],6:[11,23]};
+let fech=Array(7).fill(false);const SETORES=["Cozinha", "Salão / Atendimento", "Caixa", "Bar", "Expedição / Embalagem", "Entregas", "Limpeza", "Gerência"];let regime='simples',scale='12x36',wk=1,vagas=[],colabs=[{nm:'',st:'Cozinha',f:'Cozinheiro(a)',s:'H'},{nm:'',st:'Cozinha',f:'Auxiliar de cozinha',s:'H'},{nm:'',st:'Salão / Atendimento',f:'Atendente',s:'H'},{nm:'',st:'Entregas',f:'Entregador(a)',s:'H'}];
+const ENC={simples:29,lucro:62.2},sem=4.33;
+const $=id=>document.getElementById(id);
+const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+const fh=h=>{h=((h%24)+24)%24;const hh=Math.floor(h),mm=Math.round((h-hh)*60);return String(hh).padStart(2,'0')+(mm?':'+String(mm).padStart(2,'0'):'h');};
+function hrs(sel,vazio){let o=vazio?'<option value="0">—</option>':'';for(let h=vazio?1:0;h<=26;h++)o+=`<option value="${h}" ${h==sel?'selected':''}>${String(h%24).padStart(2,'0')}:00${h>=24?' (+1)':''}</option>`;return o;}
+function dias(){$('dias').innerHTML=D.map((d,i)=>`<div class="days dia" id="dr${i}"><b><span class="dl">${d}</span><span class="ds">${d.slice(0,3)}</span></b><div><select id="a${i}">${hrs(HR[i][0])}</select></div><div><select id="f${i}">${hrs(HR[i][1])}</select></div><div class="h"><span id="h${i}"></span><button class="dtog" id="dt${i}" onclick="togDia(${i})"></button></div></div>`).join('');D.forEach((_,i)=>{$('a'+i).onchange=$('f'+i).onchange=calc;});}
+function togDia(i){fech[i]=!fech[i];calc();}
+function preset(a,f,fimSem){fech=Array(7).fill(false);D.forEach((_,i)=>{$('a'+i).value=a;$('f'+i).value=(fimSem&&(i==4||i==5))?fimSem:f;});calc();}
+function copiaSeg(){D.forEach((_,i)=>{$('a'+i).value=$('a0').value;$('f'+i).value=$('f0').value;});calc();}
+function exportar(){resumoPdf();window.print();}
+function resumoPdf(){
+ const dd=D.map((d,i)=>{const a=+$('a'+i).value,f=+$('f'+i).value;return (f>a&&!fech[i])?`<tr><td>${d}</td><td>${fh(a)} às ${fh(f)}</td></tr>`:`<tr><td>${d}</td><td>fechado</td></tr>`;}).join('');
+ const cc=colabs.map((c,i)=>`<tr><td>${i+1}</td><td>${(c.nm||'—').replace(/</g,'')}</td><td>${(c.st||'Cozinha').replace(/</g,'')}${c.f?' · '+c.f.replace(/</g,''):''}</td><td>${c.s=='M'?'Mulher':'Homem'}</td></tr>`).join('');
+ const pk=D.map((d,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(a&&f>a&&n)?`<tr><td>${d}</td><td>${fh(a)} às ${fh(f)}</td><td>${n}</td></tr>`:'';}).join('');
+ $('pdfResumo').innerHTML=`<h2>Dados informados</h2><div class="pgrid"><div><h3>Horário de funcionamento</h3><table class="pt">${dd}</table></div><div><h3>Colaboradores</h3><table class="pt"><tr><th>#</th><th>Nome</th><th>Setor · cargo</th><th>Sexo</th></tr>${cc}</table>${pk?`<h3 style="margin-top:12px">Picos e freelancers</h3><table class="pt"><tr><th>Dia</th><th>Horário</th><th>Freelancers</th></tr>${pk}</table>`:''}</div></div>
+ <p class="pn">Regime: ${regime=='simples'?'Simples Nacional':'Lucro Presumido ou Real'} · encargos ${$('enc').value}% · salário base R$ ${$('sal').value} · vale-refeição R$ ${$('ben').value}/mês · passe R$ ${$('pas').value} por passagem (ida e volta nos dias trabalhados) · diária do freelancer R$ ${$('dia').value} · intervalo ${$('int').value} min · café 12x36: ${$('cfc').value} min (semana curta) e ${$('cfl').value} min (semana longa) · café 5x2: ${$('cf5').value} min</p>
+ <p class="pn"><b>Valores estimados:</b> todos os custos são estimativas de simulação. Confirme com o seu contador, com a convenção coletiva da sua cidade e com o seu jurídico antes de decidir.</p>
+ <p class="pn"><b>Escala exibida:</b> ${NOMES[scale]} · ${wk=='m'?'visão do mês (4 semanas)':'semana '+wk}. Gerado em ${new Date().toLocaleDateString('pt-BR')}.</p>`;}
+function fmin(m){const h=Math.floor(m/60),mm=Math.round(m%60);return h+'h'+(mm?String(mm).padStart(2,'0'):'');}
+function antH(){const v=$('ant').value;if(v!='x')return (+v||0)/60;const ab=Math.min(...D.map((_,i)=>!fech[i]&&(+$('f'+i).value)>(+$('a'+i).value)?+$('a'+i).value:99));if(ab>=99)return 0;const t=($('antt').value||'').split(':'),h=(+t[0]||0)+(+t[1]||0)/60;return Math.max(0,ab-h);}
+function vg(){
+ $('vagas').innerHTML='<datalist id="fn"><option>Cozinheiro(a)</option><option>Auxiliar de cozinha</option><option>Chef de cozinha</option><option>Subchefe de cozinha</option><option>Pizzaiolo(a)</option><option>Churrasqueiro(a)</option><option>Chapeiro(a)</option><option>Sushiman</option><option>Confeiteiro(a)</option><option>Padeiro(a)</option><option>Saladeiro(a)</option><option>Copeiro(a)</option><option>Auxiliar de limpeza (ASG)</option><option>Atendente</option><option>Atendente de balcão</option><option>Caixa</option><option>Garçom / Garçonete</option><option>Maître</option><option>Barman / Bartender</option><option>Barista</option><option>Entregador(a)</option><option>Motoboy</option><option>Expedição / Embalagem</option><option>Estoquista</option><option>Auxiliar administrativo</option><option>Gerente</option><option>Encarregado(a) / Líder de turno</option></datalist>'+
+ colabs.map((c,i)=>`<div class="vaga lin"><div class="lab num" style="margin:0 0 14px">${i+1}</div><div><label>Nome (opcional)</label><input value="${(c.nm||'').replace(/"/g,'&quot;')}" placeholder="Opcional" oninput="colabs[${i}].nm=this.value;calc()"></div><div><label>Setor</label><select onchange="colabs[${i}].st=this.value;calc()">${SETORES.map(x=>`<option ${((c.st||'Cozinha')==x)?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Cargo (opcional)</label><input list="fn" value="${(c.f||'').replace(/"/g,'&quot;')}" placeholder="Ex.: Cozinheiro(a)" oninput="colabs[${i}].f=this.value;calc()"></div><div><label>Sexo</label><select onchange="colabs[${i}].s=this.value;calc()"><option value="H" ${c.s=='H'?'selected':''}>Homem</option><option value="M" ${c.s=='M'?'selected':''}>Mulher</option></select></div><div><label style="white-space:nowrap;letter-spacing:.1em;text-align:center">Recebe VT</label><label class="vtbox"><input type="checkbox" ${c.vt!==false?'checked':''} onchange="colabs[${i}].vt=this.checked;calc()"><span>${c.vt!==false?'Sim':'Não'}</span></label></div><button class="x" onclick="colabs.splice(${i},1);vg();calc()" title="Remover">×</button></div>`).join('');}
+function add(){const u=colabs.length?colabs[colabs.length-1].st:'Cozinha';colabs.push({nm:'',st:u||'Cozinha',f:'',s:'H'});vg();calc();}
+function derive(){const m=new Map();colabs.forEach(c=>{const n=(c.st||'Cozinha');const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');if(!m.has(k))m.set(k,{n,k,p:0,m:0,l:[]});const o=m.get(k);o.p++;if(c.s=='M')o.m++;o.l.push(c);});return[...m.values()].map(o=>{o.l.sort((a,b)=>(b.s=='M')-(a.s=='M'));o.nm=o.l.map(c=>[(c.nm||'').trim(),(c.f||'').trim()].filter(Boolean).join(' · '));o.vt=o.l.map(c=>c.vt!==false);return o;});}
+function picos(){$('picos').innerHTML='<div class="days" style="grid-template-columns:110px 1fr 1fr 130px;margin-bottom:4px"><span></span><span class="lab" style="margin:0">Pico começa</span><span class="lab" style="margin:0">Pico termina</span><span class="lab" style="margin:0">Freelancers</span></div>'+D.map((d,i)=>`<div class="days" style="grid-template-columns:110px 1fr 1fr 130px"><b>${d}</b><div><select id="pa${i}">${hrs(0,true)}</select></div><div><select id="pf${i}">${hrs(0,true)}</select></div><div><input id="pn${i}" type="number" min="0" max="20" value="0" style="height:44px"></div></div>`).join('');D.forEach((_,i)=>{['pa','pf','pn'].forEach(p=>$(p+i).onchange=$(p+i).oninput=calc);});}
+function rg(){$('reg').innerHTML=[['simples','Simples Nacional'],['lucro','Lucro Presumido ou Real']].map(([k,t])=>`<button class="chip" aria-pressed="${regime==k}" onclick="regime='${k}';$('enc').value=ENC['${k}'];rg();calc()">${t}</button>`).join('');
+ $('regtxt').innerHTML=regime=='simples'?'<b>Simples Nacional (Anexos I a III):</b> o INSS patronal já está dentro da guia do Simples. Sobram FGTS 8%, 13º, férias com 1/3 e o FGTS sobre essas provisões, cerca de <b>29%</b>. Confirme o percentual com o seu contador. Se a empresa está no Anexo IV, escolha Lucro.':'<b>Lucro Presumido ou Real:</b> além do FGTS e das provisões, a empresa paga INSS patronal (20%), RAT e terceiros, cerca de <b>62%</b> no total. Confirme o percentual com o seu contador.';}
+const NOMES={'12x36':'12x36','5x2':'5x2',hib:'Híbrida',free:'100% freelancer'};
+function tabs(){$('tabs').innerHTML=Object.keys(NOMES).map(k=>`<button class="chip" aria-pressed="${scale==k}" onclick="scale='${k}';calc()">${NOMES[k]}</button>`).join('');}
+
+// ---- motor: monta a grade de uma escala ----
+function pausas(ini,esc){
+ if(esc=='free')return '';
+ const INT=+$('int').value,tipo=(ini+(esc=='12x36'?4.5:4))<16?'almoço':'jantar';
+ const i0=ini+(esc=='12x36'?4.5:4);let s=` · ${tipo} ${fh(i0)}–${fh(i0+INT/60)}`;
+ if(esc=='12x36'){const cl=+$('cfl').value,cc=+$('cfc').value;if(cl||cc)s+=` · café ${fh(ini+7.25)}`+(cl>15?` · 2º café ${fh(ini+7)} (só semana longa)`:'');}
+ else if(+$('cf5').value)s+=` · café 15 min ${fh(ini+6.25)}`;
+ return s;}
+function plano(esc,hd,wk){
+ const open=hd.map(h=>h>0),od=hd.filter(h=>h>0).length||7,fx=od/Math.min(5,od),hmax=Math.max(...hd,0),vs=[];let fixos=0,freeDias=0,fixoDias=0,vtDias=0;
+ vagas.forEach(v=>{
+  const INT=+$('int').value/60,len=esc=='12x36'?12:(esc=='free'?8:8.4+INT),full=Math.floor(hmax/len),rem=hmax-full*len,s=Math.max(1,full+(rem>=4?1:0)),sobra=(full>=1&&rem>0&&rem<4)?rem:0,rows=[];
+  const cnt=x=>esc=='12x36'?2*x*s:esc=='5x2'?s*Math.ceil(fx*x-1e-9):s*x;let Nn=1;while(esc!='free'&&cnt(Nn+1)<=v.p)Nn++;const need=Nn*s,req=esc=='free'?0:cnt(Nn);const SL=sl=>{rows[rows.length-1].slot=sl;};
+  const abre=Math.min(...D.map((_,i)=>open[i]?+$('a'+i).value:99))-antH();
+  const jan=k=>{if(s>1&&k==s-1&&!sobra){const fim=abre+hmax,ini=fim-len;return[Math.max(abre,ini),fim];}return[abre+k*len,Math.min(abre+hmax,abre+(k+1)*len)];};
+  const cob=Array(7).fill(0),exig=D.map((_,i)=>open[i]?need:0);
+  const push=(lab,sub,tipo,cells,pessoa,sc,hire,vt)=>{rows.push({lab,sub,tipo,cells,hire:!!(hire&&pessoa)});if(pessoa&&vt!==false)vtDias+=cells.filter(c=>c=='T'||c=='B').length;if(!sc)cells.forEach((c,i)=>{if(c=='T'||c=='B'||c=='L')cob[i]++;});
+     const nT=cells.filter(c=>c=='T'||c=='B').length,nL=cells.filter(c=>c=='L').length;fixoDias+=nT;freeDias+=nL;if(pessoa)fixos++;};
+  for(let q=0;q<Nn;q++)for(let k=0;k<s;k++){
+   const j=jan(k),w=fh(j[0])+'–'+fh(j[1]),sub=w+pausas(j[0],esc),tn=s>1?` · turno ${k+1}`:'';
+   if(esc=='12x36'){const ia=2*(q*s+k),ib=ia+1,la=(v.nm[ia]?`${v.nm[ia]}`:`${v.n} · pessoa ${ia+1}`)+tn,lb=(v.nm[ib]?`${v.nm[ib]}`:`${v.n} · pessoa ${ib+1}`)+tn;
+                    push(la,sub+' · A','t',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?0:1)?'T':'F')),true,false,ia>=v.p,ia<v.p?v.vt[ia]:true);SL(k);
+                    push(lb,sub+' · B','b',D.map((_,i)=>!open[i]?'X':(i%2==(wk==1?1:0)?'B':'F')),true,false,ib>=v.p,ib<v.p?v.vt[ib]:true);SL(k);}
+   else if(esc=='free'){push(`${v.n} · freelancer ${q+1}`+tn,sub+' · freelancer','l',D.map((_,i)=>open[i]?'L':'X'),false);SL(k);}
+  }
+  if(esc=='12x36')for(let e=req;e<v.p;e++){const k=Math.floor((e-req)/2)%s,j=jan(k),A=(e-req)%2==0;push((v.nm[e]?`${v.nm[e]}`:`${v.n} · pessoa ${e+1}`),fh(j[0])+'–'+fh(j[1])+pausas(j[0],esc)+(A?' · A':' · B')+' · reforço',A?'t':'b',D.map((_,i)=>!open[i]?'X':(i%2==((wk==1)==A?0:1)?(A?'T':'B'):'F')),true,false,false,v.vt[e]);SL(k);}
+  if(esc=='5x2'||esc=='hib'){
+   const n=Math.max(req,v.p),ts=[];
+   const cl=D.map((_,i)=>i).filter(i=>!open[i]),op=D.map((_,i)=>i).filter(i=>open[i]),ex=Math.max(0,2-cl.length);
+   for(let k=0;k<n;k++){const mulher=k<(v.m||0),slot=k%s,kk=Math.floor(k/s),dF=((kk%2==0)==(wk==1));let st=(kk*2)%7,fo=[st,(st+1)%7];
+     if(mulher){if(dF)fo=[5,6];else{const st2=kk%4;fo=[st2,st2+1];}}
+     if(cl.length){const lv=op.filter(i=>!(mulher&&dF&&i==6));const s0=(kk*Math.max(1,ex))%Math.max(1,lv.length);fo=[];for(let z=0;z<ex&&lv.length;z++)fo.push(lv[(s0+z)%lv.length]);
+       if(mulher&&open[6]&&dF){if(ex>0)fo[fo.length-1]=6;else fo.push(6);}}
+     const cells=D.map((_,i)=>!open[i]?'X':(fo.includes(i)?'F':'T'));
+     const j=jan(slot);push((v.nm[k]?`${v.nm[k]}`:`${v.n} · pessoa ${k+1}`)+(mulher?' ♀':''),fh(j[0])+'–'+fh(j[1])+' · 5x2'+(mulher?' · domingo alternado':''),'t',cells,true,false,k>=v.p,k<v.p?v.vt[k]:true);SL(slot);}
+   for(let sl=0;sl<s;sl++){const cs=Array(7).fill(0);rows.forEach(r=>{if(r.slot===sl)r.cells.forEach((c,i)=>{if(c=='T'||c=='B'||c=='L')cs[i]++;});});
+     const gap=D.map((_,i)=>open[i]?Math.max(0,Nn-cs[i]):0),mg=Math.max(...gap),jw=jan(sl);
+     for(let g=0;g<mg;g++){push(`${v.n} · freelancer cobre folga`+(s>1?` · turno ${sl+1}`:'')+(mg>1?` (${g+1})`:''),fh(jw[0])+'–'+fh(jw[1])+' · diária','l',D.map((_,i)=>!open[i]?'X':(gap[i]>g?'L':'F')),false);SL(sl);}}
+  }
+  if(sobra){const lim=full*len;for(let q=0;q<Nn;q++)push(`${v.n} · freelancer cobre as últimas horas`,`${fh(abre+lim)}–${fh(abre+hmax)} · sobra do turno de ${fmin(len*60)}`,'l',D.map((_,i)=>hd[i]>lim?'L':(open[i]?'F':'X')),false,true);rows[rows.length-1].hh=hd.map(h=>Math.max(0,h-lim));}
+  const falta=D.map((_,i)=>{if(!open[i]||esc=='free')return 0;let f=0;for(let sl=0;sl<s;sl++){let c=0;rows.forEach(r=>{if(r.slot===sl&&['T','B','L'].includes(r.cells[i]))c++;});f+=Math.max(0,Nn-c);}return f;});
+  vs.push({v,N:Nn,req,od,esc,len,hmax,abre,tot:rows.filter(r=>r.tipo=='t'||r.tipo=='b').length,rows,cob,exig,falta,s,hires:rows.filter(r=>r.hire).length});
+ });
+ // picos
+ const pr=[];let diasPico=0,hPico=0;
+ for(let g=0;g<20;g++){const cells=D.map((_,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;const oa=+$('a'+i).value,of=+$('f'+i).value,ia=Math.max(a,oa),ff=Math.min(f,of);return(hd[i]>0&&a&&f&&ff>ia&&n>g)?'P':'X';});const jp=i=>[Math.max(+$('pa'+i).value,+$('a'+i).value),Math.min(+$('pf'+i).value,+$('f'+i).value)];
+   if(cells.some(c=>c=='P')){pr.push({lab:'Freelancer de pico '+(g+1),sub:D.map((_,i)=>cells[i]=='P'?DC[i]+' '+fh(jp(i)[0])+'–'+fh(jp(i)[1]):'').filter(Boolean).join(' · '),cells});
+     cells.forEach((c,i)=>{if(c=='P'){diasPico+=Math.ceil((jp(i)[1]-jp(i)[0])/8);hPico+=(jp(i)[1]-jp(i)[0]);}});}}
+ return{vtDias,vs,pr,hires:vs.reduce((a,o)=>a+o.hires,0),fixos,freeDiasSem:freeDias+diasPico,fixoDiasSem:fixoDias,hPicoSem:hPico};
+}
+function custos(pl,hd){
+ const sal=+$('sal').value||0,enc=(+$('enc').value||0)/100,ben=+$('ben').value||0,dia=+$('dia').value||0;
+ const pas=+$('pas').value||0,vt=(pl.vtDiasSem||0)*sem*2*pas,cp=sal*(1+enc)+ben,folha=pl.fixos*cp+vt,free=pl.freeDiasSem*sem*dia;
+ // adicional noturno (22h às 5h) sobre as horas da equipe fixa
+ let nh=0;D.forEach((_,i)=>{if(hd[i]<=0)return;const a=+$('a'+i).value-antH(),f=+$('f'+i).value;nh+=Math.max(0,Math.min(f,29)-Math.max(a,22))+Math.max(0,Math.min(f,5)-Math.max(a,0));});
+ const pessoasPorVaga=pl.vs.reduce((a,o)=>a+o.N,0),share=(pl.fixoDiasSem+pl.freeDiasSem)?pl.fixoDiasSem/(pl.fixoDiasSem+pl.freeDiasSem):0;
+ const noturno=nh*pessoasPorVaga*sem*share*(sal/210*0.2)*(1+enc);
+ return{cp,vt,folha,noturno,free,total:folha+noturno+free};
+}
+function via(o){const sal=+$('sal').value||0,enc=(+$('enc').value||0)/100,ben=+$('ben').value||0,pas=+$('pas').value||0,dia=+$('dia').value||0;
+ const hr=o.rows.filter(r=>r.hire);if(!hr.length)return '';const tb=c=>c=='T'||c=='B';
+ const diasH=o.esc=='12x36'?3.5*hr.length:hr.reduce((a,r)=>a+r.cells.filter(tb).length,0);
+ let gap=0;if(o.esc=='12x36')gap=3.5*hr.length;else for(let sl=0;sl<o.s;sl++)o.exig.forEach((ex,i)=>{if(!ex)return;const c=o.rows.filter(r=>r.slot===sl&&!r.hire&&(r.tipo=='t'||r.tipo=='b')&&tb(r.cells[i])).length;gap+=Math.max(0,o.N-c);});
+ const X=hr.length*(sal*(1+enc)+ben)+diasH*sem*2*pas,Y=gap*sem*dia;if(!X)return '';o.viavel=X<=Y;
+ const gd=Math.round(gap*10)/10;
+ return `<div class="via">Contratar ${hr.length}: <b>≈ ${brl(X)}/mês</b> · Sem contratar, cobrir as folgas com freelancer (${String(gd).replace('.',',')} diária${gd==1?'':'s'} por semana): <b>≈ ${brl(Y)}/mês</b> · ${X<=Y?'<span style="color:var(--lime)">contratar sai mais barato</span>':'o freelancer custa menos, mas cobrir folga toda semana com a mesma pessoa pode gerar vínculo de emprego'}</div>`;}
+function porque(o){const T=o.N*o.s,p=o.v.p,turnos=o.s>1?`O restaurante funciona ${fmin(o.hmax*60)} por dia (${fh(o.abre)} às ${fh(o.abre+o.hmax)}) e uma jornada cobre ${fmin(o.len*60)}, então são <b>${o.s} turnos</b>. `:'';
+ const base=`Você cadastrou <b>${p}</b> no setor ${o.v.n}. ${turnos}A escala mantém <b>${o.N} por turno</b>${o.s>1?' × '+o.s+' turnos = '+T+' trabalhando todo dia':', todos os dias'}. `;
+ let r='';if(o.esc=='12x36')r=`Na 12x36 cada pessoa trabalha dia sim, dia não, então são precisas <b>${o.req} pessoas</b> (equipe A e equipe B).`;
+ else if(o.esc=='5x2')r=`Na 5x2 cada pessoa folga 2 dias por semana e fica sempre no mesmo turno (assim respeita o descanso mínimo de 11 h entre um dia e outro). Cada turno precisa de <b>${o.req/o.s} pessoa(s)</b> (${o.N} × ${o.od} dias abertos ÷ ${Math.min(5,o.od)} dias de trabalho de cada um, arredondado para cima)${o.s>1?`; com ${o.s} turnos, são <b>${o.req} pessoas</b>`:''}.`;
+ else if(o.esc=='hib')r=`Na híbrida as folgas são cobertas por freelancer, então <b>${o.req} pessoa(s) fixa(s)</b> bastam.`;
+ else return '';
+ const ex=p-o.req;return base+r+(o.hires?` ${o.hires>1?'Faltam':'Falta'} <b>${o.hires}</b> para fechar as folgas.`:ex>0?(ex>1?` As outras ${ex} ficam como <b>reforço</b>`:' A pessoa a mais fica como <b>reforço</b>')+' (aparece a mais em "Trabalhando no dia").':' Não falta ninguém.')+' Para ter mais gente trabalhando junto, cadastre mais colaboradores desse setor.';}
+function mesGrade(P){
+ const a=P.a,b=P.b,mc=c=>`<div class="c ${c=='T'?'t':c=='B'?'b':c=='L'?'l':c=='P'?'p':c=='F'?'f':'x'}">${c=='L'||c=='P'?'FREE':''}</div>`;
+ const cab=`<div class="gm"><div></div>${[1,2,3,4].map(w=>`<div class="wh">Semana ${w}</div>`).join('')}</div><div class="gm"><div></div>${[0,1,2,3].map(()=>DC.map(d=>`<div class="hd">${d.slice(0,1)}</div>`).join('')).join('')}</div>`;
+ let g='';
+ a.vs.forEach((o,vi)=>{const ob=b.vs[vi];
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno · ${o.tot} pessoa(s) na escala</div>${cab}`;
+  o.rows.forEach((r,ri)=>{const cells=[].concat(r.cells,ob.rows[ri].cells,r.cells,ob.rows[ri].cells);g+=`<div class="gm"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${cells.map(mc).join('')}</div>`;});
+  g+='</div>';});
+ if(a.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>${cab}`;a.pr.forEach(r=>{const cells=[].concat(r.cells,r.cells,r.cells,r.cells);g+=`<div class="gm"><div class="who">${r.lab}<small>${r.sub}</small></div>${cells.map(mc).join('')}</div>`;});g+='</div>';}
+ return `<div style="overflow-x:auto"><div style="min-width:900px">${g}</div></div>`;
+}
+function calc(){
+
+ vagas=derive();
+ const hd=D.map((d,i)=>fech[i]?0:Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>{$('h'+i).textContent=fech[i]?'':(hd[i]?hd[i]+' h':'fechado');$('dr'+i).classList.toggle('off',fech[i]);$('dt'+i).innerHTML=fech[i]?'<span class="dl">+ Adicionar</span><span class="ds">+</span>':'<span class="dl">Remover</span><span class="ds">×</span>';$('dt'+i).title=fech[i]?'Voltar a abrir neste dia':'Restaurante não abre neste dia';});
+ $('antt').style.display=$('ant').value=='x'?'block':'none';const ANT=antH(),hdT=hd.map(h=>h>0?h+ANT:0);{const ab0=Math.min(...D.map((_,i)=>hd[i]>0?+$('a'+i).value:99));const fh2=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('antf').innerHTML=ab0<99?(ANT?'A equipe chega às <b>'+fh2(ab0-ANT)+'</b> para preparar tudo e o cliente começa a comprar às <b>'+fh2(ab0)+'</b>. O tempo de preparação entra nas horas pagas e na escala.':'A equipe chega no mesmo horário em que o restaurante abre: <b>'+fh2(ab0)+'</b>.'):''}
+ let hm=0;hdT.forEach(h=>vagas.forEach(v=>hm+=h*(v.N||1)));hm*=sem;
+{const ab=D.map((_,i)=>hd[i]>0?+$('a'+i).value:99),a0=Math.min(...ab);if(a0<99){const I=+$('int').value,f=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('intef').innerHTML='<b>Efeito no horário:</b> na 5x2 e na híbrida, quem entra às '+f(a0-ANT)+' sai às <b>'+f(a0-ANT+8.4+I/60)+'</b> com intervalo de '+(I==60?'1 hora':'30 min')+(I==60?' (com 30 min a saída antecipa para '+f(a0-ANT+8.4+.5)+')':' (com 1 hora a saída vai para '+f(a0-ANT+8.4+1)+')')+'. Na 12x36 o horário não muda, porque o intervalo sai das 12 horas do turno. Use o intervalo que a convenção coletiva da sua cidade permite.'}}
+ const todos={},cs={},par={};Object.keys(NOMES).forEach(k=>{const a=plano(k,hdT,1),b=plano(k,hdT,2),sel=(wk=='m'||wk%2==1)?a:b;par[k]={a,b};
+   todos[k]=Object.assign({},sel,{freeDiasSem:(a.freeDiasSem+b.freeDiasSem)/2,fixoDiasSem:(a.fixoDiasSem+b.fixoDiasSem)/2,fixos:a.fixos,vtDiasSem:(a.vtDias+b.vtDias)/2});cs[k]=custos(todos[k],hdT);});
+ hm+=todos[scale].hPicoSem*sem;
+ // comparativo
+ const ok=k=>k!='free';const min=Math.min(...Object.keys(cs).filter(ok).map(k=>cs[k].total));
+ $('tb').innerHTML=Object.keys(NOMES).map(k=>{const c=cs[k],p=todos[k];return`<tr class="${c.total==min&&ok(k)?'best':''}" style="cursor:pointer" onclick="scale='${k}';calc();window.scrollTo({top:$('res').offsetTop-20,behavior:'smooth'})"><td>${NOMES[k]}${c.total==min&&ok(k)?'<span class="tag">menor custo</span>':''}</td><td>${p.fixos||'—'}</td><td>${p.freeDiasSem?Math.round(p.freeDiasSem*sem):'—'}</td><td>${brl(c.folha+c.noturno)}</td><td>${c.free?brl(c.free):'—'}</td><td>${brl(c.total)}</td><td>${hm?'R$ '+(c.total/hm).toFixed(2).replace('.',','):'—'}</td></tr>`;}).join('');
+ // escala escolhida
+ tabs();$('wk').innerHTML=[1,2,3,4].map(w=>`<button class="chip" aria-pressed="${wk==w}" onclick="wk=${w};calc()">Semana ${w}</button>`).join('')+`<button class="chip" aria-pressed="${wk=='m'}" onclick="wk='m';calc()">Mês (4 semanas)</button><span class="note" style="align-self:center;margin:0 0 0 8px">A escala se repete de 2 em 2 semanas: a semana 3 é igual à 1 e a 4 é igual à 2.</span>`;const pl=todos[scale],c=cs[scale];$('sugT').innerHTML=pl.hires?`<div class="sugT">O simulador sugere contratar mais ${pl.hires} pessoa(s), além das que você cadastrou, para cobrir as folgas e manter todos os postos cobertos.</div>`:'';
+ $('kp').textContent=pl.fixos||'—';$('kps').innerHTML=(scale!='free'&&pl.fixos)?(colabs.length+' cadastrada'+(colabs.length>1?'s':'')+(pl.hires?' + <b style="color:var(--yellow)">'+pl.hires+' a contratar</b>':'')):'';$('kf').textContent=pl.freeDiasSem?Math.round(pl.freeDiasSem*sem):'—';$('kc').textContent=brl(c.total);$('kh').textContent=hm?'R$ '+(c.total/hm).toFixed(2).replace('.',','):'—';
+ $('resumo').textContent=($('nome').value||'Seu restaurante')+' · '+($('cid').value||'')+' · '+NOMES[scale]+' · custo por pessoa fixa '+brl(c.cp)+'/mês';
+ $('leg').innerHTML='<span><i style="background:var(--lime)"></i>Equipe fixa (A na 12x36)</span><span><i style="background:var(--yellow)"></i>Equipe B (12x36)</span><span><i style="background:var(--ink)"></i>Freelancer</span><span><i style="background:#8fd3c4"></i>Freelancer de pico</span><span><i style="border:1.5px dashed var(--muted)"></i>Folga</span><span><i style="background:rgba(255,255,255,.1)"></i>Fechado</span>';
+ const cell=(c,txt)=>`<div class="c ${c=='T'?'t':c=='B'?'b':c=='L'?'l':c=='P'?'p':c=='F'?'f':'x'}">${c=='F'?'folga':c=='X'?'—':(txt||'')}</div>`;
+ let g='';
+ if(wk=='m'){g=mesGrade(par[scale]);}else{
+ pl.vs.forEach(o=>{
+  g+=`<div class="vg"><h3>${o.v.n}</h3><div class="meta">${o.N} por turno${o.s>1?' · '+o.s+' turnos por dia':''} · ${o.tot} pessoa(s) na escala</div>${o.hires?`<div class="sug">Sugestão: contratar mais ${o.hires} pessoa(s) para fechar as folgas</div>${via(o)}`:''}${porque(o)?`<details class="pq"><summary>Como esta escala foi montada?</summary><div>${porque(o)}</div></details>`:''}<div class="gr"><div></div>${DC.map(d=>`<div class="hd">${d}</div>`).join('')}</div>`;
+  o.rows.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}${r.hire?' <span class="hire">a contratar</span>':''}<small>${r.sub}</small></div>${r.cells.map((x,i)=>cell(x,x=='L'?'FREE<small>'+(r.hh?fmin(r.hh[i]*60):'8h')+'</small>':'trab.')).join('')}</div>`;});
+  g+=`<div class="cov"><div class="lb">Trabalhando no dia</div>${o.cob.map((n,i)=>o.exig[i]?`<div class="${!o.falta[i]?'ok':'no'}">${!o.falta[i]?'✓ '+n+' de '+o.exig[i]:'faltam '+o.falta[i]}</div>`:'<div>—</div>').join('')}</div></div>`;});
+ if(pl.pr.length){g+=`<div class="vg"><h3>Picos de movimento</h3><div class="meta">Freelancers que você informou no passo 2b</div>`;pl.pr.forEach(r=>{g+=`<div class="gr"><div class="who">${r.lab}<small>${r.sub}</small></div>${r.cells.map(x=>cell(x,'FREE<small>pico</small>')).join('')}</div>`;});g+='</div>';}}
+ $('grade').innerHTML=g;
+
+ {const INT=+$('int').value,cl=+$('cfl').value,cc=+$('cfc').value,c5=+$('cf5').value;let h='';
+  if(scale=='12x36'){const L=4*(720-INT-cl),C=3*(720-INT-cc),M=(L+C)/2;
+    h=`<div class="jor"><div><b>${fmin(L)}</b><span>semana longa: 4 turnos de 12h, menos ${INT} min de intervalo e ${cl} min de café por turno</span></div><div><b>${fmin(C)}</b><span>semana curta: 3 turnos de 12h, menos ${INT} min de intervalo e ${cc} min de café</span></div><div><b>${fmin(M)}</b><span>média das duas semanas ${L<=42*60?'· a semana longa cabe no limite de 42h':'· a semana longa passa de 42h: aumente o café ou revise'}</span></div></div>`;}
+  else if(scale=='5x2'||scale=='hib'){const dia=504,pres=dia+INT;
+    h=`<div class="jor"><div><b>${fmin(dia*5)}</b><span>5 dias de 8h24 por semana</span></div><div><b>${fmin(pres)}</b><span>tempo no restaurante por dia: 8h24 mais ${INT} min de intervalo${c5?', café de 15 min dentro da jornada':''}</span></div><div><b>${dia*5<=42*60?'42h':'passa'}</b><span>limite semanal de 42h. Como 8h24 passa de 8h por dia, a jornada diária maior exige convenção ou acordo coletivo.</span></div></div>`;}
+  $('jor').innerHTML=h;}
+ // avisos
+ const av=[];const hmaxd=Math.max(...hdT);
+ if(scale=='12x36'&&hmaxd>12)av.push('O restaurante abre mais de 12 h por dia. Quando sobram poucas horas além do turno de 12 h, elas são cobertas por freelancer; quando sobram 4 h ou mais, entra um 2º turno. Se quiser evitar isso, ajuste o horário de funcionamento.');
+ if(scale=='12x36')av.push('Na 12x36 a semana seguinte inverte as equipes: quem trabalhou Seg, Qua, Sex e Dom passa a trabalhar Ter, Qui e Sáb.');
+ if(scale=='5x2')av.push('5x2: jornada de 8h24 por dia, 42 h por semana. A folga de cada pessoa é distribuída para manter o posto coberto; confira o descanso semanal remunerado de domingo com o seu contador.');
+ if(scale=='free')av.push('<b>100% freelancer não é uma escala fixa.</b> Freelancer precisa ser eventual: sem dia fixo, sem exclusividade, sem receber ordens como funcionário e sem frequência de equipe. Usado assim todo dia, o risco é a Justiça reconhecer vínculo e cobrar tudo retroativo. Para ter as mesmas pessoas com frequência, use contrato intermitente ou registro em carteira.');
+const nm=vagas.reduce((s,v)=>s+(v.m||0),0);
+ if(nm>0){av.push(scale=='12x36'?'Mulheres: na 12x36 as equipes se invertem a cada semana, então cada pessoa trabalha um domingo sim e um não. A regra já é cumprida.':scale=='free'?'Mulheres: no freelancer a regra do domingo alternado não se aplica da mesma forma. Confirme com o jurídico.':'Mulheres (♀): cada uma trabalha um domingo sim e um domingo não. As folgas foram organizadas para isso; quando o posto fica sem cobertura no domingo, entra freelancer. Veja as semanas 1 e 2. Confirme a regra com a convenção coletiva e o contador da sua cidade.');}
+ if(c.noturno>0)av.push('Há horas entre 22h e 5h: o adicional noturno de 20% foi somado à folha da equipe fixa ('+brl(c.noturno)+'/mês, estimativa). Confirme com o seu contador.');
+ const sem_cob=pl.vs.some(o=>o.falta.some(x=>x>0));if(sem_cob)av.push('<b style="color:var(--red)">Há postos sem cobertura em alguns dias.</b> Veja os dias marcados em vermelho.');
+ $('alerts').innerHTML=av.map(a=>`<div class="warn">${a}</div>`).join('');
+}
+['nome','cid','sal','enc','ben','pas','ant','antt','dia','int','cfc','cfl','cf5'].forEach(id=>$(id).oninput=$(id).onchange=calc);
+dias();vg();picos();$('pa4').value=19;$('pf4').value=23;$('pn4').value=2;$('pa5').value=19;$('pf5').value=23;$('pn5').value=2;rg();calc();
+</script></body></html>
