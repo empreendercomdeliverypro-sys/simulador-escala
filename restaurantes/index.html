@@ -26,7 +26,7 @@ input:focus,select:focus{outline:2px solid var(--lime);outline-offset:1px}
 option{background:var(--navy-900)}
 .days{display:grid;grid-template-columns:110px 1fr 1fr 90px;gap:10px;align-items:center;margin-bottom:8px}
 .days b{font-size:15px}
-.days .h{font-size:12px;color:var(--muted);text-align:right}
+.days .h{font-size:12px;color:var(--muted);text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:10px}.dtog{background:none;border:1px solid var(--div);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 12px Montserrat,sans-serif;cursor:pointer;white-space:nowrap}.dtog:hover{border-color:var(--red);color:var(--red)}.dia.off .dtog{border-color:var(--lime);color:var(--lime)}.dia.off .dtog:hover{color:var(--lime)}.dia.off b{opacity:.45;text-decoration:line-through}.dia.off select{opacity:.25;pointer-events:none}#dias .days{grid-template-columns:110px 1fr 1fr 150px}.ds{display:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--div);background:transparent;color:var(--ink);border-radius:999px;height:36px;padding:0 16px;font:600 13px Montserrat,Arial,sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--lime);color:var(--navy-800);border-color:var(--lime)}
@@ -34,7 +34,7 @@ option{background:var(--navy-900)}
 .btn.ghost{background:transparent;color:var(--lime);box-shadow:inset 0 0 0 1.5px var(--lime)}
 .vaga.lin{grid-template-columns:34px 1.1fr 1.1fr 1.2fr .8fr 96px 32px}.vaga{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 40px;gap:10px;align-items:end;padding:14px 0;border-top:1px solid var(--div)}
 .vaga:first-of-type{border-top:0}
-@media(max-width:560px){.antg{grid-template-columns:1fr!important}#picos .days{grid-template-columns:62px 1fr 1fr 56px!important;gap:6px}#picos .lab{letter-spacing:.04em!important;font-size:9px}.gr,.cov{grid-template-columns:78px repeat(7,minmax(0,1fr))!important;gap:2px}.gr .hd{letter-spacing:0;font-size:9px}.gr .who{font-size:10px;overflow-wrap:anywhere}.c{font-size:8px!important;min-width:0}.c small{font-size:7px}.cov div{font-size:9px}}
+@media(max-width:560px){#dias .days{grid-template-columns:38px 1fr 1fr 36px;gap:6px}#dias .h>span{display:none}#dias select{padding-left:10px;padding-right:4px;font-size:14px}.dl{display:none}.ds{display:inline}.dtog{width:32px;height:32px;padding:0;font-size:16px;line-height:1}.antg{grid-template-columns:1fr!important}#picos .days{grid-template-columns:62px 1fr 1fr 56px!important;gap:6px}#picos .lab{letter-spacing:.04em!important;font-size:9px}.gr,.cov{grid-template-columns:78px repeat(7,minmax(0,1fr))!important;gap:2px}.gr .hd{letter-spacing:0;font-size:9px}.gr .who{font-size:10px;overflow-wrap:anywhere}.c{font-size:8px!important;min-width:0}.c small{font-size:7px}.cov div{font-size:9px}}
 @media(max-width:760px){.vaga,.vaga.lin{grid-template-columns:1fr 1fr}.vaga.lin .num{display:none}.vaga.lin .x{justify-self:end}}
 .x{height:44px;border:0;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -149,7 +149,7 @@ td:first-child{font-weight:700}
   <div class="note" style="margin:0 0 12px">Se o seu horário é diferente, mude o horário de cada dia abaixo. Você pode ajustar tudo.</div>
   <div id="dias"></div>
   <div class="antg" style="display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:16px;align-items:end;margin:18px 0 6px"><div><label>A equipe chega antes de abrir para o cliente</label><select id="ant"><option value="0">No mesmo horário que abre</option><option value="30">30 min antes</option><option value="60" selected>1 hora antes</option><option value="90">1h30 antes</option><option value="120">2 horas antes</option><option value="180">3 horas antes</option><option value="x">Informar o horário de chegada</option></select><input id="antt" type="time" value="10:00" style="display:none;margin-top:8px"></div><div class="warn" id="antf" style="margin:0"></div></div>
-  <div class="note">Dia fechado: deixe abre e fecha iguais. Fecha depois da meia-noite? Escolha 00:00 (+1), 01:00 (+1) e assim por diante.</div>
+  <div class="note">Não abre em algum dia? Clique em <b>Remover</b>; para voltar, clique em <b>+ Adicionar</b>. Fecha depois da meia-noite? Escolha 00:00 (+1), 01:00 (+1) e assim por diante.</div>
 </section>
 
 <section class="glass">
@@ -220,18 +220,19 @@ td:first-child{font-weight:700}
 <script>
 const D=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],DC=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const HR={0:[11,23],1:[11,23],2:[11,23],3:[11,23],4:[11,24],5:[11,24],6:[11,23]};
-const SETORES=["Cozinha", "Salão / Atendimento", "Caixa", "Bar", "Expedição / Embalagem", "Entregas", "Limpeza", "Gerência"];let regime='simples',scale='12x36',wk=1,vagas=[],colabs=[{nm:'',st:'Cozinha',f:'Cozinheiro(a)',s:'H'},{nm:'',st:'Cozinha',f:'Auxiliar de cozinha',s:'H'},{nm:'',st:'Salão / Atendimento',f:'Atendente',s:'H'},{nm:'',st:'Entregas',f:'Entregador(a)',s:'H'}];
+let fech=Array(7).fill(false);const SETORES=["Cozinha", "Salão / Atendimento", "Caixa", "Bar", "Expedição / Embalagem", "Entregas", "Limpeza", "Gerência"];let regime='simples',scale='12x36',wk=1,vagas=[],colabs=[{nm:'',st:'Cozinha',f:'Cozinheiro(a)',s:'H'},{nm:'',st:'Cozinha',f:'Auxiliar de cozinha',s:'H'},{nm:'',st:'Salão / Atendimento',f:'Atendente',s:'H'},{nm:'',st:'Entregas',f:'Entregador(a)',s:'H'}];
 const ENC={simples:29,lucro:62.2},sem=4.33;
 const $=id=>document.getElementById(id);
 const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
 const fh=h=>{h=((h%24)+24)%24;const hh=Math.floor(h),mm=Math.round((h-hh)*60);return String(hh).padStart(2,'0')+(mm?':'+String(mm).padStart(2,'0'):'h');};
 function hrs(sel,vazio){let o=vazio?'<option value="0">—</option>':'';for(let h=vazio?1:0;h<=26;h++)o+=`<option value="${h}" ${h==sel?'selected':''}>${String(h%24).padStart(2,'0')}:00${h>=24?' (+1)':''}</option>`;return o;}
-function dias(){$('dias').innerHTML=D.map((d,i)=>`<div class="days"><b>${d}</b><div><select id="a${i}">${hrs(HR[i][0])}</select></div><div><select id="f${i}">${hrs(HR[i][1])}</select></div><div class="h" id="h${i}"></div></div>`).join('');D.forEach((_,i)=>{$('a'+i).onchange=$('f'+i).onchange=calc;});}
-function preset(a,f,fimSem){D.forEach((_,i)=>{$('a'+i).value=a;$('f'+i).value=(fimSem&&(i==4||i==5))?fimSem:f;});calc();}
+function dias(){$('dias').innerHTML=D.map((d,i)=>`<div class="days dia" id="dr${i}"><b><span class="dl">${d}</span><span class="ds">${d.slice(0,3)}</span></b><div><select id="a${i}">${hrs(HR[i][0])}</select></div><div><select id="f${i}">${hrs(HR[i][1])}</select></div><div class="h"><span id="h${i}"></span><button class="dtog" id="dt${i}" onclick="togDia(${i})"></button></div></div>`).join('');D.forEach((_,i)=>{$('a'+i).onchange=$('f'+i).onchange=calc;});}
+function togDia(i){fech[i]=!fech[i];calc();}
+function preset(a,f,fimSem){fech=Array(7).fill(false);D.forEach((_,i)=>{$('a'+i).value=a;$('f'+i).value=(fimSem&&(i==4||i==5))?fimSem:f;});calc();}
 function copiaSeg(){D.forEach((_,i)=>{$('a'+i).value=$('a0').value;$('f'+i).value=$('f0').value;});calc();}
 function exportar(){resumoPdf();window.print();}
 function resumoPdf(){
- const dd=D.map((d,i)=>{const a=+$('a'+i).value,f=+$('f'+i).value;return f>a?`<tr><td>${d}</td><td>${fh(a)} às ${fh(f)}</td></tr>`:`<tr><td>${d}</td><td>fechado</td></tr>`;}).join('');
+ const dd=D.map((d,i)=>{const a=+$('a'+i).value,f=+$('f'+i).value;return (f>a&&!fech[i])?`<tr><td>${d}</td><td>${fh(a)} às ${fh(f)}</td></tr>`:`<tr><td>${d}</td><td>fechado</td></tr>`;}).join('');
  const cc=colabs.map((c,i)=>`<tr><td>${i+1}</td><td>${(c.nm||'—').replace(/</g,'')}</td><td>${(c.st||'Cozinha').replace(/</g,'')}${c.f?' · '+c.f.replace(/</g,''):''}</td><td>${c.s=='M'?'Mulher':'Homem'}</td></tr>`).join('');
  const pk=D.map((d,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(a&&f>a&&n)?`<tr><td>${d}</td><td>${fh(a)} às ${fh(f)}</td><td>${n}</td></tr>`:'';}).join('');
  $('pdfResumo').innerHTML=`<h2>Dados informados</h2><div class="pgrid"><div><h3>Horário de funcionamento</h3><table class="pt">${dd}</table></div><div><h3>Colaboradores</h3><table class="pt"><tr><th>#</th><th>Nome</th><th>Setor · cargo</th><th>Sexo</th></tr>${cc}</table>${pk?`<h3 style="margin-top:12px">Picos e freelancers</h3><table class="pt"><tr><th>Dia</th><th>Horário</th><th>Freelancers</th></tr>${pk}</table>`:''}</div></div>
@@ -239,7 +240,7 @@ function resumoPdf(){
  <p class="pn"><b>Valores estimados:</b> todos os custos são estimativas de simulação. Confirme com o seu contador, com a convenção coletiva da sua cidade e com o seu jurídico antes de decidir.</p>
  <p class="pn"><b>Escala exibida:</b> ${NOMES[scale]} · ${wk=='m'?'visão do mês (4 semanas)':'semana '+wk}. Gerado em ${new Date().toLocaleDateString('pt-BR')}.</p>`;}
 function fmin(m){const h=Math.floor(m/60),mm=Math.round(m%60);return h+'h'+(mm?String(mm).padStart(2,'0'):'');}
-function antH(){const v=$('ant').value;if(v!='x')return (+v||0)/60;const ab=Math.min(...D.map((_,i)=>(+$('f'+i).value)>(+$('a'+i).value)?+$('a'+i).value:99));if(ab>=99)return 0;const t=($('antt').value||'').split(':'),h=(+t[0]||0)+(+t[1]||0)/60;return Math.max(0,ab-h);}
+function antH(){const v=$('ant').value;if(v!='x')return (+v||0)/60;const ab=Math.min(...D.map((_,i)=>!fech[i]&&(+$('f'+i).value)>(+$('a'+i).value)?+$('a'+i).value:99));if(ab>=99)return 0;const t=($('antt').value||'').split(':'),h=(+t[0]||0)+(+t[1]||0)/60;return Math.max(0,ab-h);}
 function vg(){
  $('vagas').innerHTML='<datalist id="fn"><option>Cozinheiro(a)</option><option>Auxiliar de cozinha</option><option>Chef de cozinha</option><option>Subchefe de cozinha</option><option>Pizzaiolo(a)</option><option>Churrasqueiro(a)</option><option>Chapeiro(a)</option><option>Sushiman</option><option>Confeiteiro(a)</option><option>Padeiro(a)</option><option>Saladeiro(a)</option><option>Copeiro(a)</option><option>Auxiliar de limpeza (ASG)</option><option>Atendente</option><option>Atendente de balcão</option><option>Caixa</option><option>Garçom / Garçonete</option><option>Maître</option><option>Barman / Bartender</option><option>Barista</option><option>Entregador(a)</option><option>Motoboy</option><option>Expedição / Embalagem</option><option>Estoquista</option><option>Auxiliar administrativo</option><option>Gerente</option><option>Encarregado(a) / Líder de turno</option></datalist>'+
  colabs.map((c,i)=>`<div class="vaga lin"><div class="lab num" style="margin:0 0 14px">${i+1}</div><div><label>Nome (opcional)</label><input value="${(c.nm||'').replace(/"/g,'&quot;')}" placeholder="Opcional" oninput="colabs[${i}].nm=this.value;calc()"></div><div><label>Setor</label><select onchange="colabs[${i}].st=this.value;calc()">${SETORES.map(x=>`<option ${((c.st||'Cozinha')==x)?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Cargo (opcional)</label><input list="fn" value="${(c.f||'').replace(/"/g,'&quot;')}" placeholder="Ex.: Cozinheiro(a)" oninput="colabs[${i}].f=this.value;calc()"></div><div><label>Sexo</label><select onchange="colabs[${i}].s=this.value;calc()"><option value="H" ${c.s=='H'?'selected':''}>Homem</option><option value="M" ${c.s=='M'?'selected':''}>Mulher</option></select></div><div><label style="white-space:nowrap;letter-spacing:.1em;text-align:center">Recebe VT</label><label class="vtbox"><input type="checkbox" ${c.vt!==false?'checked':''} onchange="colabs[${i}].vt=this.checked;calc()"><span>${c.vt!==false?'Sim':'Não'}</span></label></div><button class="x" onclick="colabs.splice(${i},1);vg();calc()" title="Remover">×</button></div>`).join('');}
@@ -291,7 +292,7 @@ function plano(esc,hd,wk){
  });
  // picos
  const pr=[];let diasPico=0,hPico=0;
- for(let g=0;g<20;g++){const cells=D.map((_,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(a&&f&&f>a&&n>g)?'P':'X';});
+ for(let g=0;g<20;g++){const cells=D.map((_,i)=>{const a=+$('pa'+i).value,f=+$('pf'+i).value,n=+$('pn'+i).value||0;return(hd[i]>0&&a&&f&&f>a&&n>g)?'P':'X';});
    if(cells.some(c=>c=='P')){pr.push({lab:'Freelancer de pico '+(g+1),sub:D.map((_,i)=>cells[i]=='P'?DC[i]+' '+fh(+$('pa'+i).value)+'–'+fh(+$('pf'+i).value):'').filter(Boolean).join(' · '),cells});
      cells.forEach((c,i)=>{if(c=='P'){diasPico+=Math.ceil((+$('pf'+i).value-+$('pa'+i).value)/8);hPico+=(+$('pf'+i).value-+$('pa'+i).value);}});}}
  return{vtDias,vs,pr,hires:vs.reduce((a,o)=>a+o.hires,0),fixos,freeDiasSem:freeDias+diasPico,fixoDiasSem:fixoDias,hPicoSem:hPico};
@@ -326,7 +327,7 @@ function mesGrade(P){
 function calc(){
 
  vagas=derive();
- const hd=D.map((d,i)=>Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>$('h'+i).textContent=hd[i]?hd[i]+' h':'fechado');
+ const hd=D.map((d,i)=>fech[i]?0:Math.max(0,(+$('f'+i).value)-(+$('a'+i).value)));D.forEach((_,i)=>{$('h'+i).textContent=fech[i]?'':(hd[i]?hd[i]+' h':'fechado');$('dr'+i).classList.toggle('off',fech[i]);$('dt'+i).innerHTML=fech[i]?'<span class="dl">+ Adicionar</span><span class="ds">+</span>':'<span class="dl">Remover</span><span class="ds">×</span>';$('dt'+i).title=fech[i]?'Voltar a abrir neste dia':'Restaurante não abre neste dia';});
  $('antt').style.display=$('ant').value=='x'?'block':'none';const ANT=antH(),hdT=hd.map(h=>h>0?h+ANT:0);{const ab0=Math.min(...D.map((_,i)=>hd[i]>0?+$('a'+i).value:99));const fh2=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('antf').innerHTML=ab0<99?(ANT?'A equipe chega às <b>'+fh2(ab0-ANT)+'</b> para preparar tudo e o cliente começa a comprar às <b>'+fh2(ab0)+'</b>. O tempo de preparação entra nas horas pagas e na escala.':'A equipe chega no mesmo horário em que o restaurante abre: <b>'+fh2(ab0)+'</b>.'):''}
  let hm=0;hdT.forEach(h=>vagas.forEach(v=>hm+=h*(v.N||1)));hm*=sem;
 {const ab=D.map((_,i)=>hd[i]>0?+$('a'+i).value:99),a0=Math.min(...ab);if(a0<99){const I=+$('int').value,f=x=>{const t=Math.round(x*60),h=Math.floor(t/60)%24,m=t%60;return h+'h'+(m?String(m).padStart(2,'0'):'')};$('intef').innerHTML='<b>Efeito no horário:</b> na 5x2 e na híbrida, quem entra às '+f(a0-ANT)+' sai às <b>'+f(a0-ANT+8.4+I/60)+'</b> com intervalo de '+(I==60?'1 hora':'30 min')+(I==60?' (com 30 min a saída antecipa para '+f(a0-ANT+8.4+.5)+')':' (com 1 hora a saída vai para '+f(a0-ANT+8.4+1)+')')+'. Na 12x36 o horário não muda, porque o intervalo sai das 12 horas do turno. Use o intervalo que a convenção coletiva da sua cidade permite.'}}
